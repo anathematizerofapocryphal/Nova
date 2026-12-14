@@ -62,13 +62,15 @@ def read_xyz_frames(path, n):
     return fr
 
 
-def run_xtb(wd, args, inp=None, chrg=0, fresh=True):
+def run_xtb(wd, args, inp=None, chrg=0, fresh=True, restart_from=None):
     os.makedirs(wd, exist_ok=True)
     if fresh:
         for f in ("gfnff_topo", "gfnff_charges", "gfnff_adjacency", "xtbopt.xyz", "NOT_CONVERGED", "xtb.trj",
                   "mdrestart", "xtbmdok"):
             try: os.remove(os.path.join(wd, f))
             except FileNotFoundError: pass
+    if restart_from:                     # MD continuation: xtb reads coordinates + velocities from ./mdrestart
+        import shutil; shutil.copy(restart_from, os.path.join(wd, "mdrestart"))
     if inp: open(os.path.join(wd, "x.inp"), "w").write(inp)
     env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G")
     cmd = f"ulimit -s unlimited; {XTB} {args} --chrg {chrg}" + (" --input x.inp" if inp else "") + " > out.log 2>&1"
@@ -126,6 +128,19 @@ def vdw_volume(m, X):
     m = Chem.Mol(m); c = m.GetConformer()
     for i, p in enumerate(X): c.SetAtomPosition(i, p.tolist())
     return AllChem.ComputeMolVolume(m, confId=c.GetId(), gridSpacing=0.2)
+
+
+def resume_opt(wd, name):
+    """checkpoint for xtb optimisations: xtb appends every step to xtbopt.log; if a previous run was
+    interrupted, restart from its last geometry instead of the original start"""
+    log, out = os.path.join(wd, "xtbopt.log"), os.path.join(wd, "xtbopt.xyz")
+    if os.path.exists(log) and not os.path.exists(out):
+        n = int(open(os.path.join(wd, name)).readline())
+        fr = read_xyz_frames(log, n)
+        if fr:
+            S = [l.split()[0] for l in open(os.path.join(wd, name)).read().split("\n")[2:2 + n]]
+            open(os.path.join(wd, name), "w").write(xyz(S, fr[-1]))
+    if os.path.exists(log): os.remove(log)
 
 
 def save(path, d):

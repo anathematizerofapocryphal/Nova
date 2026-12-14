@@ -20,32 +20,72 @@ def wall_inp(R, T=300.0):
     return f"$wall\n   potential=logfermi\n   sphere: {R / 0.52917721:.2f}, all\n   temp={T:.0f}\n   beta=6.0\n$end\n"
 
 
-def md_inp(T, ps, dump_fs, step=2.0, hmass=4, shake=1):
+def md_inp(T, ps, dump_fs, step=2.0, hmass=4, shake=1, restart=False):
     return (f"$md\n   temp={T}\n   time={ps}\n   dump={dump_fs}\n   step={step}\n   hmass={hmass}\n   shake={shake}\n"
-            f"   nvt=true\n   velo=false\n$end\n")
+            f"   nvt=true\n   velo=false\n" + ("   restart=true\n" if restart else "") + "$end\n")
+
+
+def md_segments(w, start, method, T, total_ps, dump_fs, wall, nat, step=2.0, hmass=4, shake=1, chrg=0,
+                first_ps=2.0, target_s=600):
+    """xtb MD run in restartable pieces of ~target_s wall time (checkpoint rule: <= 15 min of work lost).
+    Finished piece k leaves seg_k.rst (xtb mdrestart: coordinates + velocities), seg_k.trj and seg_k.json
+    (written last, marks the piece done). A rerun continues after the last finished piece. Every piece builds
+    a fresh GFN-FF topology: reusing a topology file makes this xtb build segfault in the SHAKE setup."""
+    import shutil
+    seg = lambda k, e: os.path.join(w, f"seg_{k}.{e}")
+    done, k, ps_next = 0.0, 0, first_ps
+    while os.path.exists(seg(k, "json")):
+        j = json.load(open(seg(k, "json"))); done += j["ps"]; ps_next = j["next_ps"]; k += 1
+    dps = dump_fs / 1000.0
+    while done < total_ps - 1e-6:
+        ps = max(dps, round(min(ps_next, total_ps - done) / dps) * dps); t0 = time.time()
+        run_xtb(w, f"{start} {method} --md", inp=md_inp(T, round(ps, 4), dump_fs, step, hmass, shake, restart=k > 0) + wall,
+                chrg=chrg, restart_from=seg(k - 1, "rst") if k else None)
+        if not (os.path.exists(os.path.join(w, "xtbmdok")) and os.path.exists(os.path.join(w, "mdrestart"))):
+            raise RuntimeError(f"MD piece {k} failed")
+        shutil.copy(os.path.join(w, "mdrestart"), seg(k, "rst")); os.replace(os.path.join(w, "xtb.trj"), seg(k, "trj"))
+        el = time.time() - t0; ps_next = min(total_ps, max(dps, ps * target_s / max(el, 1.0)))
+        save(seg(k, "json"), dict(ps=ps, wall_s=el, next_ps=ps_next)); done += ps; k += 1
+    fr = []
+    for i in range(k): fr += read_xyz_frames(seg(i, "trj"), nat)
+    return fr
+
+
+def pack_once(w, build_fn):
+    """pack + compress once; reuse start.xyz and the wall radius after a restart"""
+    meta = os.path.join(w, "meta.json")
+    if os.path.exists(meta) and os.path.exists(os.path.join(w, "start.xyz")): return json.load(open(meta))["R"]
+    return build_fn()
 
 
 def task_coh(name, wd):
     smi = solute_smiles(name)
     E1, syms, X, m = opt_single(smi, os.path.join(wd, "iso"))
     V = vdw_volume(m, X); rng = np.random.default_rng(1)
-    R = (3 * NCL * V * 4.0 / (4 * np.pi)) ** (1 / 3)
-    for f in (1.0, 1.25, 1.5, 1.8, 2.2):                 # big flexible 4-mers need a looser start
-        try: S, P, _ = pack([(syms, X)] * NCL, R * f, rng); R *= f; break
-        except RuntimeError: continue
-    else: raise RuntimeError("pack failed")
     w = os.path.join(wd, "cl"); os.makedirs(w, exist_ok=True)
-    open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
+
+    def build_cl():
+        R = (3 * NCL * V * 4.0 / (4 * np.pi)) ** (1 / 3)
+        for f in (1.0, 1.25, 1.5, 1.8, 2.2):             # big flexible 4-mers need a looser start
+            try: S, P, _ = pack([(syms, X)] * NCL, R * f, rng); R *= f; break
+            except RuntimeError: continue
+        else: raise RuntimeError("pack failed")
+        open(os.path.join(w, "start.xyz"), "w").write(xyz(S, P)); save(os.path.join(w, "meta.json"), dict(R=R)); return R
+    R = pack_once(w, build_cl); S = [l.split()[0] for l in open(os.path.join(w, "start.xyz")).read().split("\n")[2:] if l.strip()]
     T = 250.0
-    run_xtb(w, "s.xyz --gfnff --md", inp=md_inp(T, 40, 10000) + wall_inp(R + 2, T))
-    fr = read_xyz_frames(os.path.join(w, "xtb.trj"), len(S))
+    fr = md_segments(w, "start.xyz", "--gfnff", T, 40, 10000, wall_inp(R + 2, T), len(S), first_ps=10)
     Eint, strain, nbad = [], [], 0
     nat = len(syms)
-    for k, F in enumerate(fr[-3:]):                      # relax with the MD topology (built from the loose start)
+    for k, F in enumerate(fr[-3:]):                      # relax with the topology of the last MD piece
+        fj = os.path.join(w, f"frame{k}.json")           # checkpoint: one result per relaxed frame
+        if os.path.exists(fj):
+            j = json.load(open(fj)); nbad += j.get("bad", 0)
+            if "Eint" in j: Eint.append(j["Eint"]); strain.append(j["strain"])
+            continue
         open(os.path.join(w, f"f{k}.xyz"), "w").write(xyz(S, F))
         run_xtb(w, f"f{k}.xyz --gfnff --opt loose", inp=wall_inp(R + 2, T), fresh=False)
         if os.path.exists(os.path.join(w, "NOT_CONVERGED")) or not os.path.exists(os.path.join(w, "xtbopt.xyz")):
-            continue
+            save(fj, {}); continue
         Y = read_xyz_frames(os.path.join(w, "xtbopt.xyz"), len(S))[0]; os.remove(os.path.join(w, "xtbopt.xyz"))
         # interaction energy = E(cluster) - sum E(fragments), all single points with fresh topology
         wf = os.path.join(w, f"sp{k}"); os.makedirs(wf, exist_ok=True)
@@ -58,8 +98,9 @@ def task_coh(name, wd):
             Efr.append(run_xtb(wj, "s.xyz --gfnff --sp"))
             nbf += sum(int(l.split()[-1]) for l in open(os.path.join(wj, "out.log")) if "#bonds" in l)
         if not nb or int(nb[0].split()[-1]) != nbf or None in Efr or Ef is None:
-            nbad += 1; continue                          # fresh topology saw an intermolecular bond: reject frame
-        Eint.append((Ef - sum(Efr)) / NCL); strain.append(np.mean(Efr) - E1)
+            nbad += 1; save(fj, dict(bad=1)); continue  # fresh topology saw an intermolecular bond: reject frame
+        Eint.append((Ef - sum(Efr)) / NCL); strain.append(float(np.mean(Efr) - E1))
+        save(fj, dict(Eint=Eint[-1], strain=strain[-1]))
     return dict(smiles=smi, E_iso=E1, V_vdw_A3=V, M=mass(syms), N=NCL, Eint_per_mol=Eint, strain=strain,
                 Ecoh_kJ=[-e for e in Eint], Ecoh_mean=-np.mean(Eint) if Eint else None, frames_rejected=nbad,
                 natoms=len(syms))
@@ -82,27 +123,31 @@ def task_md(fam, seq, solv, seed, wd):
     m, bb, smi = build(fam, seq)
     p = AllChem.ETKDGv3(); p.randomSeed = 11 + seed; AllChem.EmbedMolecule(m, p)
     syms = [a.GetSymbol() for a in m.GetAtoms()]; X = m.GetConformer().GetPositions()
-    w0 = os.path.join(wd, "sol"); os.makedirs(w0, exist_ok=True)
-    open(os.path.join(w0, "s.xyz"), "w").write(xyz(syms, X))
-    run_xtb(w0, "s.xyz --gfnff --opt", chrg=Chem.GetFormalCharge(m))
-    X = read_xyz_frames(os.path.join(w0, "xtbopt.xyz"), len(syms))[0]
-    pieces = [(syms, X)]; msolv = 0.0
-    for s, n in comp:
-        mm, cf = embed(s); sy = [a.GetSymbol() for a in mm.GetAtoms()]
-        pieces += [(sy, cf[0])] * n; msolv += mass(sy) * n
-    rng = np.random.default_rng(seed)
-    order = [pieces[0]] + [pieces[i] for i in rng.permutation(np.arange(1, len(pieces)))]
-    Vtot = (msolv / rho + mass(syms) / 1.2) / NA * 1e24
-    R = (3 * Vtot / (4 * np.pi)) ** (1 / 3) * 1.03
-    for f in (1.4, 1.6, 1.8, 2.0):
-        try: S, P, own = pack(order, R * f, rng, center_first=True); break
-        except RuntimeError: continue
     w = os.path.join(wd, "md"); os.makedirs(w, exist_ok=True)
-    open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
-    run_xtb(w, "s.xyz --gfnff --opt loose", inp=wall_inp(R, T))         # compress into the wall, builds topology
-    os.replace(os.path.join(w, "xtbopt.xyz"), os.path.join(w, "start.xyz"))
-    run_xtb(w, "start.xyz --gfnff --md", inp=md_inp(T, 400, 2000) + wall_inp(R, T))
-    fr = read_xyz_frames(os.path.join(w, "xtb.trj"), len(S))
+
+    def build_box():
+        w0 = os.path.join(wd, "sol"); os.makedirs(w0, exist_ok=True)
+        if not os.path.exists(os.path.join(w0, "xtbopt.log")): open(os.path.join(w0, "s.xyz"), "w").write(xyz(syms, X))
+        resume_opt(w0, "s.xyz"); run_xtb(w0, "s.xyz --gfnff --opt", chrg=Chem.GetFormalCharge(m))
+        Xo = read_xyz_frames(os.path.join(w0, "xtbopt.xyz"), len(syms))[0]
+        pieces = [(syms, Xo)]; msolv = 0.0
+        for s, n in comp:
+            mm, cf = embed(s); sy = [a.GetSymbol() for a in mm.GetAtoms()]
+            pieces += [(sy, cf[0])] * n; msolv += mass(sy) * n
+        rng = np.random.default_rng(seed)
+        order = [pieces[0]] + [pieces[i] for i in rng.permutation(np.arange(1, len(pieces)))]
+        Vtot = (msolv / rho + mass(syms) / 1.2) / NA * 1e24
+        R = (3 * Vtot / (4 * np.pi)) ** (1 / 3) * 1.03
+        for f in (1.4, 1.6, 1.8, 2.0):
+            try: S, P, own = pack(order, R * f, rng, center_first=True); break
+            except RuntimeError: continue
+        if not os.path.exists(os.path.join(w, "xtbopt.log")): open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
+        resume_opt(w, "s.xyz")
+        run_xtb(w, "s.xyz --gfnff --opt loose", inp=wall_inp(R, T))     # compress into the wall
+        os.replace(os.path.join(w, "xtbopt.xyz"), os.path.join(w, "start.xyz")); save(os.path.join(w, "meta.json"), dict(R=R))
+        return R
+    R = pack_once(w, build_box); S = [l.split()[0] for l in open(os.path.join(w, "start.xyz")).read().split("\n")[2:] if l.strip()]
+    fr = md_segments(w, "start.xyz", "--gfnff", T, 400, 2000, wall_inp(R, T), len(S), first_ps=4)
     if len(fr) < 50: raise RuntimeError(f"MD too short: {len(fr)} frames")
     n = len(syms); bbi = [i for _, i in bb]; resi = np.array([r for r, _ in bb]); heavy = [i for i in range(n) if syms[i] != "H"]
     solh = [i for i in range(n, len(S)) if S[i] != "H"]
@@ -135,19 +180,25 @@ def task_smd(name, wd):
         smi = solute_smiles(name)
         E, syms, X, m = opt_single(smi, os.path.join(wd, "ff"), nconf=6)
         w = os.path.join(wd, "g2"); os.makedirs(w, exist_ok=True)
-        open(os.path.join(w, "s.xyz"), "w").write(xyz(syms, X))
+        if not os.path.exists(os.path.join(w, "xtbopt.log")): open(os.path.join(w, "s.xyz"), "w").write(xyz(syms, X))
+        resume_opt(w, "s.xyz")
         run_xtb(w, "s.xyz --gfn 2 --opt", chrg=Chem.GetFormalCharge(m))
         Y = read_xyz_frames(os.path.join(w, "xtbopt.xyz"), len(syms))[0]
         d = dict(smiles=smi, syms=syms, xyz=Y.tolist(), charge=Chem.GetFormalCharge(m), dG_smd_kJ={}); save(path, d)
     mol = gto.M(atom=[(s, p) for s, p in zip(d["syms"], d["xyz"])], basis="def2-svp", charge=d["charge"],
                 verbose=0, max_memory=int(os.environ.get("PYSCF_MAX_MEMORY", "3000")))
-    g = dft.RKS(mol, xc="b3lyp").density_fit(); g.conv_tol = 1e-8; g.max_cycle = 200; eg = g.kernel(); dm = g.make_rdm1()
+    def chk(mf, tag):                    # checkpoint: PySCF writes the chkfile every SCF cycle; restart from it
+        mf.chkfile = os.path.join(wd, f"{tag}.chk")
+        if os.path.exists(mf.chkfile): mf.init_guess = "chk"
+        return mf
+    g = chk(dft.RKS(mol, xc="b3lyp").density_fit(), "gas"); g.conv_tol = 1e-8; g.max_cycle = 200; eg = g.kernel(); dm = g.make_rdm1()
     if not g.converged: raise RuntimeError("gas SCF not converged")
     d["E_gas_Eh"] = eg
     for sv, desc in SMD.items():
         if sv in d["dG_smd_kJ"]: continue
         s = dft.RKS(mol, xc="b3lyp").density_fit().SMD(); s.with_solvent.solvent_descriptors = desc
-        s.conv_tol = 1e-8; s.max_cycle = 200; e = s.kernel(dm0=dm)
+        s.conv_tol = 1e-8; s.max_cycle = 200; chk(s, f"smd_{sv}")
+        e = s.kernel() if s.init_guess == "chk" else s.kernel(dm0=dm)
         d["dG_smd_kJ"][sv] = (e - eg) * HART if s.converged else None; save(path, d)
     os.remove(path); return d
 
@@ -159,24 +210,29 @@ def task_rx(fam, solv, wd):
     m, bb, smi = build(fam, "apbs")
     AllChem.EmbedMolecule(m, randomSeed=5)
     syms = [a.GetSymbol() for a in m.GetAtoms()]; X = m.GetConformer().GetPositions()
-    w0 = os.path.join(wd, "sol"); os.makedirs(w0, exist_ok=True)
-    open(os.path.join(w0, "s.xyz"), "w").write(xyz(syms, X)); run_xtb(w0, "s.xyz --gfn 2 --opt")
-    X = read_xyz_frames(os.path.join(w0, "xtbopt.xyz"), len(syms))[0]
-    pieces = [(syms, X)]; msolv = 0.0
-    for s, n in comp:
-        mm, cf = embed(s); sy = [a.GetSymbol() for a in mm.GetAtoms()]; pieces += [(sy, cf[0])] * n; msolv += mass(sy) * n
-    rng = np.random.default_rng(3)
-    order = [pieces[0]] + [pieces[i] for i in rng.permutation(np.arange(1, len(pieces)))]
-    R = (3 * (msolv / rho + mass(syms) / 1.2) / NA * 1e24 / (4 * np.pi)) ** (1 / 3) * 1.03
-    for f in (1.4, 1.6, 1.8, 2.0):
-        try: S, P, own = pack(order, R * f, rng, center_first=True); break
-        except RuntimeError: continue
     w = os.path.join(wd, "md"); os.makedirs(w, exist_ok=True)
-    open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
-    run_xtb(w, "s.xyz --gfnff --opt loose", inp=wall_inp(R, T))   # cheap compression with the force field
-    os.replace(os.path.join(w, "xtbopt.xyz"), os.path.join(w, "start.xyz"))
-    run_xtb(w, "start.xyz --gfn 2 --md", inp=md_inp(T, 10, 100, step=1.0, hmass=2, shake=0) + wall_inp(R, T))
-    fr = read_xyz_frames(os.path.join(w, "xtb.trj"), len(S))
+
+    def build_box():
+        w0 = os.path.join(wd, "sol"); os.makedirs(w0, exist_ok=True)
+        if not os.path.exists(os.path.join(w0, "xtbopt.log")): open(os.path.join(w0, "s.xyz"), "w").write(xyz(syms, X))
+        resume_opt(w0, "s.xyz"); run_xtb(w0, "s.xyz --gfn 2 --opt")
+        Xo = read_xyz_frames(os.path.join(w0, "xtbopt.xyz"), len(syms))[0]
+        pieces = [(syms, Xo)]; msolv = 0.0
+        for s, n in comp:
+            mm, cf = embed(s); sy = [a.GetSymbol() for a in mm.GetAtoms()]; pieces += [(sy, cf[0])] * n; msolv += mass(sy) * n
+        rng = np.random.default_rng(3)
+        order = [pieces[0]] + [pieces[i] for i in rng.permutation(np.arange(1, len(pieces)))]
+        R = (3 * (msolv / rho + mass(syms) / 1.2) / NA * 1e24 / (4 * np.pi)) ** (1 / 3) * 1.03
+        for f in (1.4, 1.6, 1.8, 2.0):
+            try: S, P, own = pack(order, R * f, rng, center_first=True); break
+            except RuntimeError: continue
+        if not os.path.exists(os.path.join(w, "xtbopt.log")): open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
+        resume_opt(w, "s.xyz")
+        run_xtb(w, "s.xyz --gfnff --opt loose", inp=wall_inp(R, T))   # cheap compression with the force field
+        os.replace(os.path.join(w, "xtbopt.xyz"), os.path.join(w, "start.xyz")); save(os.path.join(w, "meta.json"), dict(R=R))
+        return R
+    R = pack_once(w, build_box); S = [l.split()[0] for l in open(os.path.join(w, "start.xyz")).read().split("\n")[2:] if l.strip()]
+    fr = md_segments(w, "start.xyz", "--gfn 2", T, 10, 100, wall_inp(R, T), len(S), step=1.0, hmass=2, shake=0, first_ps=0.2)
     if len(fr) < 10: raise RuntimeError(f"MD too short: {len(fr)} frames")
     n = len(syms); pt = Chem.GetPeriodicTable(); r = np.array([pt.GetRcovalent(s) for s in S])
 

@@ -19,6 +19,7 @@ method, the caveats and the verdicts. Scripts: `run.py` (task queue, resumes), `
   `wall_inp`. SMD results are unaffected.
 - Packing of 16 tetramers failed; the packer now retries with a looser sphere.
 - All 28 first-seed MD runs crashed at start (xtb segfault in the GFN-FF SHAKE setup). The cause was reusing the topology from the pre-optimisation of the loosely packed box; a fresh topology on the compressed start geometry runs fine (tested on the NH3 case, SHAKE on X-H as planned). These runs are being redone, with MD moved ahead of the remaining SMD and GFN2 reactivity jobs.
+- Checkpointing (coordinator rule, 14 Dec): every xtb MD now runs in pieces of about 10 min wall time, each saving coordinates and velocities (mdrestart), and resumes from the last finished piece. Packed boxes, optimisations (from the last step in xtbopt.log), the relaxed cohesion frames and PySCF SCFs (chkfile) all resume too. The MD runs already started under the old code finish as they are.
 
 ## How to read the results (container 0 review, REVIEW_14Dec.md, applied 14 Dec)
 1. **Solubility verdicts come from coh + SMD only, not from MD.** A single 8-mer in a solvent droplet has nothing to
