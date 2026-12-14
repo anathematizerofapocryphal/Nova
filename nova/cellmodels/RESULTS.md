@@ -76,3 +76,18 @@ Each core reaction has a named catalyst. The model then runs a self-sustaining-s
   - C2H6 184 K: ligation ≤ 45-57 and decay ≥ 78-90 kJ/mol.
   - N2 77 K: ligation ≤ 18-23 and decay ≥ 32-37 kJ/mol.
 - The ammonolysis barriers now running (container 0) are judged against the NH3 decay target, not the earlier ~95 kJ/mol estimate.
+
+## A4 fix: carrier letter sets matched in solvation (letters.py, pick.py, pick.json; 20 new side groups, B3LYP/def2-SVP SMD)
+Search: four letters from four different reader classes (soft donor / N donor / O donor / no donor), with the smallest solvation spread.
+| solvent | best set | spread | old a/p/b/s set |
+|---|---|---|---|
+| NH3 240 K | trimethylphosphine (or dimethyl selenide), trimethylamine, dimethyl ether, t-butyl | 2.3 RT | 18 RT |
+| CO2 250 K | dimethyl sulfide, nitrile (or amine), furan, isobutyl | 0.7 RT | 8 RT |
+| C2H6 184 K | same set | 1.1 RT | 12 RT |
+| CH4 111 K | same set | 1.7 RT | 19 RT |
+| S8 400 K | dimethyl sulfide, furan, amine, isobutyl | 1.3 RT | 9 RT |
+| N2 77 K | dimethyl sulfide, furan, amine, isobutyl | 3.0 RT | 23 RT |
+- Property constancy improves by a factor of e^7 to e^20 per letter swap. In the apolar liquids a near-ideal carrier alphabet exists (≤ about 1 RT). NH3 reaches 2.3 RT, and nothing gets N2 below 3 RT.
+- The letters are told apart by hard/soft character, not polarity: soft S/P/Se suit Cu(I), N donors Zn, O donors Mg/Ca, and the no-donor letter is read by its absence.
+- **Real-life risk in NH3:** at 35 M, NH3 is itself a strong N donor. Ether O and trimethylamine may never displace it from Zn or Mg, so the readout discrimination could collapse. Container 3 should test these letters (readout2 or the NH3 readout) before they are adopted.
+- Caveat: SMD at 77-111 K is outside its parameter range.
