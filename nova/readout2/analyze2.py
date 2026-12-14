@@ -1,0 +1,83 @@
+"""WS3 analysis: (1) Cu(I)/Cu(II) redox switch in NH3, (2) readout dG per solvent (bare PCM and cluster-continuum),
+(3) processive reader speed/error per solvent via translation/processive.py.  Usage: python analyze2.py > analysis.txt"""
+import json, os, sys, itertools
+import numpy as np
+sys.path.insert(0, "/home/user/nova/translation")
+import processive as P
+HERE = os.path.dirname(os.path.abspath(__file__)); R_ = 8.314462618e-3; F = 96.485
+SOLV = {"H2S": (9.3, 200.0, 28.0), "SO2": (15.0, 240.0, 23.0), "HF": (84.0, 273.0, 50.0), "H2SO4": (100.0, 298.0, 18.7)}
+METALS = ["Mg", "Zn", "Cu", "Ca"]; LETTERS = ["acetate", "MeS-", "imidazole", "HS-", "AcOH", "MeSH"]
+ANIONS = ["acetate", "MeS-", "HS-"]; K = 2
+
+
+def G(d, name):
+    fn = os.path.join(d, name.replace(":", "_") + ".json")
+    if not os.path.exists(fn): return None
+    j = json.load(open(fn))
+    flag = j.get("conv") is False or j.get("nimag", 0) > 0 or (j.get("donor_M_dist") or 0) > 3.0
+    return j["G"], flag
+
+
+def out(*a): print(*a, flush=True)
+res = {}
+# ---- 1. redox switch in NH3
+RD = "/home/user/nova/inorganic/readout"
+out("## 1. Cu(I)/Cu(II) redox switch in NH3 (240 K)")
+out("dG_bind(M,L) = G[M(NH3)n-1 L] + G[NH3] - G[M(NH3)n] - G[L]; ddG_redox = dG_bind(Cu+,L) - dG_bind(Cu2+,L) "
+    "= shift of the Cu2+/Cu+ couple: dE = -ddG/F")
+out(f"{'letter':10s} {'dG Cu(II)':>10s} {'dG Cu(I)':>9s} {'ddG_redox':>10s} {'dE/V':>7s}  flags")
+red = {}
+for L in ["acetate", "MeS-", "imidazole", "HS-", "MeNH2", "CN-", "Cl-", "H2O"]:
+    g = [G(RD, n) for n in (f"C:Cu2:{L}", "L:NH3", "C:Cu2:NH3", f"L:{L}", f"C:Cu:{L}", "C:Cu:NH3")]
+    if None in g: out(f"{L:10s} (pending)"); continue
+    d2 = g[0][0] + g[1][0] - g[2][0] - g[3][0]; d1 = g[4][0] + g[1][0] - g[5][0] - g[3][0]
+    red[L] = (d2, d1, d1 - d2)
+    fl = "".join(c for c, x in zip("abcdef", g) if x[1])
+    out(f"{L:10s} {d2:10.1f} {d1:9.1f} {d1-d2:10.1f} {-(d1-d2)/F:7.2f}  {fl}")
+if red:
+    for i, nm in ((0, "Cu(II)"), (1, "Cu(I)")):
+        o = sorted(red, key=lambda l: red[l][i]); out(f"{nm} preference order: " + " > ".join(o))
+res["redox"] = red
+# ---- 2. solvents
+D2 = os.path.join(HERE, "out"); dGs = {}
+for sv, (eps, T, cS) in SOLV.items():
+    RT = R_ * T; corr = RT * np.log(0.08206 * T) + RT * np.log(cS / K)   # (S)k: 1 atm->1 M and [S]/k
+    out(f"\n## 2. {sv}  (eps {eps}, {T:.0f} K)   dG(S -> letter), kJ/mol; anions: bare PCM / cluster-continuum (k={K})")
+    out(f"{'M':4s} " + " ".join(f"{l:>14s}" for l in LETTERS) + "   best  ddG(2nd)")
+    gS = G(D2, f"L:{sv}:{sv}"); gK0 = G(D2, f"K:{sv}:-")
+    for M in METALS:
+        gP = G(D2, f"C:{sv}:{M}:S"); row = []; vals = {}
+        for L in LETTERS:
+            gC, gL = G(D2, f"C:{sv}:{M}:{L}"), G(D2, f"L:{sv}:{L}")
+            if None in (gC, gL, gS, gP): row.append(f"{'-':>14s}"); continue
+            bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = "*" if (gC[1] or gP[1]) else ""
+            cc = None
+            if L in ANIONS:
+                gK = G(D2, f"K:{sv}:{L}")
+                if gK and gK0: cc = gC[0] + gS[0] + gK0[0] + corr - gK[0] - gP[0]
+            v = cc if cc is not None else bare; vals[L] = v
+            row.append(f"{bare:6.1f}/{cc:6.1f}{fl}".rjust(14) if cc is not None else f"{bare:6.1f}{fl}".rjust(14))
+        b = ""
+        if len(vals) >= 2:
+            o = sorted(vals, key=vals.get); b = f"{o[0]:>8s} {vals[o[1]]-vals[o[0]]:6.1f}"
+        out(f"{M:4s} " + " ".join(row) + "   " + b)
+        for L, v in vals.items(): dGs[(sv, M, L)] = v
+    w = T / 240.0
+    out(f"window at {T:.0f} K (240 K window scaled by T/240): right letter {-50*w:.0f}..{-21*w:.0f}, ddG >= {18*w:.0f}")
+res["solv"] = {"|".join(k): v for k, v in dGs.items()}
+# ---- 3. processive reader per solvent (soft metal reads S letter, hard metal reads O letter)
+out("\n## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein; k_ex = water values)")
+proc = {}
+for sv, (eps, T, cS) in SOLV.items():
+    P.NH3 = cS
+    for Ls in (("MeS-", "acetate"), ("MeSH", "AcOH"), ("HS-", "acetate")):
+        dG = {(M, L): v for (s, M, L), v in dGs.items() if s == sv}
+        for pair in itertools.product(["Cu", "Zn"], ["Mg", "Ca", "Zn"]):
+            if pair[0] == pair[1]: continue
+            r = P.run(pair, dG, T, 1e-3, 0.0, Ls)
+            if r is None: continue
+            perr, tstep, _ = r; proc[f"{sv}|{pair[0]}/{pair[1]}|{Ls[0]}/{Ls[1]}"] = (perr, tstep)
+            out(f"{sv:6s} {pair[0]}/{pair[1]:3s} {Ls[0]:5s}/{Ls[1]:8s} err/letter {perr:9.2e}  "
+                f"time/100-mer {P.fmt_t(100*tstep)}")
+res["processive"] = proc
+json.dump(res, open(os.path.join(HERE, "analysis.json"), "w"), indent=1)
