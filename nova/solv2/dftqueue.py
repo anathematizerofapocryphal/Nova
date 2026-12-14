@@ -90,11 +90,13 @@ if __name__ == "__main__":
     print(f"gas tasks left: {len(todo)}", flush=True)
     with ProcessPoolExecutor(nw) as ex:
         for f in as_completed([ex.submit(task_gas, s) for s in todo]):
-            print(f.result(), flush=True)
+            try: print(f.result(), flush=True)
+            except Exception as e: print('FAIL', e, flush=True)
     todo = [(m, s) for m, s in pcm_tasks() if not os.path.exists(pcm_path(m, s))]
     print(f"pcm tasks left: {len(todo)}", flush=True)
     with ProcessPoolExecutor(nw) as ex:
         futs = [ex.submit(task_pcm, m, s) for m, s in todo]
         for f in as_completed(futs):
-            print(f.result(), flush=True)
+            try: print(f.result(), flush=True)
+            except Exception as e: print('FAIL', e, flush=True)
     print("ALLDONE", flush=True)

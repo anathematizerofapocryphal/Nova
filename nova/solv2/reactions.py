@@ -43,7 +43,7 @@ APROTIC = {  # (link, solvent, reactant, [products], label)
  ],
  "SO2": [
   ("aminoborane B-N", "CNB(C)C", ["CB(C)OS(=O)NC"], "insert B-N"),
-  ("aminoborane B-N", "CNB(C)C", ["CB(C)[N+](C)[S-](=O)=O"], "Lewis adduct N"),
+  ("aminoborane B-N", "CNB(C)C", ["CB(C)[NH+](C)[S-](=O)=O"], "Lewis adduct N"),
   ("phosphoramidate P-N", "CP(=O)(OC)NC", ["CP(=O)(OC)OS(=O)NC"], "insert P-N"),
   ("phosphoramidate P-N", "CP(=O)(OC)NC", ["CP(=O)(OC)N(C)S(=O)O"], "N-H insert"),
   ("phosphoramidate P-O-C", "CP(=O)(NC)OC", ["CP(=O)(NC)OS(=O)OC"], "insert P-O"),

@@ -18,7 +18,7 @@ os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
 T, EPS, H2KJ, R = 298.15, 100.0, 2625.4996, 8.314462618e-3
 ACID, HSO4 = "OS(=O)(=O)O", "[O-]S(=O)(=O)O"
 BASES = {  # name: (neutral, [protonated variants]), site = map 1
-    "aminoborane B-N":     ("C[N:1]B(C)C", ["C[NH2+:1]B(C)C"]),
+    "aminoborane B-N":     ("C[NH:1]B(C)C", ["C[NH2+:1]B(C)C"]),
     "phosphoramidate P-N": ("CP(=[O:1])(OC)NC", ["C[P+]([OH:1])(OC)NC", "CP(=O)(OC)[NH2+:1]C"]),
     "phosphazene P=N-P":   ("CP(C)(C)=NP(C)(C)=[N:1]C", ["CP(C)(C)=NP(C)(C)=[NH+:1]C"]),
     "sulfamide S-N":       ("CNS(=[O:1])(=O)NC", ["CNS(=[OH+:1])(=O)NC", "CNS(=O)(=O)[NH2+:1]C"]),
@@ -36,6 +36,7 @@ def clusters():
     c = {(ACID, ACID): 0, (HSO4, ACID): -1}
     for n, (b, ps) in BASES.items():
         c[(b, ACID)] = 0
+        c[(b,)] = 0            # bare base (PCM only) for the relative scheme
         for p in ps:
             c[(p, ACID)] = Chem.GetFormalCharge(Chem.MolFromSmiles(p))
     return c
@@ -151,6 +152,17 @@ def report():
         out[n] = row
         for p, v in row.items():
             print(f"{n:24s} {p:32s} dG {v['dG']:7.1f}  site-H neutral {v['site_H_neutral']:.2f} prot {v['site_H_prot']:.2f}")
+    # Relative scheme (cancels HSO4- and ion-pair artefacts): L + refH+.H2SO4 -> LH+.H2SO4 + ref, ref = acetone,
+    # dG(L) = dG_rel + 2.303RT(H0 - pK_ref) = dG_rel - 27.4.  Bare L in PCM; LH+ keeps one explicit H2SO4.
+    rb, rp = BASES["cal acetone (-27)"][0], BASES["cal acetone (-27)"][1][0]
+    g0, g1 = G((rb,)), G((rp, ACID)); off = 2.303 * R * T * (-12.0 + 7.2)
+    print("relative scheme (ref acetone):")
+    for n, (b, ps) in BASES.items():
+        for p in ps:
+            gb, gp = G((b,)), G((p, ACID))
+            if None not in (g0, g1, gb, gp):
+                v = gp + g0 - gb - g1 + off; out[n].setdefault(p, {})["dG_rel_acetone"] = v
+                print(f"{n:24s} {p:32s} dG {v:7.1f}")
     json.dump(out, open(os.path.join(HERE, "protonation.json"), "w"), indent=1)
 
 
