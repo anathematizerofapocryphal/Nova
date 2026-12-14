@@ -28,3 +28,20 @@ these acids strongly downhill thermodynamically (about −130 kJ/mol in H2SO4), 
   acetone (−7.2), nitrobenzene (−11.38), N-methylacetamide (−0.42) and 1,3-dimethylurea (~0.1). Go criterion: every
   pairwise |error| ≤ 15 kJ/mol. If it fails, re-optimise at B3LYP-D3/def2-SVP+PCM once and re-test. If it still fails,
   report link protonation as "not computable" and use literature amide/urea values. Result -> `prot2_calib.json`.
+
+## Review of 14 Dec (REVIEW_14Dec.md, container 2 section): how each point is handled
+1. Product protonation in H2SO4/HF: handled by the literature column above, not by clusters. The coordinator chose
+   literature pK_BH+ over computing it (the cluster calibration had failed). For the leaving group CH3NH2 it adds
+   about −129 (H2SO4) and −145 (HF) kJ/mol, so N-link "uphill" entries in these acids are NOT evidence of
+   survival. In N2H4 (basic) the acidic products (sulfamide/phosphoramide N–H, pKa roughly 10–20) would be partly
+   deprotonated, which makes N2H4 solvolysis more downhill than shown. Not quantified: no reliable acidity
+   function for N2H4.
+2. 100% H2SO4 is the OPTIMISTIC case. Not in the reaction list: oxidation by H2SO4 (S–H, S=N and P–H to higher
+   oxidation states, releasing SO2), sulfonation, dehydration, and protodeboronation / P–C cleavage. Real
+   Venus-type acid holds 2–25% water, which opens hydrolysis (see the trace-water item).
+3. CO2: real amines + CO2 give 2:1 ammonium carbamate salts, which often precipitate, not neutral carbamic acids.
+   The neutral carbamic-acid rows UNDERESTIMATE how far reaction goes, so treat them as a lower bound on uptake.
+4. HCN: amines released by solvolysis catalyse HCN oligomerisation (to diaminomaleonitrile and adenine-type
+   products), so neat HCN is not stable in contact with these products, whatever the link's own dG.
+5. Thermodynamics only. `solv2.json` now has a verdict per cell: dG > +40 kJ/mol = safe; 0 to +40 = marginal;
+   < 0 = downhill, where survival depends on the barrier (task 3), and "downhill" does not mean fast.

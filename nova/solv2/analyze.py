@@ -87,4 +87,8 @@ if __name__ == "__main__":
     print(f"{'linkage':40s}" + "".join(f"{s:>9s}" for s in sv))
     for l, row in res.items():
         print(f"{l[:40]:40s}" + "".join(f"{row[s]:9.0f}" if s in row else f"{'.':>9s}" for s in sv))
-    json.dump(res, open("solv2.json", "w"), indent=1)
+    # Review 14 Dec item 5: thermodynamics only. dG > +40 kJ/mol = safe (equilibrium <1e-7 even at 298 K);
+    # 0..+40 = marginal (mass action and errors matter); < 0 = downhill, survival depends on the barrier (not "fast").
+    verdict = {l: {s: ("safe" if v > 40 else "marginal" if v >= 0 else "downhill: kinetics decide")
+                   for s, v in row.items()} for l, row in res.items()}
+    json.dump({"dG": res, "verdict": verdict}, open("solv2.json", "w"), indent=1)
