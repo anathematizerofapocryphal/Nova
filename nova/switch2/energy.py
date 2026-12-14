@@ -58,12 +58,24 @@ def gcu(n):
     return json.load(open(os.path.join(HERE, "cu", n.replace(":", "_") + ".json")))["G"] + c
 
 
+# review fix 1: leaving group HA is deprotonated by NH3 (-> NH4+ A-). Correction = -RT ln(1 + exp(-dG_dep/RT)),
+# dG_dep from acidswitch.py phase NH3 (cluster-continuum, M06-2X; mixed with the B3LYP step energy: stated caveat).
+LG = {"IM4": "HF", "PP1": "MePO2OH", "PP4": "AcOH", "SS3": "MeSO2H", "SN1": "MeSO2H", "SS1": "pyS=", "SS2": "MeSSH"}
+DEP = {"HF": "F-", "MePO2OH": "MePO2O-", "AcOH": "acetate", "MeSO2H": "MeSO2-", "pyS=": "pyS-", "MeSSH": "MeSS-"}
+
+
 def report():
     out = {}
+    try: A = json.load(open(os.path.join(HERE, "acidswitch.json")))
+    except Exception: A = {}
     for k, (r, p) in REACT.items():
         try:
             dn = len(p) - len(r); out[k] = sum(map(gorg, p)) - sum(map(gorg, r)) + dn * RG * T * np.log(0.082057 * T)
         except Exception: out[k] = None
+        lg = LG.get(k[:3].strip()) or LG.get(k[:4].strip())
+        if lg and out[k] is not None:
+            dd = A.get(f"NH3 deprot {lg}->{DEP[lg]}")
+            out[k + " [+ LG deprot. in NH3]"] = None if dd is None else out[k] - RG * T * np.log1p(np.exp(-dd / (RG * T)))
     for k, (r, p) in CUR.items():
         try: out[k] = sum(v * gcu(n) for n, v in p.items()) - sum(v * gcu(n) for n, v in r.items())
         except Exception: out[k] = None

@@ -17,6 +17,20 @@ PH = {"HF": ("HF", "H2F+", 273.15, 84.0, "water"), "H2S": ("H2S", "H3S+", 200.0,
       "H2SO4": ("H2SO4", "H3SO4+", 298.15, 100.0, "water")}
 R.LIGANDS.update({"H2S": ("S", 0, 0), "HF": ("F", 0, 0), "H2SO4": ("OS(=O)(=O)O", 2, 0), "H3S+": ("[SH3+]", 0, 1),
                   "H2F+": ("[FH2+]", 0, 1), "H3SO4+": ("OS(=O)(O)=[OH+]", 2, 1), "imidH+": ("c1c[nH]c[nH+]1", 4, 1)})
+PH["NH3"] = ("NH3", "NH4+", 240.0, 22.4, "acetonitrile")      # review fix 1: leaving-group deprotonation in NH3
+R.LIGANDS.update({"F-": ("[F-]", 0, -1), "MePO2OH": ("COP(C)(=O)O", 5, 0), "MePO2O-": ("COP(C)(=O)[O-]", 5, -1),
+                  "MeSO2H": ("CS(=O)O", 3, 0), "MeSO2-": ("CS(=O)[O-]", 3, -1), "pyS=": ("S=c1cccc[nH]1", 0, 0),
+                  "pyS-": ("[S-]c1ccccn1", 0, -1), "MeSSH": ("CSS", 2, 0), "MeSS-": ("CS[S-]", 2, -1),
+                  "PhNO2": ("[O-][N+](=O)c1ccccc1", 0, 0), "PhNO2H+": ("O[N+](=O)c1ccccc1", 0, 1),
+                  "DNA": ("Nc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-]", 0, 0), "DNAH+": ("[NH3+]c1ccc(cc1[N+](=O)[O-])[N+](=O)[O-]", 0, 1),
+                  "AcOH2+": ("CC(O)=[OH+]", 3, 1), "py": ("c1ccncc1", 3, 0), "pyH+": ("c1cc[nH+]cc1", 3, 1),
+                  "PhNH2": ("Nc1ccccc1", 0, 0), "PhNH3+": ("[NH3+]c1ccccc1", 0, 1)})
+NH3DEP = [("acetate", "AcOH"), ("F-", "HF"), ("MePO2O-", "MePO2OH"), ("MeSO2-", "MeSO2H"), ("pyS-", "pyS="), ("MeSS-", "MeSSH")]
+# review fix 2: calibration bases, aqueous-scale pKBH+ (Hammett framework), and neat-medium H0
+CAL = {"H2SO4": [("PhNO2", "PhNO2H+", -11.38), ("DNA", "DNAH+", -4.53), ("AcOH", "AcOH2+", -6.1), ("imidazole", "imidH+", 6.95)],
+       "HF": [("PhNO2", "PhNO2H+", -11.38), ("DNA", "DNAH+", -4.53), ("AcOH", "AcOH2+", -6.1), ("imidazole", "imidH+", 6.95)],
+       "H2S": [("py", "pyH+", 5.23), ("PhNH2", "PhNH3+", 4.60), ("imidazole", "imidH+", 6.95)]}
+H0 = {"H2SO4": -11.9, "HF": -15.1, "H2S": None}
 PAIRS = [("acetate", "AcOH"), ("MeS-", "MeSH"), ("HS-", "H2S"), ("imidazole", "imidH+")]
 BOUND = [("Cu", "MeS-"), ("Cu", "HS-"), ("Cu", "imidazole"), ("Mg", "acetate"), ("Mg", "imidazole")]
 MET = {"Cu": (1, 2, 1.95), "Mg": (2, 6, 2.10)}
@@ -83,8 +97,11 @@ def complex_(M, lig, solv):
 def species_list():
     L = []
     for ph, (solv, ly, T, eps, alpb) in PH.items():
+        if ph == "NH3": continue
         L += [(ph, solv), (ph, ly)] + [(ph, x) for p in PAIRS for x in p] + [(ph, f"C:{M}:{solv}") for M in MET]
         L += [(ph, f"C:{M}:{l}") for M, l in BOUND]
+    L += [("NH3", x) for x in ("NH3", "NH4+")] + [("NH3", x) for p in NH3DEP for x in p]
+    L += [(ph, x) for ph, c in CAL.items() for b, bh, _ in c for x in (b, bh)]
     seen, out = set(), []
     for x in L:
         if x not in seen: seen.add(x); out.append(x)
@@ -148,19 +165,49 @@ def run(ph, name):
     print(f"{ph} {name}: {time.time()-t0:.0f}s conv={e['conv']} nimag={nimag}", flush=True)
 
 
+def moved(ph, n):
+    """True if the solute picked up/lost a proton during the GFN2 optimisation (levelling inside the cluster)."""
+    fn = fname(ph, n)
+    if n.startswith("C:") or not os.path.exists(fn): return None
+    d = json.load(open(fn)); s0 = R.frag(n)[0]; S, X = d["syms"], np.array(d["X"]); heavy = [i for i in range(len(s0)) if S[i] != "H"]
+    h = sum(1 for j, a in enumerate(S) if a == "H" and min(np.linalg.norm(X[j] - X[i]) for i in heavy) < (1.45 if any(S[i] == "S" for i in heavy) else 1.2))
+    return h != sum(1 for a in s0 if a == "H")
+
+
 def report():
+    mv = {f"{ph}:{n}": moved(ph, n) for ph, n in species_list()}
     def g(ph, n):
         fn = fname(ph, n); return json.load(open(fn))["G"] if os.path.exists(fn) else None
     res = {}
+    ln10 = 8.314462618e-3 * np.log(10)
     for ph, (solv, ly, *_) in PH.items():
+        if ph == "NH3":
+            for L, HL in NH3DEP:
+                v = [g(ph, x) for x in (HL, solv, L, ly)]
+                res[f"NH3 deprot {HL}->{L}"] = None if None in v else v[2] + v[3] - v[0] - v[1]
+            continue
+        T = PH[ph][2]; cal = []
+        for B, BH, pk in CAL[ph]:
+            v = [g(ph, x) for x in (B, ly, BH, solv)]
+            if None not in v: cal.append((B, pk, v[2] + v[3] - v[0] - v[1]))
+        # relative scheme: dG_calc(B) = -RT ln10 pK + c ; c from the calibration bases, residuals = method error
+        c = float(np.mean([d + ln10 * T * pk for _, pk, d in cal])) if cal else None
+        for B, pk, d in cal: res[f"{ph} cal {B} (pK {pk}) resid"] = d + ln10 * T * pk - c
+        res[f"{ph} cal offset c"] = c
+        def pK(d): return None if (d is None or c is None) else (c - d) / (ln10 * T)
         for L, HL in PAIRS:
             v = [g(ph, x) for x in (L, ly, HL, solv)]
-            res[f"{ph} free {L}->{HL}"] = None if None in v else v[2] + v[3] - v[0] - v[1]
+            res[f"{ph} free {L}->{HL}"] = d = None if None in v else v[2] + v[3] - v[0] - v[1]
+            res[f"{ph} pK {L}"] = pK(d)
         for M, L in BOUND:
             HL = dict(PAIRS)[L]
             v = [g(ph, f"C:{M}:{L}"), g(ph, ly), g(ph, f"C:{M}:{solv}"), g(ph, HL)]
-            res[f"{ph} release {M}-{L}"] = None if None in v else v[2] + v[3] - v[0] - v[1]
-    for k, v in res.items(): print(f"{k:34s} {'pending' if v is None else f'{v:8.1f}'}")
+            res[f"{ph} release {M}-{L}"] = d = None if None in v else v[2] + v[3] - v[0] - v[1]
+            res[f"{ph} pK release {M}-{L}"] = p = pK(d)
+            if p is not None and H0[ph] is not None: res[f"{ph} dG release at neat H0 {M}-{L}"] = -ln10 * T * (p - H0[ph])
+    for k, v in res.items(): print(f"{k:40s} {'pending' if v is None else f'{v:8.1f}'}")
+    print("proton moved in cluster:", " ".join(k for k, v in mv.items() if v))
+    res["proton_moved_in_cluster"] = sorted(k for k, v in mv.items() if v)
     json.dump(res, open(os.path.join(HERE, "acidswitch.json"), "w"), indent=1)
 
 
