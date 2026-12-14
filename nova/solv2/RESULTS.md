@@ -1,6 +1,6 @@
 # WS2: link survival across solvents (nova/solv2) — interim, 14 Dec 2026
 
-Status: solvolysis/insertion DFT queue running (`launch.sh`, resumable). Table: `python analyze.py` -> `solv2.json`.
+Status: solvolysis/insertion table complete (below); barriers (ts2/) and H2SO4 protonation calibration (prot2.py) running (`launch.sh`, resumable). Table: `python analyze.py` -> `solv2.json`.
 
 ## Method
 - Reactions in `reactions.py`: 8 links (aminoborane B–N, phosphoramidate P–N and P–O–C, phosphazene P=N–P, sulfamide
@@ -10,6 +10,55 @@ Status: solvolysis/insertion DFT queue running (`launch.sh`, resumable). Table: 
 - Composite: GFN2-xTB geometry + RRHO at the solvent's T; B3LYP-D3BJ/def2-TZVP gas + IEF-PCM(def2-SVP, solvent eps);
   solutes 1 M, solvent as pure liquid via its vapour pressure. Neutral species only.
 - Caveat: Pvap of 100% H2SO4 taken as 1e-9 bar (literature ~1e-10 to 1e-8): ±6 kJ/mol on every H2SO4 entry.
+
+## Table: dG (kJ/mol, 1 M, solvent as pure liquid, each solvent at its own T), B3LYP-D3BJ/TZVP//GFN2 + PCM
+T: H2SO4 298, HF 273, H2S 200, HCN 280, HCONH2 298, N2H4 298, SO2 240, CO2 240 K. Protic rows: X–Y + H–Z -> X–Z + H–Y
+(thiazyl: H–Z addition across S=N). "+H+" = with literature leaving-group protonation (see below). Aprotic rows are
+labelled [reaction]. Verdict rule: > +40 safe, 0 to +40 marginal, < 0 downhill (then kinetics decide).
+```
+linkage                                     H2SO4 H2SO4+H+       HF    HF+H+      H2S      HCN   HCONH2     N2H4      SO2      CO2
+aminoborane B-N                                27     -102      -34     -169       47       50       27       -8        .        .
+phosphoramidate P-N                            38      -91      -49     -183       24       39       38        6        .        .
+phosphazene P=N-P                             -32     -169      -22     -164       45       47       72       32        .        .
+sulfamide S-N                                  93      -36       10     -125       26       46       47       -9        .        .
+phosphoramidate P-O-C                          37      -20      -35     -104       46       49       47       20        .        .
+amide (control)                                89      -40       37      -97       59       70       50       -9        .        .
+urea (control)                                 64      -65       18     -117       38       26       28      -11        .        .
+thiazyl S=N                                    45        .        9        .       -0       57       79       31        .        .
+aminoborane B-N [insert B-N]                    .        .        .        .        .        .        .        .       28       24
+aminoborane B-N [carbamic N-H]                  .        .        .        .        .        .        .        .        .       60
+phosphoramidate P-N [insert P-N]                .        .        .        .        .        .        .        .       19       15
+phosphoramidate P-N [carbamic N-H]              .        .        .        .        .        .        .        .        .       36
+phosphoramidate P-O-C [insert P-O]              .        .        .        .        .        .        .        .       46       52
+phosphazene P=N-P [aza-Wittig]                  .        .        .        .        .        .        .        .        .      -72
+sulfamide S-N [carbamic N-H]                    .        .        .        .        .        .        .        .        .       47
+thiazyl S=N [metathesis]                        .        .        .        .        .        .        .        .      -48       -2
+amide (control) [carbamic N-H]                  .        .        .        .        .        .        .        .        .       61
+urea (control) [carbamic N-H]                   .        .        .        .        .        .        .        .        .       28
+ref MeNH2 [carbamic N-H]                        .        .        .        .        .        .        .        .        .        2
+aminoborane B-N [Lewis adduct N]                .        .        .        .        .        .        .        .        7        .
+phosphoramidate P-N [N-H insert]                .        .        .        .        .        .        .        .       47        .
+phosphazene P=N-P [metathesis]                  .        .        .        .        .        .        .        .     -129        .
+phosphazene P=N-P [Lewis adduct N]              .        .        .        .        .        .        .        .        7        .
+sulfamide S-N [insert S-N]                      .        .        .        .        .        .        .        .       90        .
+amide (control) [N-H insert]                    .        .        .        .        .        .        .        .       71        .
+urea (control) [N-H insert]                     .        .        .        .        .        .        .        .       69        .
+ref Me3N [Lewis adduct N]                       .        .        .        .        .        .        .        .      -51        .
+```
+Reading (interim, barriers pending):
+- No link survives superacid thermodynamically once the amine leaving group is protonated (H2SO4+H+, HF+H+ all
+  < −20). Even neutral, HF cleaves P–N, P–O–C and B–N (−34 to −49). Acid phases must rely on kinetics, or
+  hold no N-linked backbone.
+- H2S (200 K) and HCN (280 K): every link is uphill, +24 to +72 (thiazyl in H2S ~0). By thermodynamics these
+  are the most benign protic media for every backbone (HCN caveat: oligomerisation, below).
+- Formamide: all links +27 to +79, safe or marginal. N2H4: amide, urea, sulfamide and B–N are slightly downhill
+  (−8 to −11); phosphazene (+32) and P–O–C (+20) hold.
+- SO2: phosphazene metathesis to phosphine oxide + MeN=S=O is −129 and thiazyl metathesis −48, so P=N and S=N
+  backbones are not compatible with liquid SO2. B–N, P–N, P–O–C and S–N insertions are uphill (+19 to +90).
+- CO2: phosphazene aza-Wittig is −72, so P=N is incompatible with CO2. The other links are uphill (+15 to +61).
+  MeNH2 carbamic acid is +2, and neutral rows underestimate salt formation.
+- Phosphazene is the opposite of the others: the most robust in protic HF/HCN/H2S/formamide, the worst in
+  SO2/CO2.
 
 ## Leaving-group protonation in H2SO4 and HF (columns "H2SO4+H+", "HF+H+")
 Not computed. dG_prot = 2.303RT(H0 − pK_BH+), H0 = −12.0 (100% H2SO4), −15.1 (anhydrous HF), error ±1 pK
