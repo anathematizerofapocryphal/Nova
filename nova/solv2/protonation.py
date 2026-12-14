@@ -5,7 +5,7 @@ Energy: B3LYP-D3BJ/def2-TZVP gas + IEF-PCM(eps 100) delta from def2-SVP (same co
 Calibration bases with known pK_BH+ (H0 of 100% H2SO4 = -12.0): H2O (-1.7), acetone (-7.2), nitrobenzene (-11.4);
 expected dG = 2.303RT(H0 - pK_BH+) = -59, -27, -3 kJ/mol.  Site atom marked by map number 1.
 Usage: python protonation.py [workers] | report"""
-import os, sys, json, re, math, subprocess, hashlib
+import os, sys, json, re, math, subprocess, hashlib, shutil
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from rdkit import Chem
@@ -105,7 +105,7 @@ def xtb_task(fr, q):
         dH = float(min(np.linalg.norm(X[i] - X[site]) for i, l in enumerate(L) if l[0] == "H"))
     d = {"frags": list(fr), "charge": q, "xyz": geo, "G_rrho": G[-1], "E_xtb": best[0], "site_H": dH,
          "imag": "significant imaginary" in r.stdout}
-    json.dump(d, open(p, "w")); return d
+    json.dump(d, open(p, "w")); shutil.rmtree(wd, ignore_errors=True); return d
 
 
 def dft_task(fr, q):
@@ -163,6 +163,8 @@ if __name__ == "__main__":
         for k, f in zip(ks, [ex.submit(xtb_task, k, cl[k]) for k in ks]):
             try: d = f.result(); print("xtb", ".".join(k), d["site_H"], d["imag"], flush=True)
             except Exception as e: print("xtb FAIL", k, e, flush=True)
+    if "xtbonly" in sys.argv:
+        sys.exit()
     ks = sorted([k for k in ks if os.path.exists(path(k))], key=lambda k: -len(json.load(open(path(k)))["xyz"]))
     with ProcessPoolExecutor(nw) as ex:
         for k, f in zip(ks, [ex.submit(dft_task, k, cl[k]) for k in ks]):
