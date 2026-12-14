@@ -82,11 +82,21 @@ def job(name):
         _, M, lig = name.split(":")
         syms, X, q, upe = R.complex_geom(M, lig)
         donor = None if lig == "NH3" else 1 + R.LIGANDS[lig][1]
-        rx = os.path.join(wd, "restr.npy")
+        rx = os.path.join(OUT, "restr_" + name.replace(":", "_") + ".npy")      # kept outside wd (REVIEW_14Dec #4)
+        if os.path.exists(os.path.join(wd, "restr.npy")) and not os.path.exists(rx): shutil.copy(os.path.join(wd, "restr.npy"), rx)
+        Xr = None
         if donor is not None and R.LIGANDS[lig][0].count("S"):
             if not os.path.exists(rx):
                 np.save(rx, dftopt(syms, X, q, upe, f"$set\ndistance 1 {donor+1} 2.30\n", wd, "r"))
-            X = np.load(rx)
+            X = Xr = np.load(rx)
+            # single points at the restrained geometry too (keys *_restr), in case the free opt lets Cu-S leave
+            rs = os.path.join(OUT, "restrsp_" + name.replace(":", "_") + ".json")
+            if not os.path.exists(rs):
+                Gr, ni = rrho(syms, Xr, q, upe, wd)
+                d = sp_all(syms, Xr, q, upe, donor); d.update(G_rrho=Gr, nimag_xtb=ni, donor_M_dist=float(np.linalg.norm(Xr[donor] - Xr[0])))
+                for t in ("m06", "tpssh"): d[f"G_{t}"] = (d[f"E_tz_{t}"] + d[f"dG_pcm_{t}"] + Gr) * R.HART
+                json.dump(d, open(rs, "w"), indent=1)
+            rec.update({k + "_restr": v for k, v in json.load(open(rs)).items()})
         X = dftopt(syms, X, q, upe, None, wd, "f")
         if donor is not None: rec["donor_M_dist"] = float(np.linalg.norm(X[donor] - X[0]))
     else:                                          # reference species: reuse readout geometry, or GFN2 opt

@@ -112,12 +112,23 @@ def species(name):
     print(f"{name}: done {time.time()-t0:.0f}s conv={e['conv']} nimag={nimag} dM={bound} CN={cn_now}", flush=True)
 
 
+# REVIEW_14Dec (container 3): species that cannot exist are dropped before the queue reaches them.
+# H2SO4: all complexes dropped (letters protonated/oxidised, Cu(I) oxidised; ~1000 TZVP functions per job).
+# HF: Ca only (MgF2, ZnF2, CuF2 insoluble), neutral letters only, all labelled FORMAL (real leaving ligand is F-/HF2-).
+# SO2: S letters dropped (Claus reaction / SO2 adducts); imidazole FORMAL (SO2 adduct).  H2S: MeS- FORMAL (-> MeSH + HS-).
+PLAN = {"H2S": (METALS, LETTERS), "SO2": (METALS, ["acetate", "imidazole", "AcOH"]),
+        "HF": (["Ca"], ["imidazole", "AcOH", "MeSH"])}
+FORMAL = {("H2S", "MeS-"), ("SO2", "imidazole"), ("HF", "imidazole"), ("HF", "AcOH"), ("HF", "MeSH")}
+
+
 def jobs():
     J = []
-    for sv in SOLV:
-        J += [f"L:{sv}:{sv}"] + [f"L:{sv}:{l}" for l in LETTERS] + [f"K:{sv}:-"] + [f"K:{sv}:{a}" for a in ANIONS]
-        J += [f"C:{sv}:{M}:S" for M in METALS]
-        for l in LETTERS: J += [f"C:{sv}:{M}:{l}" for M in METALS]
+    for sv, (Ms, Ls) in PLAN.items():
+        J += [f"L:{sv}:{sv}"] + [f"L:{sv}:{l}" for l in Ls]
+        an = [a for a in ANIONS if a in Ls]
+        if an: J += [f"K:{sv}:-"] + [f"K:{sv}:{a}" for a in an]
+        J += [f"C:{sv}:{M}:S" for M in Ms]
+        for l in Ls: J += [f"C:{sv}:{M}:{l}" for M in Ms]
     return J
 
 

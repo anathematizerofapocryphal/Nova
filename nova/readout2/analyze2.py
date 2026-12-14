@@ -4,8 +4,10 @@ import json, os, sys, itertools
 import numpy as np
 sys.path.insert(0, "/home/user/nova/translation")
 import processive as P
+sys.path.insert(0, HERE_ := os.path.dirname(os.path.abspath(__file__)))
+from readout2 import PLAN, FORMAL
 HERE = os.path.dirname(os.path.abspath(__file__)); R_ = 8.314462618e-3; F = 96.485
-SOLV = {"H2S": (9.3, 200.0, 28.0), "SO2": (15.0, 240.0, 23.0), "HF": (84.0, 273.0, 50.0), "H2SO4": (100.0, 298.0, 18.7)}
+SOLV = {"H2S": (9.3, 200.0, 28.0), "SO2": (15.0, 240.0, 23.0), "HF": (84.0, 273.0, 50.0)}   # H2SO4 dropped (REVIEW_14Dec)
 METALS = ["Mg", "Zn", "Cu", "Ca"]; LETTERS = ["acetate", "MeS-", "imidazole", "HS-", "AcOH", "MeSH"]
 ANIONS = ["acetate", "MeS-", "HS-"]; K = 2
 
@@ -57,6 +59,12 @@ for L, ss in (("MeS-", "MeSSMe"), ("HS-", "HSSH")):
         row += f"{c['donor_M_dist']:6.2f} " + ("UNBOUND".rjust(16) if ub else f"{b['m06']:7.1f} {b['tpssh']:8.1f}")
         row += f"  {c.get('spin_Cu_m06', 0):5.2f}/{c.get('spin_donor_m06', 0):5.2f}     {c.get('S2_m06', 0):5.3f} {str(c.get('stable_internal_m06'))[:5]:>6s}"
         fix[L] = dict(dist=c["donor_M_dist"], dG=None if ub else b)
+        if "G_m06_restr" in c:
+            br = {t: c[f"G_{t}_restr"] + n[f"G_{t}"] - p0[f"G_{t}"] - l[f"G_{t}"] for t in ("m06", "tpssh")}
+            out(row); row = (f"{'  restr':6s} {c['donor_M_dist_restr']:6.2f} {br['m06']:7.1f} {br['tpssh']:8.1f}"
+                             f"  {c.get('spin_Cu_m06_restr', 0):5.2f}/{c.get('spin_donor_m06_restr', 0):5.2f}     {c.get('S2_m06_restr', 0):5.3f}"
+                             f" {str(c.get('stable_internal_m06_restr'))[:5]:>6s}  (TPSSh spin Cu/S {c.get('spin_Cu_tpssh_restr', 0):.2f}/{c.get('spin_donor_tpssh_restr', 0):.2f})")
+            fix[L]["restr"] = dict(dist=c["donor_M_dist_restr"], dG=br)
     else: row += "(complex pending)".rjust(60)
     if c1 and d:
         conv = RT0 * np.log(0.08206 * T0)
@@ -76,9 +84,10 @@ for sv, (eps, T, cS) in SOLV.items():
         gP = G(D2, f"C:{sv}:{M}:S"); row = []; vals = {}
         for L in LETTERS:
             gC, gL = G(D2, f"C:{sv}:{M}:{L}"), G(D2, f"L:{sv}:{L}")
+            if L not in PLAN[sv][1] or M not in PLAN[sv][0]: row.append(f"{'n/a':>14s}"); continue
             if gC == "UNBOUND": row.append(f"{'UNBOUND':>14s}"); continue
             if None in (gC, gL, gS, gP) or "UNBOUND" in (gL, gS, gP): row.append(f"{'-':>14s}"); continue
-            bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = "*" if (gC[1] or gP[1]) else ""
+            bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = ("*" if (gC[1] or gP[1]) else "") + ("F" if (sv, L) in FORMAL else "")
             cc = None
             if L in ANIONS:
                 gK = G(D2, f"K:{sv}:{L}")
@@ -89,8 +98,10 @@ for sv, (eps, T, cS) in SOLV.items():
         if len(vals) >= 2:
             o = sorted(vals, key=vals.get); b = f"{o[0]:>8s} {vals[o[1]]-vals[o[0]]:6.1f}"
         out(f"{M:4s} " + " ".join(row) + "   " + b)
-        for L, v in vals.items(): dGs[(sv, M, L)] = v
+        for L, v in vals.items():
+            if (sv, L) not in FORMAL: dGs[(sv, M, L)] = v      # FORMAL letters are shown, never fed to the reader model
     w = T / 240.0
+    out("F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped")
     out(f"window at {T:.0f} K (240 K window scaled by T/240): right letter {-50*w:.0f}..{-21*w:.0f}, ddG >= {18*w:.0f}")
 res["solv"] = {"|".join(k): v for k, v in dGs.items()}
 # ---- 3. processive reader per solvent (soft metal reads S letter, hard metal reads O letter)

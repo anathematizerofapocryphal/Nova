@@ -9,6 +9,15 @@ dG, in every table (analyze2.py, inorganic/analyze_readout.py, translation/proce
 NH3 table at Mg–MeS-, Cu(II)–MeS- (4.33 Å; the earlier +110 kJ/mol was an artifact) and several Na entries.
 Earlier numbers built on those entries should be treated as void.
 
+## Review fixes applied (REVIEW_14Dec.md, container 3 section; 14 Dec ~17:30 UTC)
+1. **H2SO4 complexes are dropped.** In conc. H2SO4 every letter is protonated (AcOH and imidazole to cations) or oxidised (MeSH, HS- -> S + SO2), Cu(I) is oxidised, and each job would be about 1000 TZVP functions. No H2SO4 readout is computed.
+2. **HF: Ca only, neutral letters only (imidazole, AcOH, MeSH), all labelled FORMAL.** MgF2, ZnF2 and CuF2 are insoluble in HF. The real parent is a fluoride complex with F-/HF2- as leaving ligands, which this model does not include.
+3. **H2S: MeS- is FORMAL**, because MeS- + H2S -> MeSH + HS- (pKa 10.3 vs 7). MeSH and HS- are the real S letters there.
+4. **SO2: the S letters (MeS-, HS-, MeSH) are dropped**, because of the Claus reaction (H2S/HS- + SO2 -> S8 + H2O) and SO2 adducts. Imidazole is FORMAL (it forms an SO2 adduct). Acetate and AcOH are kept.
+5. FORMAL entries carry an F in the tables and are never fed to the reader-speed model.
+6. cu2fix.py keeps the Cu–S 2.30 Å restrained geometry (cu2fix/restr_*.npy) and runs the same M06-2X and TPSSh single points there (keys *_restr, in cu2fix/restrsp_*.json). It records the Cu–S distance and the spin on Cu/S for both geometries. M06-2X (54 % HF exchange) tends to over-localise Cu(II)–S and TPSSh to over-delocalise it, so both are reported.
+No finished job was rerun. The jobs that were dropped had not started.
+
 ## 1. Cu(I)/Cu(II) redox switch in NH3 (240 K)
 - What: dG_bind(Cu+, L) − dG_bind(Cu2+, L) for L = acetate, MeS-, imidazole, HS-, NH3 and others, from the
   inorganic/readout JSONs (GFN2 geometry, M06-2X/def2-TZVP + PCM(22.4)). This is the shift of the Cu2+/Cu+ couple
@@ -23,7 +32,7 @@ Earlier numbers built on those entries should be treated as void.
   NH3 at all: the letter is oxidised and Cu(I) is what reads the code.
 
 ## 2. Readout in other solvents (readout2.py)
-- Solvents: H2S (eps 9.3, 200 K), SO2 (15, 240 K), HF (84, 273 K) and H2SO4 (100, 298 K). The solvent molecule is
+- Solvents: H2S (eps 9.3, 200 K), SO2 (15, 240 K) and HF (84, 273 K). H2SO4 (100, 298 K) is dropped; see the review fixes. The solvent molecule is
   the leaving ligand. In H2SO4 the parent carries z HSO4- counter-ligands, and the letter replaces a neutral H2SO4.
 - Metals: Mg, Zn, Cu(I), Ca. Letters: acetate, MeS-, imidazole, HS-, plus the protonated AcOH and MeSH, which are
   the realistic forms in HF and H2SO4. Imidazole would be protonated there, so its acid entries are formal only.
