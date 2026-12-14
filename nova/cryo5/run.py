@@ -16,7 +16,8 @@ NCL = 16
 
 
 def wall_inp(R, T=300.0):
-    return f"$wall\n   potential=logfermi\n   sphere: {R:.2f}, all\n   temp={T:.0f}\n   beta=6.0\n$end\n"
+    # xtb reads the sphere radius in bohr (verified: "radius" printed in A = input * 0.529); R is given in A
+    return f"$wall\n   potential=logfermi\n   sphere: {R / 0.52917721:.2f}, all\n   temp={T:.0f}\n   beta=6.0\n$end\n"
 
 
 def md_inp(T, ps, dump_fs, step=2.0, hmass=4, shake=1):
@@ -29,7 +30,10 @@ def task_coh(name, wd):
     E1, syms, X, m = opt_single(smi, os.path.join(wd, "iso"))
     V = vdw_volume(m, X); rng = np.random.default_rng(1)
     R = (3 * NCL * V * 4.0 / (4 * np.pi)) ** (1 / 3)
-    S, P, _ = pack([(syms, X)] * NCL, R, rng)
+    for f in (1.0, 1.25, 1.5, 1.8, 2.2):                 # big flexible 4-mers need a looser start
+        try: S, P, _ = pack([(syms, X)] * NCL, R * f, rng); R *= f; break
+        except RuntimeError: continue
+    else: raise RuntimeError("pack failed")
     w = os.path.join(wd, "cl"); os.makedirs(w, exist_ok=True)
     open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
     T = 250.0
