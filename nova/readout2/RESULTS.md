@@ -46,6 +46,15 @@ No finished job was rerun. The jobs that were dropped had not started.
 translation/processive.py is used with the solvent molarity in place of [NH3] and the water-exchange k_ex values
 (Arrhenius-scaled). The pairs are soft Cu or Zn for the S letter and hard Mg, Ca or Zn for the O letter.
 
+## 4. NH3 carrier letters (request from container 0, 15 Dec; cellmodels screen round 2, commit 9477b0e)
+- What: the four letters with nearly equal NH3 solvation (Me2S, MeOtBu, Me2NEt, cyclopentyl), plus Me3N and Me3P as
+  controls, run through the NH3 readout scheme at 240 K for Mg, Zn, Cu(I), Ca, Al and Na. Same method as section 1.
+  These are queued after the remaining Fe/Cu(II) NH3 jobs and before the other-solvent queue.
+- Cyclopentane has no donor. It is placed with a C atom toward the metal and is expected to come out UNBOUND, meaning
+  it reads as "none" (shape and sterics only).
+- Report: analysis.txt section 4 gives dG per metal, the letter order, the smallest ddG between adjacent letters, and
+  the spread, in kJ/mol and in RT units.
+
 ## Caveats
 GFN2 geometries for open-shell or redox-active centres are unreliable (see the Cu(II) case). A single
 conformer is used per species. PCM eps values for SO2 and H2SO4 are approximate. k_ex in other solvents is unknown,

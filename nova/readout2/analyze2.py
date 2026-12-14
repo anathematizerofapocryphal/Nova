@@ -119,4 +119,23 @@ for sv, (eps, T, cS) in SOLV.items():
             out(f"{sv:6s} {pair[0]}/{pair[1]:3s} {Ls[0]:5s}/{Ls[1]:8s} err/letter {perr:9.2e}  "
                 f"time/100-mer {P.fmt_t(100*tstep)}")
 res["processive"] = proc
+# ---- 4. NH3 carrier-letter set (cellmodels screen round 2): readout discrimination per metal, 240 K
+NEWL = ["Me2S", "MeOtBu", "Me2NEt", "cyclopentyl", "Me3N", "Me3P"]; RT240 = R_ * 240.0
+out("\n## 4. NH3 carrier letters (240 K): dG(NH3 -> L), kJ/mol; Me3N/Me3P are controls; UNBOUND = donor-M > 3 A (reads as 'none')")
+out(f"{'M':4s} " + " ".join(f"{l:>11s}" for l in NEWL) + "   order (4 letters)            min ddG  spread  (RT units)")
+new = {}
+for M in ["Mg", "Zn", "Cu", "Ca", "Al", "Na"]:
+    gP, gN = G(RD, f"C:{M}:NH3"), G(RD, "L:NH3"); row = []; v = {}
+    for L in NEWL:
+        gC, gL = G(RD, f"C:{M}:{L}"), G(RD, f"L:{L}")
+        if gC == "UNBOUND": row.append(f"{'UNBOUND':>11s}"); v[L] = "UNBOUND"; continue
+        if None in (gC, gL, gP, gN): row.append(f"{'-':>11s}"); continue
+        v[L] = gC[0] + gN[0] - gP[0] - gL[0]; row.append(f"{v[L]:10.1f}" + ("*" if gC[1] else " "))
+    four = {l: x for l, x in v.items() if l in NEWL[:4] and x != "UNBOUND"}
+    tail = ""
+    if len(four) >= 2:
+        o = sorted(four, key=four.get); gaps = [four[o[i + 1]] - four[o[i]] for i in range(len(o) - 1)]
+        tail = f"{' < '.join(o):30s} {min(gaps):6.1f} {four[o[-1]] - four[o[0]]:7.1f}  ({min(gaps)/RT240:.1f}/{(four[o[-1]]-four[o[0]])/RT240:.1f})"
+    out(f"{M:4s} " + " ".join(row) + "   " + tail); new[M] = v
+res["carrier_letters"] = new
 json.dump(res, open(os.path.join(HERE, "analysis.json"), "w"), indent=1)

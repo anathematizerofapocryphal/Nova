@@ -23,7 +23,13 @@ LIGANDS = {"NH3": ("N", 0, 0), "MeNH2": ("CN", 1, 0), "imidazole": ("c1c[nH]cn1"
            "acetate": ("CC(=O)[O-]", 3, -1), "MeS-": ("C[S-]", 1, -1), "HS-": ("[SH-]", 0, -1),
            "Cl-": ("[Cl-]", 0, -1), "CN-": ("[C-]#N", 0, -1),
            # release-switch test (10 Dec): protonated letters (bind through S / carbonyl O) and the proton donor NH4+
-           "MeSH": ("CS", 1, 0), "AcOH": ("CC(=O)O", 2, 0), "NH4+": ("[NH4+]", 0, 1)}
+           "MeSH": ("CS", 1, 0), "AcOH": ("CC(=O)O", 2, 0), "NH4+": ("[NH4+]", 0, 1),
+           # NH3 carrier-letter set from cellmodels screen round 2 (15 Dec); Me3P/Me3N controls; cyclopentane has no
+           # donor (C placed toward the metal; expected UNBOUND = reads as "none", by shape/sterics only)
+           "Me2S": ("CSC", 1, 0), "MeOtBu": ("COC(C)(C)C", 1, 0), "Me2NEt": ("CN(C)CC", 1, 0),
+           "cyclopentyl": ("C1CCCC1", 0, 0), "Me3P": ("CP(C)C", 1, 0), "Me3N": ("CN(C)C", 1, 0)}
+NEWL = ["Me2S", "MeOtBu", "Me2NEt", "cyclopentyl", "Me3N", "Me3P"]
+NEWM = ["Mg", "Zn", "Cu", "Ca", "Al", "Na"]
 ORDER_M = ["Mg", "Zn", "Al", "Fe", "Cu", "Ca", "Na"]
 ORDER_L = ["acetate", "MeS-", "imidazole", "HS-", "MeNH2", "CN-", "Cl-", "H2O"]
 
@@ -67,7 +73,7 @@ def complex_geom(M, lig):
         name = lig if (k == 0 and lig) else "NH3"
         s, F, lp, d, ql = frag(name)
         R = rot_to(lp, -dv)                 # lone pair points at the metal
-        rr = r + (0.25 if s[d] in ("S", "Cl") else 0.0)
+        rr = r + (0.25 if s[d] in ("S", "Cl", "P") else 0.0) + (0.6 if name == "cyclopentyl" else 0.0)
         F = (R @ F.T).T + dv * rr
         syms += s; X += list(F); q += ql
     return syms, np.array(X), q, upe
