@@ -17,7 +17,7 @@ for M in METALS:
     p = D.get(f"C:{M}:NH3")
     for L in LIGS:
         c = D.get(f"C:{M}:{L}")
-        if p and c and f"L:{L}" in D and "L:NH3" in D:
+        if p and c and f"L:{L}" in D and "L:NH3" in D and (c.get("donor_M_dist") or 0) <= 3.0:   # >3 A = UNBOUND, never a dG
             dG[(M, L)] = c["G"] + D["L:NH3"]["G"] - p["G"] - D[f"L:{L}"]["G"]
 print("dG(exchange of one NH3 for L), kJ/mol   [* = CN changed, o = ligand not inner-sphere (ion pair), i = imaginary modes]")
 print("        " + "".join(f"{L:>10s}" for L in LIGS))
@@ -27,6 +27,8 @@ for M in METALS:
         if (M, L) in dG:
             c = D[f"C:{M}:{L}"]; flag = ("o" if (c.get("donor_M_dist") or 0) > 3.0 else ("*" if c["cn_now"] != CN0[M] else " ")) + ("i" if c["nimag"] else " ")
             row += f"{dG[(M, L)]:8.0f}{flag}"
+        elif ((D.get(f"C:{M}:{L}") or {}).get("donor_M_dist") or 0) > 3.0:
+            row += f"{'UNBOUND':>10s}"
         else:
             row += f"{'-':>10s}"
     print(row)

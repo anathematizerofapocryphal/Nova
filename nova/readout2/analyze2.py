@@ -14,7 +14,8 @@ def G(d, name):
     fn = os.path.join(d, name.replace(":", "_") + ".json")
     if not os.path.exists(fn): return None
     j = json.load(open(fn))
-    flag = j.get("conv") is False or j.get("nimag", 0) > 0 or (j.get("donor_M_dist") or 0) > 3.0
+    if (j.get("donor_M_dist") or 0) > 3.0: return "UNBOUND"
+    flag = j.get("conv") is False or j.get("nimag", 0) > 0
     return j["G"], flag
 
 
@@ -30,6 +31,7 @@ red = {}
 for L in ["acetate", "MeS-", "imidazole", "HS-", "MeNH2", "CN-", "Cl-", "H2O"]:
     g = [G(RD, n) for n in (f"C:Cu2:{L}", "L:NH3", "C:Cu2:NH3", f"L:{L}", f"C:Cu:{L}", "C:Cu:NH3")]
     if None in g: out(f"{L:10s} (pending)"); continue
+    if "UNBOUND" in g: out(f"{L:10s} UNBOUND (donor-M > 3.0 A in GFN2 geometry; see cu2fix)"); continue
     d2 = g[0][0] + g[1][0] - g[2][0] - g[3][0]; d1 = g[4][0] + g[1][0] - g[5][0] - g[3][0]
     red[L] = (d2, d1, d1 - d2)
     fl = "".join(c for c, x in zip("abcdef", g) if x[1])
@@ -38,6 +40,31 @@ if red:
     for i, nm in ((0, "Cu(II)"), (1, "Cu(I)")):
         o = sorted(red, key=lambda l: red[l][i]); out(f"{nm} preference order: " + " > ".join(o))
 res["redox"] = red
+# ---- 1b. Cu(II) thiolate fix: DFT (M06-2X/SVP+PCM) geometries, M06-2X and TPSSh single points (cu2fix/)
+CF = os.path.join(HERE, "cu2fix"); T0 = 240.0; RT0 = R_ * T0
+def J(n):
+    fn = os.path.join(CF, n.replace(":", "_") + ".json"); return json.load(open(fn)) if os.path.exists(fn) else None
+out("\n## 1b. Cu(II)-S letters re-optimised with DFT (Cu-S restrained 2.30 A, then free); 240 K, kJ/mol")
+out(f"{'letter':6s} {'Cu-S/A':>6s} {'dG M06':>7s} {'dG TPSSh':>8s}  spin Cu/S (M06)  <S2>  stable  | sink: Cu2+ + L -> Cu+ + 1/2 RSSR + 2 NH3: M06 / TPSSh")
+fix = {}
+for L, ss in (("MeS-", "MeSSMe"), ("HS-", "HSSH")):
+    c, p0, n, l, c1, d = J(f"C:Cu2:{L}"), J("C:Cu2:NH3"), J("L:NH3"), J(f"L:{L}"), J("C:Cu:NH3"), J(f"L:{ss}")
+    row = f"{L:6s} "
+    if None in (p0, n, l): out(row + "(pending)"); continue
+    if c:
+        ub = c["donor_M_dist"] > 3.0
+        b = {t: c[f"G_{t}"] + n[f"G_{t}"] - p0[f"G_{t}"] - l[f"G_{t}"] for t in ("m06", "tpssh")}
+        row += f"{c['donor_M_dist']:6.2f} " + ("UNBOUND".rjust(16) if ub else f"{b['m06']:7.1f} {b['tpssh']:8.1f}")
+        row += f"  {c.get('spin_Cu_m06', 0):5.2f}/{c.get('spin_donor_m06', 0):5.2f}     {c.get('S2_m06', 0):5.3f} {str(c.get('stable_internal_m06'))[:5]:>6s}"
+        fix[L] = dict(dist=c["donor_M_dist"], dG=None if ub else b)
+    else: row += "(complex pending)".rjust(60)
+    if c1 and d:
+        conv = RT0 * np.log(0.08206 * T0)
+        sk = {t: c1[f"G_{t}"] + 0.5 * d[f"G_{t}"] + 2 * (n[f"G_{t}"] + conv + RT0 * np.log(35.0)) - p0[f"G_{t}"]
+              - l[f"G_{t}"] - 0.5 * conv for t in ("m06", "tpssh")}
+        row += f"  | {sk['m06']:7.1f} / {sk['tpssh']:7.1f}"; fix[L + "_sink"] = sk
+    out(row)
+res["cu2fix"] = fix
 # ---- 2. solvents
 D2 = os.path.join(HERE, "out"); dGs = {}
 for sv, (eps, T, cS) in SOLV.items():
@@ -49,7 +76,8 @@ for sv, (eps, T, cS) in SOLV.items():
         gP = G(D2, f"C:{sv}:{M}:S"); row = []; vals = {}
         for L in LETTERS:
             gC, gL = G(D2, f"C:{sv}:{M}:{L}"), G(D2, f"L:{sv}:{L}")
-            if None in (gC, gL, gS, gP): row.append(f"{'-':>14s}"); continue
+            if gC == "UNBOUND": row.append(f"{'UNBOUND':>14s}"); continue
+            if None in (gC, gL, gS, gP) or "UNBOUND" in (gL, gS, gP): row.append(f"{'-':>14s}"); continue
             bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = "*" if (gC[1] or gP[1]) else ""
             cc = None
             if L in ANIONS:

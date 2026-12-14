@@ -42,7 +42,9 @@ def load_dG():
     def G(name):
         fn = os.path.join(RD, name.replace(":", "_") + ".json")
         if not os.path.exists(fn): return None
-        return json.load(open(fn))["G"]
+        j = json.load(open(fn))
+        if (j.get("donor_M_dist") or 0) > 3.0: return None   # UNBOUND: ligand left the metal, never a dG
+        return j["G"]
     out = {}
     for M in ("Mg", "Al", "Zn", "Cu", "Ca", "Na", "Cu2"):
         for L in ("acetate", "MeS-", "imidazole", "HS-", "H2O", "MeSH", "AcOH"):
