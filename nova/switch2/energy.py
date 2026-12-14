@@ -88,8 +88,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "xtb":
         for s in organic(): RUN.run_xtb(s); print("xtb", s, flush=True)
         sys.exit()
-    import readout as R
-    R.OUT = os.path.join(HERE, "cu"); R.LIGANDS.update(CU)
+    import readout as R, ckpt
+    R.OUT = os.path.join(HERE, "cu"); R.LIGANDS.update(CU); R.dft = ckpt.dft_tagged; RUN.run_dft = ckpt.run_dft
     jobs = [("cu", n) for n in ("L:MeSSMe", "L:MePHO", "L:MePN")] + [("org", s) for s in organic()]
     os.makedirs(os.path.join(HERE, "eclaim"), exist_ok=True)
     for kind, s in jobs:
@@ -97,9 +97,9 @@ if __name__ == "__main__":
         try: os.mkdir(c)
         except FileExistsError: continue
         try:
-            if kind == "cu": R.species(s)
+            if kind == "cu": ckpt.TAG = "cu_" + s.replace(":", "_"); R.species(s); ckpt.clean(ckpt.TAG)
             else:
-                RUN.run_xtb(s); RUN.run_dft(s, {"NH3"}); shutil.rmtree(os.path.join(HERE, "work", RUN.sid(s)), ignore_errors=True)
+                RUN.run_xtb(s); RUN.run_dft(s, {"NH3"}); ckpt.clean(RUN.sid(s)); shutil.rmtree(os.path.join(HERE, "work", RUN.sid(s)), ignore_errors=True)
             print("done", s, flush=True)
         except Exception as ex: print(f"{s}: FAILED {ex!r}", flush=True)
     print("ALLDONE", flush=True)

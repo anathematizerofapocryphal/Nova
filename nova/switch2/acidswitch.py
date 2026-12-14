@@ -10,6 +10,7 @@ import os, sys, json, re, time, shutil
 import numpy as np
 sys.path.insert(0, "/home/user/nova/inorganic")
 import readout as R
+import ckpt
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "proton"); os.makedirs(OUT, exist_ok=True)
 # phase: (solvent, lyonium, T, eps, ALPB proxy for geometry)
@@ -120,17 +121,34 @@ def prep(ph, name):
     fn = fname(ph, name); pf = fn[:-5] + ".prep.json"
     if os.path.exists(pf): return json.load(open(pf))
     solv, ly, T, eps, alpb = PH[ph]; t0 = time.time(); best = None
-    for k in range(3):
-        wd = fn[:-5] + f"_w{k}"; os.makedirs(wd, exist_ok=True)
-        if name.startswith("C:"):
-            _, M, l = name.split(":"); S, X, q, upe = complex_(M, l, solv)
+    for k in range(3):                          # checkpointed: per-start result (res.json), opt resumes from last frame
+        wd = fn[:-5] + f"_w{k}"; os.makedirs(wd, exist_ok=True); rf = os.path.join(wd, "res.json")
+        if name.startswith("C:"): q, upe = complex_(*name.split(":")[1:], solv)[2:]
+        else: q, upe = solvated(name, solv)[2:]
+        if os.path.exists(rf):
+            r = json.load(open(rf))
+            if r and (best is None or r["E"] + r["G"] < best[0]):
+                best = (r["E"] + r["G"], r["S"], np.array(r["X"]), r["G"], r["nimag"], k, r["h0"], r["h1"])
+            continue
+        s0 = os.path.join(wd, "s0.xyz")
+        if os.path.exists(s0): S, X = R.rxyz(s0)
         else:
-            S, X, q, upe = solvated(name, solv)
-        R.wxyz(os.path.join(wd, "s.xyz"), S, X)
+            if name.startswith("C:"):
+                _, M, l = name.split(":"); S, X, q, upe = complex_(M, l, solv)
+            else:
+                S, X, q, upe = solvated(name, solv)
+            R.wxyz(s0, S, X)
+        lg = os.path.join(wd, "o.xtbopt.log"); Xs = X
+        if os.path.exists(lg) and not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")):
+            L = open(lg).read().split("\n"); n = len(S); fr = [i for i in range(0, len(L) - n - 1, n + 2) if L[i].strip() == str(n)]
+            if fr: Xs = np.array([[float(v) for v in l.split()[1:4]] for l in L[fr[-1] + 2: fr[-1] + 2 + n]])
+        R.wxyz(os.path.join(wd, "s.xyz"), S, Xs)
         ex = f"--chrg {q} --uhf {upe} --alpb {alpb}"
         open(os.path.join(wd, "o.inp"), "w").write("$opt\n engine=lbfgs\n maxcycle=1500\n$end\n")
-        R.xtb(f"s.xyz --opt tight --input o.inp {ex} --namespace o", wd)
-        if not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")): continue
+        if not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")):
+            if os.path.exists(lg): os.replace(lg, lg + ".old")
+            R.xtb(f"s.xyz --opt tight --input o.inp {ex} --namespace o", wd)
+        if not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")): json.dump({}, open(rf, "w")); continue
         S2, X2 = R.rxyz(os.path.join(wd, "o.xtbopt.xyz"))
         open(os.path.join(wd, "t.inp"), "w").write(f"$thermo\n temp={T:.2f}\n$end\n")
         out = R.xtb(f"o.xtbopt.xyz --hess --input t.inp {ex} --namespace h", wd)
@@ -140,7 +158,8 @@ def prep(ph, name):
             if len(p) >= 5 and p[0] == f"{T:.2f}": G = float(p[4])
             if "TOTAL ENERGY" in line: E = float(p[3])
         m = re.search(r"# imaginary freq\.\s+(\d+)", out); nimag = int(m.group(1)) if m else 0
-        if G is None or E is None: continue
+        if G is None or E is None: json.dump({}, open(rf, "w")); continue
+        json.dump(dict(E=E, G=G, S=S2, X=X2.tolist(), nimag=nimag, h0=nH(S, X), h1=nH(S2, X2)), open(rf, "w"))
         if best is None or E + G < best[0]: best = (E + G, S2, X2, G, nimag, k, nH(S, X), nH(S2, X2))
     _, S, X, G, nimag, k, h0, h1 = best
     for k2 in range(3): shutil.rmtree(fn[:-5] + f"_w{k2}", ignore_errors=True)
@@ -156,12 +175,12 @@ def run(ph, name):
     p = prep(ph, name); solv, ly, T, eps, alpb = PH[ph]
     S, X, q, upe, G, nimag, k, h0, h1 = p["S"], np.array(p["X"]), p["q"], p["upe"], p["G"], p["nimag"], p["k"], p["h0"], p["h1"]
     R.EPS = eps
-    e = R.dft(S, X, q, upe)
+    tag = os.path.basename(fn)[:-5]; e = ckpt.dft(S, X, q, upe, eps=eps, tag=tag)
     d = dict(phase=ph, name=name, T=T, eps=eps, charge=q, G_rrho=G, nimag=nimag, start=k, nH_start=h0, nH_opt=h1,
              **e, G=(e["E_tz"] + e["dG_pcm"] + G) * R.HART, sec=time.time() - t0, syms=S, X=X.tolist())
     if name.startswith("C:"):
         d["M_contacts"] = sorted(float(x) for x in np.linalg.norm(X[1:] - X[0], axis=1) if x < 3.0)
-    json.dump(d, open(fn, "w"), indent=1)
+    json.dump(d, open(fn, "w"), indent=1); ckpt.clean(tag)
     print(f"{ph} {name}: {time.time()-t0:.0f}s conv={e['conv']} nimag={nimag}", flush=True)
 
 

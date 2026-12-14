@@ -38,11 +38,12 @@ if __name__ == "__main__":
                 except Exception: out[f"{k} [{solv}]"] = None
         for k, v in out.items(): print(f"{k:62s} {'pending' if v is None else f'{v:8.1f}'}")
         json.dump(out, open(os.path.join(HERE, "carbamate.json"), "w"), indent=1); sys.exit()
+    import ckpt; RUN.run_dft = ckpt.run_dft
     os.makedirs(os.path.join(HERE, "eclaim"), exist_ok=True)
     for s in sorted({s for r, p in REACT.values() for s in r + p}, key=len):
         c = os.path.join(HERE, "eclaim", "c" + RUN.sid(s))
         try: os.mkdir(c)
         except FileExistsError: continue
-        try: RUN.run_xtb(s); RUN.run_dft(s, {"CO2", "NH3"}); shutil.rmtree(os.path.join(HERE, "work", RUN.sid(s)), ignore_errors=True); print("done", s, flush=True)
+        try: RUN.run_xtb(s); RUN.run_dft(s, {"CO2", "NH3"}); ckpt.clean(RUN.sid(s)); shutil.rmtree(os.path.join(HERE, "work", RUN.sid(s)), ignore_errors=True); print("done", s, flush=True)
         except Exception as ex: print(f"{s}: FAILED {ex!r}", flush=True)
     print("ALLDONE", flush=True)
