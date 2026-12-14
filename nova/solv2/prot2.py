@@ -100,6 +100,9 @@ def dft_task(key):
     def scf(basis, eps=None):
         mol = gto.M(atom=atoms, basis=basis, charge=q, verbose=0)
         mf = dft.RKS(mol).density_fit(); mf.xc = "b3lyp"; mf.conv_tol = 1e-9
+        mf.chkfile = os.path.join(WORK, f"{cid(key)}_{basis}_{eps or 0}.chk")   # saved every SCF cycle
+        if os.path.exists(mf.chkfile):
+            mf.init_guess = "chk"
         if eps:
             mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = eps
         e = mf.kernel()

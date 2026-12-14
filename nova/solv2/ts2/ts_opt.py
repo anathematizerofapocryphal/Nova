@@ -52,19 +52,83 @@ def soft_scan(name, wd):
     return syms_r, Xr, k, scan, (nu, el, sh)
 
 
-def ts_dft(syms, X, wd):
+def _mf(syms, X, wd):
     from pyscf import gto, dft, lib
-    from pyscf.geomopt.geometric_solver import optimize
     lib.num_threads(1)
     mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(syms, X)], basis="def2-svp", charge=B.CHARGE, verbose=0)
     mf = dft.RKS(mol).density_fit(); mf.xc = "b3lyp"; mf.disp = "d3bj"; mf.conv_tol = 1e-9; mf.max_cycle = 300; mf.diis_space = 12; mf.level_shift = 0.1
+    mf.chkfile = os.path.join(wd, "scf.chk")                   # checkpoint: SCF guess survives a restart
+    if os.path.exists(mf.chkfile):
+        mf.init_guess = "chk"
     mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = B.EPS_NH3
-    log = os.path.join(wd, "geomeTRIC")
-    mol_ts = optimize(mf, transition=True, hessian="first+last", maxsteps=80, prefix=log)
+    return mf
+
+
+def fd_hessian(syms, X, wd, tag, h=1e-3):
+    """Cartesian FD Hessian (Hartree/Bohr^2); every displacement gradient saved, done ones skipped on restart."""
+    d = os.path.join(wd, "fd_" + tag); os.makedirs(d, exist_ok=True)
+    if os.path.exists(os.path.join(d, "X.npy")):            # the reference geometry is fixed at the first call
+        X = np.load(os.path.join(d, "X.npy"))
+    else:
+        np.save(os.path.join(d, "X.npy"), np.array(X, float))
+    Xb = np.array(X, float).reshape(-1) / 0.52917721092; n = len(Xb)
+    def grad(Y):
+        mf = _mf(syms, Y.reshape(-1, 3) * 0.52917721092, wd); mf.kernel()
+        return mf.nuc_grad_method().kernel().reshape(-1)
+    H = np.zeros((n, n))
+    for i in range(n):
+        g = []
+        for sg in (1, -1):
+            f = os.path.join(d, f"{i:03d}{'p' if sg > 0 else 'm'}.npy")
+            if not os.path.exists(f):
+                Y = Xb.copy(); Y[i] += sg * h; np.save(f, grad(Y))
+            g.append(np.load(f))
+        H[i] = (g[0] - g[1]) / (2 * h)
+    return 0.5 * (H + H.T)
+
+
+def n_imag(syms, H, thr=50.0):
+    """Imaginary modes below -thr cm-1 from the mass-weighted Hessian (translations/rotations fall inside +-thr)."""
+    from pyscf.data import elements
+    m = np.repeat([elements.MASSES[elements.charge(s)] for s in syms], 3)
+    w = np.linalg.eigvalsh(H / np.sqrt(np.outer(m, m)))
+    f = np.sign(w) * np.sqrt(np.abs(w)) * 5140.487
+    return int((f < -thr).sum()), sorted(f)[:3]
+
+
+def ts_dft(syms, X, wd):
+    """Checkpointed: initial FD Hessian per displacement; geomeTRIC writes every step to geomeTRIC_optim.xyz and a
+    restart continues from its last frame with the saved Hessian; the final Hessian is FD-checkpointed too."""
+    from pyscf.geomopt.geometric_solver import optimize
+    log = os.path.join(wd, "geomeTRIC"); traj = log + "_optim.xyz"; h0 = os.path.join(wd, "hess0.txt")
+    if os.path.exists(os.path.join(wd, "fd_0", "X.npy")):
+        X = np.load(os.path.join(wd, "fd_0", "X.npy"))
+    if not os.path.exists(h0):
+        np.savetxt(h0, fd_hessian(syms, X, wd, "0"))
+    done = os.path.join(wd, "ts_opt_done.xyz")
+    if os.path.exists(done):                                  # optimisation finished before a restart
+        syms_t, Xt, _ = B.read_xyz(done)
+        ni, low = n_imag(syms_t, fd_hessian(syms_t, Xt, wd, "final"))
+        txt = f"final FD Hessian: {ni} imaginary modes (< -50 cm-1); lowest {[round(x) for x in low]} cm-1"
+        open(os.path.join(wd, "ts_check.txt"), "w").write(txt)
+        return syms_t, np.array(Xt), txt
+    k = 0
+    while os.path.exists(f"{traj}.part{k}"):
+        k += 1
+    if os.path.exists(traj):                                  # resume: archive the trajectory, start from its last frame
+        os.rename(traj, f"{traj}.part{k}")
+    parts = [f"{traj}.part{i}" for i in range(k + 1) if os.path.exists(f"{traj}.part{i}")]
+    if parts:
+        L = open(parts[-1]).read().strip().splitlines(); n = int(L[0]); fr = L[-n:]
+        syms = [l.split()[0] for l in fr]; X = np.array([[float(v) for v in l.split()[1:4]] for l in fr])
+    mf = _mf(syms, X, wd)
+    mol_ts = optimize(mf, transition=True, hessian="file:" + h0, maxsteps=80, prefix=log)
     Xt = mol_ts.atom_coords(unit="Angstrom")
     syms_t = [mol_ts.atom_symbol(i) for i in range(mol_ts.natm)]
-    # count imaginary modes from geomeTRIC's final frequency output
-    txt = open(log + ".log").read() if os.path.exists(log + ".log") else ""
+    B.write_xyz(done, syms_t, Xt)
+    ni, low = n_imag(syms_t, fd_hessian(syms_t, Xt, wd, "final"))
+    txt = f"final FD Hessian: {ni} imaginary modes (< -50 cm-1); lowest {[round(x) for x in low]} cm-1"
+    open(os.path.join(wd, "ts_check.txt"), "w").write(txt)
     return syms_t, Xt, txt
 
 
@@ -121,7 +185,7 @@ def run(name):
     corr = B.R * B.T * math.log(0.0831446 * B.T)
     G_ts = (ts["E_tz"] + ts["E_d3"] + ts["dG_pcm"] + Gt) * B.H2KJ + corr
     dG = G_ts - Gsep
-    res = dict(name=name, dG_act=dG, xtb_scan_kcal=[(e - scan[0]) * 627.5095 for e in scan], ts_step=k,
+    res = dict(name=name, dG_act=dG, ts_check=open(os.path.join(wd, 'ts_check.txt')).read() if os.path.exists(os.path.join(wd, 'ts_check.txt')) else None, xtb_scan_kcal=[(e - scan[0]) * 627.5095 for e in scan], ts_step=k,
                xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)), sec=time.time() - t0,
                k_240K_per_s_at_1M=(1.380649e-23 * B.T / 6.62607015e-34) * math.exp(-dG / (B.R * B.T)))
     json.dump(res, open(out, "w"), indent=1)

@@ -94,3 +94,21 @@ these acids strongly downhill thermodynamically (about −130 kJ/mol in H2SO4), 
    products), so neat HCN is not stable in contact with these products, whatever the link's own dG.
 5. Thermodynamics only. `solv2.json` now has a verdict per cell: dG > +40 kJ/mol = safe; 0 to +40 = marginal;
    < 0 = downhill, where survival depends on the barrier (task 3), and "downhill" does not mean fast.
+
+## H2SO4 link protonation: calibration step (prot2.py), 14 Dec ~23:40 UTC
+Pairwise test AH+(S)3 + B(S)3 -> A(S)3 + BH+(S)3 at GFN2 geometries (kJ/mol, calc vs expected from literature pK_BH+):
+water->acetone −27 vs +31 (err −58); water->NMA −118 vs −8 (−110); water->DMU −117 vs −11 (−107);
+acetone->NMA −91 vs −39 (−53); acetone->DMU −91 vs −42 (−49); NMA->DMU +0.7 vs −3.0 (+3.7). Nitrobenzene unfinished.
+FAILS the ≤15 kJ/mol criterion (only the amide/urea pair passes). Per protocol, all 10 clusters are being
+re-optimised once at B3LYP-D3BJ/def2-SVP+PCM (prot2_reopt.py -> prot2_svp/, prot2_calib_svp.json). If that also
+fails, link protonation in H2SO4 will be reported as "not computable", with literature amide/urea pK_BH+ only.
+
+## Checkpointing (coordinator rule, 14 Dec): every run saves progress at least every 15 min
+- DFT TS searches (ts2/ts_opt.py): finite-difference Hessians save every displacement gradient (fd_0/, fd_final/)
+  with the reference geometry fixed, so finished displacements are skipped on restart. geomeTRIC writes each step;
+  a restart continues from the last frame with the saved Hessian (file:hess0.txt). The final Hessian is our own
+  checkpointed FD, which also counts imaginary modes. SCF chkfile.
+- Cluster re-optimisations (prot2_reopt.py): resume from the last geomeTRIC frame; SCF chkfile.
+- Single-point DFT (prot2.py dft): each SCF saves a chkfile every cycle and each finished energy goes to JSON.
+- Main solvolysis queue: finished. The xTB steps are short (< 15 min) and skipped when done.
+- Restarts so far did not wipe the local disk, so checkpoints stay local. Results are pushed at every check.
