@@ -4,7 +4,7 @@ gas + IEF-PCM(SVP, eps 22.4)); neutral closed-shell species only (the pipeline s
 Cu(II)->Cu(I) coupled steps: readout.py method (M06-2X/TZVP + PCM 22.4, 240 K) with the cluster-continuum proton
 (NH4+(NH3)4 / (NH3)5 from inorganic/protonation) ; free NH3 counted as pure liquid (35 M).
 Usage: python energy.py WORKER NWORKERS | report"""
-import sys, os, json
+import sys, os, json, shutil
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, "/home/user/nova/solvolysis"); sys.path.insert(0, "/home/user/nova/inorganic")
@@ -73,6 +73,9 @@ def report():
 
 if __name__ == "__main__":
     if sys.argv[1] == "report": report(); sys.exit()
+    if sys.argv[1] == "xtb":
+        for s in organic(): RUN.run_xtb(s); print("xtb", s, flush=True)
+        sys.exit()
     import readout as R
     R.OUT = os.path.join(HERE, "cu"); R.LIGANDS.update(CU)
     jobs = [("cu", n) for n in ("L:MeSSMe", "L:MePHO", "L:MePN")] + [("org", s) for s in organic()]
@@ -84,7 +87,7 @@ if __name__ == "__main__":
         try:
             if kind == "cu": R.species(s)
             else:
-                RUN.run_xtb(s); RUN.run_dft(s, {"NH3"})
+                RUN.run_xtb(s); RUN.run_dft(s, {"NH3"}); shutil.rmtree(os.path.join(HERE, "work", RUN.sid(s)), ignore_errors=True)
             print("done", s, flush=True)
         except Exception as ex: print(f"{s}: FAILED {ex!r}", flush=True)
     print("ALLDONE", flush=True)

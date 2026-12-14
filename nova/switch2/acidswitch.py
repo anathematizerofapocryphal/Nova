@@ -6,7 +6,7 @@ other ligands (Cu(I) CN 2, Mg(II) CN 6), no outer shell (as readout.py).  All re
   free letter:  L(S)3 + LyH+(S)3 -> HL(S)3 + (S)4
   release:      [M L (S)(cn-1)] + LyH+(S)3 -> [M (S)cn] + HL(S)3
 Usage: python acidswitch.py WORKER NWORKERS | report"""
-import os, sys, json, re, time
+import os, sys, json, re, time, shutil
 import numpy as np
 sys.path.insert(0, "/home/user/nova/inorganic")
 import readout as R
@@ -98,9 +98,10 @@ def nH(S, X):
     return sum(len(bonded_H(S, X, i)) for i in range(len(S)) if S[i] in HET)
 
 
-def run(ph, name):
-    fn = fname(ph, name)
-    if os.path.exists(fn): return
+def prep(ph, name):
+    """xTB part (any core): best of 3 starts, saved to <name>.prep.json; work dirs removed."""
+    fn = fname(ph, name); pf = fn[:-5] + ".prep.json"
+    if os.path.exists(pf): return json.load(open(pf))
     solv, ly, T, eps, alpb = PH[ph]; t0 = time.time(); best = None
     for k in range(3):
         wd = fn[:-5] + f"_w{k}"; os.makedirs(wd, exist_ok=True)
@@ -125,6 +126,18 @@ def run(ph, name):
         if G is None or E is None: continue
         if best is None or E + G < best[0]: best = (E + G, S2, X2, G, nimag, k, nH(S, X), nH(S2, X2))
     _, S, X, G, nimag, k, h0, h1 = best
+    for k2 in range(3): shutil.rmtree(fn[:-5] + f"_w{k2}", ignore_errors=True)
+    d = dict(S=S, X=X.tolist(), q=q, upe=upe, G=G, nimag=nimag, k=k, h0=h0, h1=h1, sec=time.time() - t0)
+    json.dump(d, open(pf, "w")); return d
+
+
+def run(ph, name):
+    fn = fname(ph, name)
+    if os.path.exists(fn): return
+    pf = fn[:-5] + ".prep.json"; t0 = time.time()
+    while os.path.isdir(fn[:-5] + ".pclaim") and not os.path.exists(pf): time.sleep(30)
+    p = prep(ph, name); solv, ly, T, eps, alpb = PH[ph]
+    S, X, q, upe, G, nimag, k, h0, h1 = p["S"], np.array(p["X"]), p["q"], p["upe"], p["G"], p["nimag"], p["k"], p["h0"], p["h1"]
     R.EPS = eps
     e = R.dft(S, X, q, upe)
     d = dict(phase=ph, name=name, T=T, eps=eps, charge=q, G_rrho=G, nimag=nimag, start=k, nH_start=h0, nH_opt=h1,
@@ -153,6 +166,14 @@ def report():
 
 if __name__ == "__main__":
     if sys.argv[1] == "report": report(); sys.exit()
+    if sys.argv[1] == "xtb":                     # xTB-only worker: pre-optimise everything ahead of the DFT workers
+        for ph, n in species_list():
+            if os.path.exists(fname(ph, n)) or os.path.exists(fname(ph, n)[:-5] + ".prep.json"): continue
+            try: os.mkdir(fname(ph, n)[:-5] + ".pclaim")
+            except FileExistsError: continue
+            try: prep(ph, n); print(f"prep {ph} {n}", flush=True)
+            except Exception as ex: print(f"prep {ph} {n}: FAILED {ex!r}", flush=True); os.rmdir(fname(ph, n)[:-5] + ".pclaim")
+        sys.exit()
     w, nw = int(sys.argv[1]), int(sys.argv[2])
     for ph, n in species_list():
         c = fname(ph, n)[:-5] + ".claim"
