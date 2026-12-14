@@ -5,7 +5,7 @@ H2SO4: parent carries z HSO4- counter-ligands (M(HSO4)z(H2SO4)n-z); the letter r
 Cluster-continuum for anionic letters (charge on the free letter changes on binding): free letter computed as
 L-(S)k (k=2) and the cycle  L-(S)k + M(S)n -> ML + S + (S)k  with (S)k at -RT ln([S]/k) (Bryantsev 2008).
 Usage: python readout2.py   (claims; run one copy per core; JSON per species in readout2/out/)"""
-import json, os, sys, time, re
+import json, os, sys, time, re, shutil
 import numpy as np
 sys.path.insert(0, "/home/user/nova/inorganic")
 import readout as R
@@ -108,6 +108,7 @@ def species(name):
     json.dump(dict(name=name, solvent=solv, T=T, eps=eps, charge=q, upe=upe, nimag=nimag, donor_M_dist=bound,
                    cn_now=cn_now, G_rrho=Gr, **e, G=(e["E_tz"] + e["dG_pcm"] + Gr) * R.HART, sec=time.time() - t0,
                    syms=s, X=np.asarray(X).tolist()), open(fn, "w"), indent=1)
+    shutil.rmtree(wd, ignore_errors=True)
     print(f"{name}: done {time.time()-t0:.0f}s conv={e['conv']} nimag={nimag} dM={bound} CN={cn_now}", flush=True)
 
 
