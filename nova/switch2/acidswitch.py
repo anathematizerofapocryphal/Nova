@@ -1,0 +1,164 @@
+"""WS4 task 1: acid switch in acid side-phases (liquid H2S 200 K, HF 273 K, conc. H2SO4 298 K), cluster-continuum.
+Method = inorganic/protonation.py generalised: each solute carries 3 explicit solvent molecules, the lyonium ion
+(H3S+, H2F+, H3SO4+) carries 3; GFN2 geometry (ALPB proxy) + RRHO at the phase T, best of 3 random starts,
+M06-2X/def2-TZVP + IEF-PCM(eps of phase, SVP) via readout.dft.  Metal complexes have solvent molecules as the
+other ligands (Cu(I) CN 2, Mg(II) CN 6), no outer shell (as readout.py).  All reactions are 2 -> 2 species:
+  free letter:  L(S)3 + LyH+(S)3 -> HL(S)3 + (S)4
+  release:      [M L (S)(cn-1)] + LyH+(S)3 -> [M (S)cn] + HL(S)3
+Usage: python acidswitch.py WORKER NWORKERS | report"""
+import os, sys, json, re, time
+import numpy as np
+sys.path.insert(0, "/home/user/nova/inorganic")
+import readout as R
+
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "proton"); os.makedirs(OUT, exist_ok=True)
+# phase: (solvent, lyonium, T, eps, ALPB proxy for geometry)
+PH = {"HF": ("HF", "H2F+", 273.15, 84.0, "water"), "H2S": ("H2S", "H3S+", 200.0, 9.3, "ch2cl2"),
+      "H2SO4": ("H2SO4", "H3SO4+", 298.15, 100.0, "water")}
+R.LIGANDS.update({"H2S": ("S", 0, 0), "HF": ("F", 0, 0), "H2SO4": ("OS(=O)(=O)O", 2, 0), "H3S+": ("[SH3+]", 0, 1),
+                  "H2F+": ("[FH2+]", 0, 1), "H3SO4+": ("OS(=O)(O)=[OH+]", 2, 1), "imidH+": ("c1c[nH]c[nH+]1", 4, 1)})
+PAIRS = [("acetate", "AcOH"), ("MeS-", "MeSH"), ("HS-", "H2S"), ("imidazole", "imidH+")]
+BOUND = [("Cu", "MeS-"), ("Cu", "HS-"), ("Cu", "imidazole"), ("Mg", "acetate"), ("Mg", "imidazole")]
+MET = {"Cu": (1, 2, 1.95), "Mg": (2, 6, 2.10)}
+HET = ("N", "O", "S", "F")
+rng = np.random.default_rng(4)
+
+
+def rot(a, b): return R.rot_to(a / np.linalg.norm(a), b / np.linalg.norm(b))
+
+
+def spin(ax, th):
+    ax = ax / np.linalg.norm(ax); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    return np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
+
+
+def bonded_H(s, X, i):
+    cut = 1.5 if s[i] == "S" else 1.2
+    return [j for j in range(len(s)) if s[j] == "H" and np.linalg.norm(X[j] - X[i]) < cut]
+
+
+def place(S, Y, solv, site, v, role):
+    """add one solvent molecule. role 'acc': solvent heteroatom accepts from H at site; 'don': solvent H donates."""
+    s, F, lp, d, q = R.frag(solv)
+    for it in range(80):
+        vv = v + 0.25 * rng.normal(size=3); vv /= np.linalg.norm(vv)
+        if role == "acc":
+            G = (rot(lp, -vv) @ F.T).T; anchor = d; r = 1.9 if s[d] != "S" else 2.3
+        else:
+            hs = [j for j in range(len(s)) if s[j] == "H"]; h = hs[rng.integers(len(hs))]
+            hv = F[h] - F[d]; G = (rot(hv, -vv) @ F.T).T; anchor = h; r = 1.9 if S[site] != "S" else 2.4
+        G = (spin(vv, rng.uniform(0, 2 * np.pi)) @ G.T).T
+        G = G - G[anchor] + Y[site] + (r + 0.02 * it) * vv
+        if min(np.linalg.norm(np.array(Y)[:, None] - G[None], axis=2).ravel()) > 1.45:
+            return S + s, Y + list(G)
+    return S + s, Y + list(G)
+
+
+def solvated(solute, solv, n=3):
+    s, X, lp, d, q = R.frag(solute); S, Y = list(s), list(X)
+    acid = [(j, i) for i in range(len(s)) if s[i] in HET for j in bonded_H(s, X, i)]
+    sites = [("acc", j, X[j] - X[i]) for j, i in acid]
+    acc = [("don", i, lp if i == d else -sum((X[k] - X[i]) / np.linalg.norm(X[k] - X[i]) for k in range(len(s))
+            if k != i and np.linalg.norm(X[k] - X[i]) < 1.9)) for i in range(len(s)) if s[i] in HET]
+    acc.sort(key=lambda t: t[1] != d)
+    sites = sites + acc if q > 0 else acc[:1] + sites + acc[1:]
+    for k in range(n):
+        role, i, v = sites[k % len(sites)]
+        if k >= len(sites): v = v + rng.normal(size=3)
+        S, Y = place(S, Y, solv, i, np.asarray(v, float) / np.linalg.norm(v), role)
+    return S, np.array(Y), q, 0
+
+
+def complex_(M, lig, solv):
+    z, cn, r = MET[M]; S, Y, q = [M], [np.zeros(3)], z
+    for k, dv in enumerate(R.dirs(cn)):
+        name = lig if (k == 0 and lig != solv) else solv
+        s, F, lp, d, ql = R.frag(name)
+        F = (rot(lp, -dv) @ F.T).T
+        F = (spin(dv, rng.uniform(0, 2 * np.pi)) @ F.T).T + dv * (r + (0.3 if s[d] == "S" else 0.0))
+        S += s; Y += list(F); q += ql
+    return S, np.array(Y), q, 0
+
+
+def species_list():
+    L = []
+    for ph, (solv, ly, T, eps, alpb) in PH.items():
+        L += [(ph, solv), (ph, ly)] + [(ph, x) for p in PAIRS for x in p] + [(ph, f"C:{M}:{solv}") for M in MET]
+        L += [(ph, f"C:{M}:{l}") for M, l in BOUND]
+    seen, out = set(), []
+    for x in L:
+        if x not in seen: seen.add(x); out.append(x)
+    return out
+
+
+def fname(ph, name): return os.path.join(OUT, f"{ph}_{re.sub(r'[^A-Za-z0-9]', '_', name)}.json")
+
+
+def nH(S, X):
+    return sum(len(bonded_H(S, X, i)) for i in range(len(S)) if S[i] in HET)
+
+
+def run(ph, name):
+    fn = fname(ph, name)
+    if os.path.exists(fn): return
+    solv, ly, T, eps, alpb = PH[ph]; t0 = time.time(); best = None
+    for k in range(3):
+        wd = fn[:-5] + f"_w{k}"; os.makedirs(wd, exist_ok=True)
+        if name.startswith("C:"):
+            _, M, l = name.split(":"); S, X, q, upe = complex_(M, l, solv)
+        else:
+            S, X, q, upe = solvated(name, solv)
+        R.wxyz(os.path.join(wd, "s.xyz"), S, X)
+        ex = f"--chrg {q} --uhf {upe} --alpb {alpb}"
+        open(os.path.join(wd, "o.inp"), "w").write("$opt\n engine=lbfgs\n maxcycle=1500\n$end\n")
+        R.xtb(f"s.xyz --opt tight --input o.inp {ex} --namespace o", wd)
+        if not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")): continue
+        S2, X2 = R.rxyz(os.path.join(wd, "o.xtbopt.xyz"))
+        open(os.path.join(wd, "t.inp"), "w").write(f"$thermo\n temp={T:.2f}\n$end\n")
+        out = R.xtb(f"o.xtbopt.xyz --hess --input t.inp {ex} --namespace h", wd)
+        G = E = None
+        for line in out.splitlines():
+            p = line.split()
+            if len(p) >= 5 and p[0] == f"{T:.2f}": G = float(p[4])
+            if "TOTAL ENERGY" in line: E = float(p[3])
+        m = re.search(r"# imaginary freq\.\s+(\d+)", out); nimag = int(m.group(1)) if m else 0
+        if G is None or E is None: continue
+        if best is None or E + G < best[0]: best = (E + G, S2, X2, G, nimag, k, nH(S, X), nH(S2, X2))
+    _, S, X, G, nimag, k, h0, h1 = best
+    R.EPS = eps
+    e = R.dft(S, X, q, upe)
+    d = dict(phase=ph, name=name, T=T, eps=eps, charge=q, G_rrho=G, nimag=nimag, start=k, nH_start=h0, nH_opt=h1,
+             **e, G=(e["E_tz"] + e["dG_pcm"] + G) * R.HART, sec=time.time() - t0, syms=S, X=X.tolist())
+    if name.startswith("C:"):
+        d["M_contacts"] = sorted(float(x) for x in np.linalg.norm(X[1:] - X[0], axis=1) if x < 3.0)
+    json.dump(d, open(fn, "w"), indent=1)
+    print(f"{ph} {name}: {time.time()-t0:.0f}s conv={e['conv']} nimag={nimag}", flush=True)
+
+
+def report():
+    def g(ph, n):
+        fn = fname(ph, n); return json.load(open(fn))["G"] if os.path.exists(fn) else None
+    res = {}
+    for ph, (solv, ly, *_) in PH.items():
+        for L, HL in PAIRS:
+            v = [g(ph, x) for x in (L, ly, HL, solv)]
+            res[f"{ph} free {L}->{HL}"] = None if None in v else v[2] + v[3] - v[0] - v[1]
+        for M, L in BOUND:
+            HL = dict(PAIRS)[L]
+            v = [g(ph, f"C:{M}:{L}"), g(ph, ly), g(ph, f"C:{M}:{solv}"), g(ph, HL)]
+            res[f"{ph} release {M}-{L}"] = None if None in v else v[2] + v[3] - v[0] - v[1]
+    for k, v in res.items(): print(f"{k:34s} {'pending' if v is None else f'{v:8.1f}'}")
+    json.dump(res, open(os.path.join(HERE, "acidswitch.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "report": report(); sys.exit()
+    w, nw = int(sys.argv[1]), int(sys.argv[2])
+    for ph, n in species_list():
+        c = fname(ph, n)[:-5] + ".claim"
+        if os.path.exists(fname(ph, n)): continue
+        try: os.mkdir(c)
+        except FileExistsError: continue
+        try: run(ph, n)
+        except Exception as ex: print(f"{ph} {n}: FAILED {ex!r}", flush=True)
+    print("ALLDONE", flush=True)
