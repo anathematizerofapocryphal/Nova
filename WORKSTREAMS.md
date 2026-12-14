@@ -74,6 +74,14 @@ dependency; do not compute it.
 - Write a script once, launch it in the background on all cores, then check briefly (one short command) every
   1–2 h. Don't poll in loops. Don't narrate.
 - No web browsing unless a specific number is missing and decisive.
+- Memory limit: about 16 GB per container (4 vCPU, about 30 GB disk). The kernel kills processes that exceed it,
+  and the platform may end the session ("out of disk, memory or time"). Rules:
+  - Run at most 3 PySCF/DFT processes at once.
+  - Set PYSCF_MAX_MEMORY=3000 (MB).
+  - Use the 4th core for xTB/CREST work.
+  - Delete scratch/work directories after each task.
+  - Never pip-install large extras.
+  - Check `free -g` after launching.
 - Keep the container alive while jobs run: hold a long-running command (e.g. `sleep 6000` in a background task)
   if your platform stops idle containers. After any restart, rerun the launch command (it resumes).
 
