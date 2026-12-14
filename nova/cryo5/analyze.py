@@ -44,26 +44,36 @@ p("| solvent | T K | rho g/cm3 | V_m cm3/mol | delta MPa^0.5 |"); p("|---|---|--
 for k, s in S.items(): p(f"| {k} | {s['T']} | {s['rho']:.3f} | {s['V']:.1f} | {s['delta']:.1f} |")
 
 # ---------------- 3. Hildebrand + calibration on benzene/ethane 94 K ----------------
-eth94 = cp_solv("Ethane", 94)
-x_obs = 2.37e-7 / (1 / eth94["V"])                     # 2.37e-4 mmol/cm3 (Malaska & Hodyss) -> mole fraction
-lna_b = -9870 / R * (1 / 94 - 1 / 278.7)                # benzene solid activity, dHfus 9.87 kJ/mol, Tm 278.7 K
-Vb, db = 89.4, 18.8
-rs = Vb * 1e-6 * (eth94["delta"] - db) ** 2 * 1e6 / (R * 94)
-l12 = (lna_b - rs - np.log(x_obs)) / (2 * Vb * eth94["delta"] * db / (R * 94))
-p(); p(f"Calibration: benzene in ethane at 94 K, x_obs = {x_obs:.2e}; ideal x = {np.exp(lna_b):.2e}; "
-  f"delta(ethane, 94 K) = {eth94['delta']:.1f}; fitted binary parameter l12 = {l12:.3f} "
-  f"(term 2*l12*d1*d2 added to (d1-d2)^2; applied to every solute/solvent pair)")
+# per-solvent calibration: one measured solid solubility per cryogen -> binary parameter l12 (term 2*l12*d1*d2
+# added to (d1-d2)^2). Solid activity from dHfus/Tm; subcooled-liquid solute delta and V from data.
+co2 = cp_solv("CO2", 217)                                   # subcooled-liquid CO2 at its triple point
+CALPTS = {  # solvent: (solute, T, x_obs, dHfus, Tm, V2, delta2, source)
+    "N2 77K": ("CO2(s)", 77.0, 3.25e-6, 9020, 216.6, co2["V"], co2["delta"], "Southampton (eprints 461197), T assumed 77 K"),
+    "CH4 111K": ("CO2(s)", 111.7, 1.08e-4, 9020, 216.6, co2["V"], co2["delta"], "Southampton binary value, T assumed 111.7 K"),
+    "C2H6 184K": ("benzene(s)", 94.0, 2.37e-7 * cp_solv("Ethane", 94)["V"], 9870, 278.7, 89.4, 18.8,
+                  "Malaska & Hodyss (JPL), 2.37e-4 mmol/cm3 at 94 K")}
+L12 = {}
+p(); p("## Per-solvent calibration (Hildebrand regular solution + binary parameter l12)")
+p("| solvent | calibrant | T K | x obs | x ideal | delta1 at T | delta2 | l12 | source |"); p("|---|---|---|---|---|---|---|---|---|")
+fl = {"N2 77K": "Nitrogen", "CH4 111K": "Methane", "C2H6 184K": "Ethane"}
+for sv, (sol, T, xo, dh, tm, V2, d2, src) in CALPTS.items():
+    d1 = cp_solv(fl[sv], T)["delta"]; lna = -dh / R * (1 / T - 1 / tm)
+    l = (lna - V2 * (d1 - d2) ** 2 / (R * T) - np.log(xo)) / (2 * V2 * d1 * d2 / (R * T)); L12[sv] = l
+    p(f"| {sv} | {sol} | {T} | {xo:.2e} | {np.exp(lna):.2e} | {d1:.1f} | {d2:.1f} | {l:.3f} | {src} |")
+lo, hi = min(L12.values()), max(L12.values())
+p(f"No measured point found for liquid CO2 or liquid S8: they are given as a range, l12 = {lo:.3f} (optimistic) to "
+  f"{hi:.3f} (pessimistic). Molten salt: regular-solution theory does not apply (ionic melt); see MD.")
 
-def lnx(sol, sv, lna=0.0, fh=False):
-    s = S[sv]; T = s["T"]; chi_v = ((s["delta"] - sol["delta"]) ** 2 + 2 * l12 * s["delta"] * sol["delta"]) / (R * T)
+def lnx(sol, sv, lna=0.0, fh=False, l12=None):
+    s = S[sv]; T = s["T"]; l12 = L12.get(sv, lo) if l12 is None else l12
+    chi_v = ((s["delta"] - sol["delta"]) ** 2 + 2 * l12 * s["delta"] * sol["delta"]) / (R * T)
     if not fh: return lna - sol["Vm"] * chi_v
-    # Flory-Huggins for the solute (r = V2/V1), dilute: ln phi2 = ln a2 + (r-1) - r*chi, chi = V1*chi_v
-    r = sol["Vm"] / s["V"]; lnphi = lna + (r - 1) - r * s["V"] * chi_v
-    return lnphi + np.log(s["V"] / sol["Vm"])     # phi -> mole fraction (dilute)
+    r = sol["Vm"] / s["V"]; lnphi = lna + (r - 1) - r * s["V"] * chi_v   # Flory-Huggins, dilute solute
+    return lnphi + np.log(s["V"] / sol["Vm"])
 
 SOLS = [k for k in coh if not k[4:] in CALIB]
-p(); p("## Estimated mole-fraction solubility, log10 x (regular solution + l12; amorphous solute a=1 / "
-       "crystalline a from Walden rule with Tm=350 K)")
+p(); p("## Estimated mole-fraction solubility, log10 x (regular solution + per-solvent l12; amorphous solute a=1 / "
+       "crystalline a from Walden rule with Tm=350 K; CO2 and S8 as pessimistic..optimistic range; NH3 uses the smallest l12, H-bonding not captured)")
 p("| solute | M | V_m | delta | rho g/cm3 | " + " | ".join(S) + " |"); p("|---" * (5 + len(S)) + "|")
 tab = {}
 for k in SOLS:
@@ -74,7 +84,11 @@ for k in SOLS:
         lnac = min(0.0, -56.5 / R * (350 - s["T"]) / s["T"] * 1)
         x1, x2 = lnx(pr, sv) / np.log(10), lnx(pr, sv, lnac) / np.log(10)
         tab[(name, sv)] = (x1, x2, lnx(pr, sv, 0.0, True) / np.log(10))
-        cells.append(f"{max(x1, -99):.1f} / {max(x2, -99):.1f}")
+        if sv in L12 or sv.startswith("NH3"):
+            cells.append(f"{max(x1, -99):.1f} / {max(x2, -99):.1f}")
+        else:
+            xp = lnx(pr, sv, 0.0, l12=hi) / np.log(10)
+            cells.append(f"{max(xp, -99):.1f}..{max(x1, -99):.1f} / {max(x2 - x1 + xp, -99):.1f}..{max(x2, -99):.1f}")
     p(f"| {name} | {pr['M']:.0f} | {pr['Vm']:.0f} | {pr['delta']:.1f} | {pr['rho']:.2f} | " + " | ".join(cells) + " |")
 p(); p("Flory-Huggins variant (amorphous solute), log10 x:")
 p("| solute | " + " | ".join(S) + " |"); p("|---" * (1 + len(S)) + "|")
