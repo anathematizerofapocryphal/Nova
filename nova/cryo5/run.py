@@ -101,7 +101,7 @@ def task_md(fam, seq, solv, seed, wd):
     open(os.path.join(w, "s.xyz"), "w").write(xyz(S, P))
     run_xtb(w, "s.xyz --gfnff --opt loose", inp=wall_inp(R, T))         # compress into the wall, builds topology
     os.replace(os.path.join(w, "xtbopt.xyz"), os.path.join(w, "start.xyz"))
-    run_xtb(w, "start.xyz --gfnff --md", inp=md_inp(T, 400, 2000) + wall_inp(R, T), fresh=False)
+    run_xtb(w, "start.xyz --gfnff --md", inp=md_inp(T, 400, 2000) + wall_inp(R, T))
     fr = read_xyz_frames(os.path.join(w, "xtb.trj"), len(S))
     if len(fr) < 50: raise RuntimeError(f"MD too short: {len(fr)} frames")
     n = len(syms); bbi = [i for _, i in bb]; resi = np.array([r for r, _ in bb]); heavy = [i for i in range(n) if syms[i] != "H"]
