@@ -75,6 +75,9 @@ def species(name):
     extra = f"--chrg {q} --uhf {upe} --alpb {alpb}"
     open(os.path.join(wd, "o.inp"), "w").write("$opt\n engine=lbfgs\n maxcycle=800\n$end\n")
     best = None
+    bf = os.path.join(wd, "best.json")                       # checkpoint: finished xTB opt stage (15 Dec)
+    if os.path.exists(bf):
+        b = json.load(open(bf)); best = (b[0], b[1], np.array(b[2])); S, Xs = [], []
     for i, (s, X) in enumerate(zip(S, Xs)):
         if len(s) == 1: best = (0.0, s, X); break
         R.wxyz(os.path.join(wd, f"s{i}.xyz"), s, X)
@@ -83,12 +86,16 @@ def species(name):
         if not m: continue
         e = float(m[-1]); s2, X2 = R.rxyz(os.path.join(wd, f"o{i}.xtbopt.xyz"))
         if best is None or e < best[0]: best = (e, s2, X2)
+    json.dump([best[0], list(best[1]), np.asarray(best[2]).tolist()], open(bf, "w"))
     _, s, X = best
     G, nimag = 0.0, 0
     if len(s) > 1:
         R.wxyz(os.path.join(wd, "b.xyz"), s, X)
         open(os.path.join(wd, "t.inp"), "w").write(f"$thermo\n temp={T:.2f}\n$end\n")
-        out = R.xtb(f"b.xyz --hess --input t.inp {extra} --namespace h", wd)
+        hf = os.path.join(wd, "hess.out")
+        if os.path.exists(hf): out = open(hf).read()
+        else:
+            out = R.xtb(f"b.xyz --hess --input t.inp {extra} --namespace h", wd); open(hf, "w").write(out)
         G = None
         for line in out.splitlines():
             pp = line.split()
@@ -103,7 +110,7 @@ def species(name):
         rr = np.linalg.norm(X[1:] - X[0], axis=1)
         cn_now = int(sum((rr < 2.9) & np.array([a not in ("H", "C") for a in s[1:]])))
     R.EPS = eps
-    e = R.dft(s, X, q, upe)
+    e = R.dft(s, X, q, upe, wd)
     Gr = G if G is not None else float("nan")
     json.dump(dict(name=name, solvent=solv, T=T, eps=eps, charge=q, upe=upe, nimag=nimag, donor_M_dist=bound,
                    cn_now=cn_now, G_rrho=Gr, **e, G=(e["E_tz"] + e["dG_pcm"] + Gr) * R.HART, sec=time.time() - t0,

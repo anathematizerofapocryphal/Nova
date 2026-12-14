@@ -95,19 +95,31 @@ def rxyz(p):
     return [x[0] for x in a], np.array([[float(v) for v in x[1:4]] for x in a])
 
 
-def dft(syms, X, q, upe):
+def dft(syms, X, q, upe, wd=None):
+    """wd given: checkpointing (15 Dec). Each finished SCF is stored in wd/stage.json; a running SCF writes
+    wd/<key>.chk every cycle and is restarted from it (init_guess='chk')."""
     from pyscf import gto, dft as D, lib
     lib.num_threads(1)
     at = "\n".join(f"{s} {x} {y} {z}" for s, (x, y, z) in zip(syms, X))
+    sp = os.path.join(wd, "stage.json") if wd else None
     def scf(basis, pcm=False):
+        key = basis + (f"_pcm{EPS:.1f}" if pcm else "")
+        st = json.load(open(sp)) if sp and os.path.exists(sp) else {}
+        if key in st: return st[key][0], st[key][1]
         mol = gto.M(atom=at, basis=basis, charge=q, spin=upe, verbose=0)
         mf = (D.UKS(mol) if upe else D.RKS(mol)).density_fit(); mf.xc = "m062x"; mf.conv_tol = 1e-8
         mf.grids.level = 4; mf.max_cycle = 200
         if pcm:
             mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = EPS
+        if wd:
+            mf.chkfile = os.path.join(wd, key + ".chk")
+            if os.path.exists(mf.chkfile): mf.init_guess = "chk"
         e = float(mf.kernel())
         if not mf.converged:
             mf = mf.newton(); e = float(mf.kernel())
+        if sp:
+            st = json.load(open(sp)) if os.path.exists(sp) else {}
+            st[key] = [e, bool(mf.converged)]; json.dump(st, open(sp, "w"))
         return e, bool(mf.converged)
     etz, c1 = scf("def2-tzvp"); es, c2 = scf("def2-svp"); ep, c3 = scf("def2-svp", True)
     return dict(E_tz=etz, dG_pcm=ep - es, conv=c1 and c2 and c3)
@@ -127,10 +139,14 @@ def species(name):
     extra = f"--chrg {q} --uhf {upe} --alpb acetonitrile"
     if len(s) > 1:
         open(os.path.join(wd, "o.inp"), "w").write("$opt\n engine=lbfgs\n maxcycle=800\n$end\n")
-        xtb(f"s.xyz --opt tight --input o.inp {extra} --namespace o", wd)
+        if not os.path.exists(os.path.join(wd, "o.xtbopt.xyz")):          # finished xTB stages are kept (restart)
+            xtb(f"s.xyz --opt tight --input o.inp {extra} --namespace o", wd)
         s, X = rxyz(os.path.join(wd, "o.xtbopt.xyz"))
         open(os.path.join(wd, "t.inp"), "w").write(f"$thermo\n temp={T:.2f}\n$end\n")
-        out = xtb(f"o.xtbopt.xyz --hess --input t.inp {extra} --namespace h", wd)
+        hf = os.path.join(wd, "hess.out")
+        if os.path.exists(hf): out = open(hf).read()
+        else:
+            out = xtb(f"o.xtbopt.xyz --hess --input t.inp {extra} --namespace h", wd); open(hf, "w").write(out)
         G = None
         for line in out.splitlines():
             p = line.split()
@@ -150,7 +166,7 @@ def species(name):
     if name.startswith("C:"):
         r = np.linalg.norm(X[1:] - X[0], axis=1)
         cn_now = int(sum((r < 2.9) & np.array([a not in ("H", "C") for a in s[1:]])))
-    e = dft(s, X, q, upe)
+    e = dft(s, X, q, upe, wd)
     G_rrho = G if G is not None else float("nan")
     Gtot = (e["E_tz"] + e["dG_pcm"] + G_rrho) * HART      # kJ/mol, 1 atm gas RRHO -> conversion added in analysis
     json.dump(dict(name=name, charge=q, upe=upe, nimag=nimag, donor_M_dist=bound, cn_now=cn_now,

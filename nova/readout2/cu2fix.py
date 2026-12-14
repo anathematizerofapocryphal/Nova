@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "cu2
 INO = "/home/user/nova/inorganic/readout"
 
 
-def scf(syms, X, q, upe, xc, basis, pcm, dm0=None):
+def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None):
     from pyscf import gto, dft, lib
     lib.num_threads(1)
     mol = gto.M(atom=[(s, x) for s, x in zip(syms, X)], basis=basis, charge=q, spin=upe, verbose=0, max_memory=3000)
@@ -21,6 +21,9 @@ def scf(syms, X, q, upe, xc, basis, pcm, dm0=None):
     mf.grids.level = 4; mf.max_cycle = 200
     if pcm:
         mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = R.EPS
+    if chk:                                                   # SCF checkpoint every cycle (15 Dec)
+        mf.chkfile = chk
+        if os.path.exists(chk): mf.init_guess = "chk"
     e = mf.kernel(dm0) if dm0 is not None else mf.kernel()
     if not mf.converged:
         mf = mf.newton(); e = mf.kernel()
@@ -41,17 +44,30 @@ def spin_info(mf, donor):
     return dict(spin_Cu=sp[0], spin_donor=sp[donor] if donor is not None else None, S2=s2, stable_internal=stable)
 
 
-def sp_all(syms, X, q, upe, donor):
+def sp_all(syms, X, q, upe, donor, wd=None, g="g"):
+    """wd: per-functional results cached in wd/sp_<g>_<xc>.json, SCFs checkpointed to wd/<g>_<xc>_<basis>.chk"""
     out = {}
     for xc, tag in (("m062x", "m06"), ("tpssh", "tpssh")):
-        mtz, etz = scf(syms, X, q, upe, xc, "def2-tzvp", False)
-        _, es = scf(syms, X, q, upe, xc, "def2-svp", False); _, ep = scf(syms, X, q, upe, xc, "def2-svp", True)
-        out[f"E_tz_{tag}"] = etz; out[f"dG_pcm_{tag}"] = ep - es; out[f"conv_{tag}"] = bool(mtz.converged)
-        if upe: out.update({f"{k}_{tag}": v for k, v in spin_info(mtz, donor).items()})
+        cf = os.path.join(wd, f"sp_{g}_{tag}.json") if wd else None
+        if cf and os.path.exists(cf): out.update(json.load(open(cf))); continue
+        ck = (lambda b: os.path.join(wd, f"{g}_{tag}_{b}.chk")) if wd else (lambda b: None)
+        mtz, etz = scf(syms, X, q, upe, xc, "def2-tzvp", False, chk=ck("tz"))
+        _, es = scf(syms, X, q, upe, xc, "def2-svp", False, chk=ck("svp")); _, ep = scf(syms, X, q, upe, xc, "def2-svp", True, chk=ck("pcm"))
+        o = {}
+        o[f"E_tz_{tag}"] = etz; o[f"dG_pcm_{tag}"] = ep - es; o[f"conv_{tag}"] = bool(mtz.converged)
+        if upe: o.update({f"{k}_{tag}": v for k, v in spin_info(mtz, donor).items()})
+        if cf: json.dump(o, open(cf, "w"))
+        out.update(o)
     return out
 
 
-def rrho(syms, X, q, upe, wd):
+def rrho(syms, X, q, upe, wd, g="g"):
+    hf = os.path.join(wd, f"rrho_{g}.json")
+    if os.path.exists(hf): return tuple(json.load(open(hf)))
+    G, n = _rrho(syms, X, q, upe, wd); json.dump([G, n], open(hf, "w")); return G, n
+
+
+def _rrho(syms, X, q, upe, wd):
     R.wxyz(os.path.join(wd, "d.xyz"), syms, X)
     open(os.path.join(wd, "t.inp"), "w").write(f"$thermo\n temp={R.T:.2f}\n$end\n")
     o = R.xtb(f"d.xyz --hess --input t.inp --chrg {q} --uhf {upe} --alpb acetonitrile --namespace h", wd)
@@ -65,8 +81,11 @@ def rrho(syms, X, q, upe, wd):
 
 def dftopt(syms, X, q, upe, cons, wd, tag):
     from pyscf.geomopt.geometric_solver import optimize
-    mf, _ = scf(syms, X, q, upe, "m062x", "def2-svp", True)
-    kw = dict(maxsteps=150)
+    last = os.path.join(wd, f"{tag}_last.npy")               # geometry saved every step; restart continues from it
+    if os.path.exists(last): X = np.load(last)
+    chk = os.path.join(wd, f"{tag}_opt.chk")
+    mf, _ = scf(syms, X, q, upe, "m062x", "def2-svp", True, chk=chk)
+    kw = dict(maxsteps=150, callback=lambda env: np.save(last, env["mol"].atom_coords(unit="Angstrom")) if "mol" in env else None)
     if cons:
         cf = os.path.join(wd, f"{tag}.cons"); open(cf, "w").write(cons); kw["constraints"] = cf
     mol = optimize(mf, **kw)
@@ -92,12 +111,14 @@ def job(name):
             # single points at the restrained geometry too (keys *_restr), in case the free opt lets Cu-S leave
             rs = os.path.join(OUT, "restrsp_" + name.replace(":", "_") + ".json")
             if not os.path.exists(rs):
-                Gr, ni = rrho(syms, Xr, q, upe, wd)
-                d = sp_all(syms, Xr, q, upe, donor); d.update(G_rrho=Gr, nimag_xtb=ni, donor_M_dist=float(np.linalg.norm(Xr[donor] - Xr[0])))
+                Gr, ni = rrho(syms, Xr, q, upe, wd, "r")
+                d = sp_all(syms, Xr, q, upe, donor, wd, "r"); d.update(G_rrho=Gr, nimag_xtb=ni, donor_M_dist=float(np.linalg.norm(Xr[donor] - Xr[0])))
                 for t in ("m06", "tpssh"): d[f"G_{t}"] = (d[f"E_tz_{t}"] + d[f"dG_pcm_{t}"] + Gr) * R.HART
                 json.dump(d, open(rs, "w"), indent=1)
             rec.update({k + "_restr": v for k, v in json.load(open(rs)).items()})
-        X = dftopt(syms, X, q, upe, None, wd, "f")
+        fx = os.path.join(wd, "free_done.npy")
+        if not os.path.exists(fx): np.save(fx, dftopt(syms, X, q, upe, None, wd, "f"))
+        X = np.load(fx)
         if donor is not None: rec["donor_M_dist"] = float(np.linalg.norm(X[donor] - X[0]))
     else:                                          # reference species: reuse readout geometry, or GFN2 opt
         src = os.path.join(INO, name.replace(":", "_") + ".json")
@@ -108,7 +129,7 @@ def job(name):
             syms, X, q, upe = d["syms"], np.array(d["X"]), d["charge"], d["upe"]
         donor = None
     G, nimag = rrho(syms, X, q, upe, wd) if len(syms) > 1 else (0.0, 0)
-    rec.update(sp_all(syms, X, q, upe, donor), G_rrho=G, nimag_xtb=nimag, charge=q, upe=upe, syms=list(syms),
+    rec.update(sp_all(syms, X, q, upe, donor, wd), G_rrho=G, nimag_xtb=nimag, charge=q, upe=upe, syms=list(syms),
                X=np.asarray(X).tolist(), sec=time.time() - t0)
     for t in ("m06", "tpssh"): rec[f"G_{t}"] = (rec[f"E_tz_{t}"] + rec[f"dG_pcm_{t}"] + G) * R.HART
     json.dump(rec, open(fn, "w"), indent=1); shutil.rmtree(wd, ignore_errors=True)
