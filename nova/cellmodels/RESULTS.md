@@ -48,4 +48,31 @@ Setup: a polymer model with alphabet 2 or 4, length ≤ n (up to 25k reactions),
 - Real proteins are specific: random sequences with any given function are about 1e-11 (Keefe & Szostak 2001, binding).
 - **So the nova cycle cannot rely on random catalysis.** Closure must come from a small set of catalysts coded in the carrier, one per core reaction.
 
-Next step: an explicit nova network that lists every core reaction and asks which catalysts must exist. That lists every catalyst the nova cell must encode.
+
+A = 4 with n = 7 (124k reactions) gives 1.3-1.5, which confirms the result.
+
+## Explicit nova network (network.py): what must the carrier encode?
+Each core reaction has a named catalyst. The model then runs a self-sustaining-set (RAF) test, plus single-protein knockouts that check whether self-copying and self-translation survive.
+| scenario | proteins | essential | genome letters (60/100/200-residue proteins) |
+|---|---|---|---|
+| S1 activated monomers supplied | 8 | 6 (copier, translator, 4 code enzymes) | 1,040 / 1,680 / 3,280 |
+| S2 monomers supplied, cell activates them, compartment | 12 | 8 | 1,520 / 2,480 / 4,880 |
+| S3 makes own monomers, multi-substrate enzymes, 8 protein letters | 18 | 14 | 2,320 / 3,760 / 7,360 |
+| S4 same, one enzyme per step | 79 | 55 | 9,640 / 15,960 / 31,760 |
+- **Genomes of about 1-8k letters** are enough if the enzymes accept several substrates. The code enzymes are the exception and must stay specific.
+- Making every enzyme specific multiplies the genome by about 4. That is the single biggest lever on genome size and on the demands in the A6 section above.
+- A self-sustaining set exists in every scenario, but only once a working copier and a working translator are present together. The origin problem is that pair, not the whole cell.
+- **Translation is the looser constraint.** The reader needs only 10-12 kJ/mol ddG for at least 50 % of proteins to work, against 21-26 kJ/mol for carrier copying. Copying fidelity sets the limit.
+- **Chirality (A10):** if a backbone atom is stereogenic, the copier must also pick the right configuration at every link, with 18-28 kJ/mol selectivity (L = 1e3-1e5), on top of picking the right letter.
+  - Phosphoramidate P(O)(OR)(N)C is stereogenic.
+  - B-N (BH2), sulfamide (SO2) and symmetric phosphazene (PMe2) are not.
+  - **This is a real point in favour of the achiral backbones.**
+
+## Keeping up with climate change (adapt.py): the user's replication criterion made quantitative
+- An adaptive mutation takes (2/s)·ln(2N) generations to sweep through a population: about 300-5,700 generations.
+- Requiring 10 sweeps per climate shift (1e3-1e5 yr), **the generation time must be ≤ 0.02-30 yr** (about a week to a few decades).
+- For the S3 genome this means:
+  - NH3 240 K: ligation barrier ≤ 59-74 kJ/mol and **link decay barrier ≥ 103-118 kJ/mol**.
+  - C2H6 184 K: ligation ≤ 45-57 and decay ≥ 78-90 kJ/mol.
+  - N2 77 K: ligation ≤ 18-23 and decay ≥ 32-37 kJ/mol.
+- The ammonolysis barriers now running (container 0) are judged against the NH3 decay target, not the earlier ~95 kJ/mol estimate.
