@@ -11,14 +11,20 @@ def sim(a, b):
     k = set(a) | set(b)
     return sum(min(a[x], b[x]) for x in k) / sum(max(a[x], b[x]) for x in k) if k else 1.0
 def mean(x): return sum(x) / len(x) if x else float("nan")
-G = collections.defaultdict(lambda: collections.defaultdict(list))
-for f in glob.glob("res/*.json"):
-    r = json.load(open(f)); G[(r["fam"], r["L"], r["solv"])][r["seq"]].append(freq(r["low"]))
-print(f"{'family':16s} {'L':>3s} {'solvent':13s} nseq nrun  same  diff  signal  verdict")
-for key in sorted(G):
-    D = G[key]
-    rep = [sim(a, b) for v in D.values() for a, b in itertools.combinations(v, 2)]
-    dif = [sim(a, b) for p, q in itertools.combinations(D, 2) for a in D[p] for b in D[q]]
-    s = mean(rep) - mean(dif); full = sum(len(v) >= 2 for v in D.values())
-    v = "" if full < 4 else ("CLEAR+" if s > 0.15 else "CLEAR-" if s < 0.05 else "ambiguous")
-    print(f"{key[0]:16s} {key[1]:3d} {key[2]:13s} {len(D):4d} {sum(map(len, D.values())):4d}  {mean(rep):.2f}  {mean(dif):.2f}  {s:+.2f}   {v}")
+def table(path="res"):
+    G = collections.defaultdict(lambda: collections.defaultdict(list))
+    for f in glob.glob(path + "/*.json"):
+        r = json.load(open(f)); G[(r["fam"], r["L"], r["solv"])][r["seq"]].append(freq(r["low"]))
+    rows = []
+    for key in sorted(G):
+        D = G[key]
+        rep = [sim(a, b) for v in D.values() for a, b in itertools.combinations(v, 2)]
+        dif = [sim(a, b) for p, q in itertools.combinations(D, 2) for a in D[p] for b in D[q]]
+        s = mean(rep) - mean(dif); full = sum(len(v) >= 2 for v in D.values())
+        v = "" if full < 4 else ("CLEAR+" if s > 0.15 else "CLEAR-" if s < 0.05 else "ambiguous")
+        rows.append((key, len(D), sum(map(len, D.values())), mean(rep), mean(dif), s, v))
+    return rows
+if __name__ == "__main__":
+    print(f"{'family':16s} {'L':>3s} {'solvent':13s} nseq nrun  same  diff  signal  verdict")
+    for key, ns, nr, a, d, s, v in table():
+        print(f"{key[0]:16s} {key[1]:3d} {key[2]:13s} {ns:4d} {nr:4d}  {a:.2f}  {d:.2f}  {s:+.2f}   {v}")
