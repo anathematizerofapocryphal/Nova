@@ -4,6 +4,7 @@ cd /home/user/nova_repo
 while true; do
   git ls-files -v nova/switch2 | grep '^S ' | cut -c3- | xargs -r git update-index --no-skip-worktree
   git add -A nova/switch2 >/dev/null 2>&1
+  git add -f nova/switch2/proton/*.json >/dev/null 2>&1
   find nova/switch2/chk nova/switch2/proton -type f \( -name '*.chk' -o -name '*.part.json' -o -name 'res.json' -o -name 's0.xyz' -o -name 'o.xtbopt.log' -o -name '*.prep.json' \) -size -50M -print0 2>/dev/null | xargs -0 -r git add -f
   git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "WS4: results + checkpoints $(date -u +%H:%M)
 
