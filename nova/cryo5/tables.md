@@ -141,6 +141,7 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | aminoborane | aaaaaaaa | S8 | 400 | 1 | 4.4 (0.2) | 4.1->4.6 | 10.5 | 11.5 | 0.00 | 0.08 | 1.77 |
 | aminoborane | apbsapbs | S8 | 400 | 1 | 4.3 (0.2) | 4.2->4.6 | 12.0 | 11.5 | 0.00 | 0.09 | 1.94 |
 | phosphoramidate | aaaaaaaa | S8 | 400 | 1 | 7.1 (0.1) | 6.8->6.9 | 0.2 | 8.6 | 0.00 | 0.08 | 2.03 |
+| phosphoramidate | apbsapbs | S8 | 400 | 1 | 6.5 (0.1) | 6.4->6.5 | 2.1 | 9.5 | 0.01 | 0.11 | 2.05 |
 
 ## Density (Bains criterion) and sedimentation Peclet number for a 1 um cell (r = 0.5 um)
 Pe = (4pi/3) * drho * g * r^4 / kT (viscosity cancels); cell = 30 vol% nova 4-mer polymer in the solvent.
