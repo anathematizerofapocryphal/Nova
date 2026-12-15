@@ -43,6 +43,10 @@ Decisions (C10, with reasons):
   lead solvent). The started C:H2S:Ca:HS- opt was discarded.
 - Next, once the 7 are done: offer the free cores to C5 (session_019c1vskiUDdu4UeMunVZhDH) for its Test 2(b) DFT dimer
   energies. Take it only if C5 agrees and sends a job list.
+- 12:50 UTC: live checkpoints (w_*) now go only to the snapshot branch ws10-ckpt (force-pushed every 15 min by
+  push_ws10.sh). The work branch holds finished results only, so the stop hook no longer sees changing tracked files.
+  To resume on a fresh machine, run after step 1:
+  `git fetch origin ws10-ckpt && git checkout FETCH_HEAD -- nova/readout2/out_dft && git rm -rq --cached nova/readout2/out_dft/w_*`
 - In the analysis, ligand loss at the DFT geometry is reported as LABILE (for Ca/H2S it may be real), not VOID.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
