@@ -1,5 +1,5 @@
 """Container 8 sampler diagnostic (16 Dec): why does pipe2's GFN-FF/ALPB metadynamics break the mPE control?
-Same start (first intact conformer of Container 1's mPE r0 opt_1), 4 pieces x 25 ps each, pipe2 bias cycle, acetonitrile.
+Same start (first intact conformer of Container 1's mPE r0 opt_1), 8 pieces x 25 ps each (run 1, 4 pieces, cut by a container restart: diag8_run1.log), pipe2 bias cycle, acetonitrile.
   A  baseline: kpush = f*1e-3*Nat, dt 1.0 fs          (what pipe2 does)
   B  capped:   kpush = f*1e-3*min(Nat,100), dt 1.0 fs  (coordinator's idea: bias not growing with size)
   C  baseline kpush, dt 0.5 fs                         (integrator)
@@ -13,7 +13,7 @@ import ctrl, pipe2 as pp
 fs = pp.fs
 START = "/tmp/claude-0/s/238311045798/scratchpad/mpe_opt1.xyz.gz"
 V = {"A": (1.0, None, 1.0), "B": (1.0, 100, 1.0), "C": (1.0, None, 0.5), "D": (0.0, None, 1.0)}
-NP, PPS = 4, 25.0
+NP, PPS = 8, 25.0
 def one(v):
     scale, cap, dt = V[v]; m, bb, smi = fs.build("mPE", "t" * 12); nat = m.GetNumAtoms()
     wd = os.path.join(pp.WORK, "diag8", v); shutil.rmtree(wd, ignore_errors=True); os.makedirs(wd)
