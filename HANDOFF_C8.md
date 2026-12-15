@@ -20,5 +20,5 @@ Caveats for any verdict: ALPB solvents are 298 K stand-ins, energies are GFN-FF,
 principle" for the backbone, not a prediction for a nova solvent.
 
 ## Status
-- 04:15 UTC 15 Dec: started, 64 L=12 runs queued, none finished.
+- ~04:10 UTC 15 Dec: started, 64 L=12 runs queued, none finished.
 - 04:12 UTC: switched to run12_c8.py (L=20 on hold). The 3 mixPA files in res2/ are Container 1's, not mine.
