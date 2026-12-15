@@ -39,3 +39,5 @@
   a screen (barriers below about 60-70 kJ/mol).
 
 ## Pre-repo results (GFN2): see nova/sulfur/NOTES.md
+
+- 10:43: pushes failed 09:35-10:31 because the P1 coh ckpt held 110 MB gfnff_topo files. Squashed the unpushed commits and added gfnff_topo to nova/sulfur/.gitignore; the push works again. The keep-awake hit the 2 h limit at ~10:40 and was not restarted; the detached jobs (queue3 S8 MD) keep running.
