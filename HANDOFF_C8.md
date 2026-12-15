@@ -41,3 +41,11 @@ principle" for the backbone, not a prediction for a nova solvent.
 - 10:30 UTC: applied the pipe2.py part of Container 1's ecf4497 (late-blow-up finalise); pipe2.py now matches
   ws1-fold. Restarted run12_c8.py, which also gives the 4 failed runs their one retry now, since the driver resumes any
   task that has no res2 file. Runs that fail from here on get their single retry after the L=12 pass.
+- 12:25 UTC: 11/64 done. Retry results: apsbbbpbbspa_r1 now ok (finalised at 296 ps by the 60% rule; only 3 conformers
+  in the final 10 kcal/mol window). Failed twice, so MISSING per policy (aminoborane/CH2Cl2): apsbbbpbbspa_r0 (md-fail 5),
+  pbabapassppp_r1 (opt-fail 13, ~375 ps sampled), pbpsbpbbabaa_r0 (opt-fail 10, ~300+ ps sampled).
+  Cause checked: in the failed pieces every MD frame fails fs.topo_ok, so the chain broke during MD, and the snapshot opts
+  then die ("not enough modes"). Every conformer in all saved opt_k ensembles (all 18 aminoborane ck dirs) passes
+  topo_ok, so finished results are not contaminated. => aminoborane/CH2Cl2 L=12 cannot get a verdict (5/8 runs, only
+  one sequence with both replicates). Asked Container 1 whether the 60% rule should also cover opt-fail (it would save
+  2 of the 3). Missing runs go in RESULTS.md via Container 1 (its file; I don't edit it here, to avoid merge conflicts).
