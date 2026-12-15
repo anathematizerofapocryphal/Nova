@@ -59,6 +59,19 @@ Decisions (C10, with reasons):
   ANALYSIS_JSON, so C3's analysis.json is untouched. The SO2/Zn parent has one imaginary mode in the GFN2 Hessian at
   the DFT geometry (method mismatch); its rows carry *.
 
+- 22:23 UTC PAUSED on coordinator's budget cut (user-approved). C5's Test 2(b) is NOT taken. Status at pause: 6/7 DFT
+  done and pushed; C:H2S:Mg:MeS- still running (~120+ steps) in one detached slot with the pusher. Both run until the
+  container is reclaimed, so it may finish and push on its own. No Claude keep-awake is running.
+  RESUME (after Sun 20 Dec 12:00 UTC, when messaged):
+  1. If a fresh machine: clone, `git checkout ws10-readout-b && bash setup.sh` (scratch path /tmp/claude-0/s/494505667444),
+     then restore checkpoints: `git fetch origin ws10-ckpt && git checkout FETCH_HEAD -- nova/readout2/out_dft &&
+     git rm -rq --cached nova/readout2/out_dft/w_*`.
+  2. If out_dft/C_H2S_Mg_MeS-.json is missing: `cd nova/readout2 && NSLOT=1 OMP=4 bash run_reopt2.sh` and
+     `setsid nohup bash nova/readout2/push_ws10.sh loop &` (stale claims are taken over automatically).
+  3. When it exists: `cd nova/readout2 && ANALYSIS_JSON=analysis_ws10.json python analyze2.py > analysis_ws10.txt`,
+     update RESULTS.md section 2b with the 2c numbers (SO2/Zn and H2S/Mg rows; SO2 Ca/Mg and H2S Ca stay VOID-untested),
+     push, then send the coordinator one <=5-line message. Do not offer cores to C5 unless the coordinator says so.
+
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine
 1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
