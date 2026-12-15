@@ -23,6 +23,7 @@ CK = os.path.join(HERE, "ck"); RES = os.path.join(HERE, "res2")
 HART = 2625.4996; NREP = 2; NSEQ = int(os.environ.get("F2NSEQ", "4"))
 BIAS = [(1.5, 1.3), (0.75, 1.3), (0.375, 1.3), (1.5, 0.78), (0.75, 0.78), (0.375, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2 (halved 15 Dec 03:10: MD overheated)
 PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
+GAS_FALLBACK = False                               # ctrl.py sets True
 NOPT = 120                                         # snapshots optimised per piece (ctrl.py lowers it)
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
@@ -131,6 +132,13 @@ def run(t):
                 if os.path.exists(os.path.join(bd, "xtbopt.xyz")): os.remove(os.path.join(bd, "xtbopt.xyz"))
                 sh([XTB, "s.xyz", "--gfnff", "--alpb", solv, "--opt"], bd, "opt.log")
                 fo = os.path.join(bd, "xtbopt.xyz")
+                if not os.path.exists(fo) and GAS_FALLBACK:   # ALPB opt stuck (mPE control): gas-phase pre-opt, then ALPB
+                    gd = os.path.join(bd, "g"); shutil.rmtree(gd, ignore_errors=True); os.makedirs(gd)
+                    shutil.copy(os.path.join(bd, "s.xyz"), gd); sh([XTB, "s.xyz", "--gfnff", "--opt"], gd, "opt.log")
+                    if os.path.exists(os.path.join(gd, "xtbopt.xyz")):
+                        os.replace(os.path.join(gd, "xtbopt.xyz"), os.path.join(gd, "p.xyz"))
+                        sh([XTB, "p.xyz", "--gfnff", "--alpb", solv, "--opt"], gd, "opt.log")
+                        if os.path.exists(os.path.join(gd, "xtbopt.xyz")): shutil.copy(os.path.join(gd, "xtbopt.xyz"), fo)
                 if not os.path.exists(fo): continue
                 y = open(fo).read().split("\n"); e = float(y[1].split()[1])
                 o.write(f"{y[0]}\n {e:.10f}\n" + "\n".join(y[2:2 + nat]) + "\n")

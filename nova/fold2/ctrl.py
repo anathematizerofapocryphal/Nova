@@ -10,6 +10,7 @@ fs.LET["t"] = ""
 fs.FAM["mPE"] = lambda R: "[c:7]1cc(C(=O)OCCOC)cc(c1)[C:8]#[C:9]"
 fs.ENDS["mPE"] = ("[H]", "[H]")
 pp.PIECE_PS[12] = 25.0
+pp.GAS_FALLBACK = True   # 21:20: ALPB snapshot opts of the mPE never converge; gas pre-opt then ALPB does
 pp.NOPT = int(os.environ.get("CTRL_NOPT", "25"))   # 18:10 cut: 100 opts of 302 atoms took ~45 min per piece
 pp.RES = os.path.join(pp.HERE, "res_ctrl")
 NREP = int(os.environ.get("CTRL_NREP", "4"))
