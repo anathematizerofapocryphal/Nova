@@ -51,8 +51,16 @@ if __name__ == "__main__":
     keys = sorted(Q.KEYS, key=lambda k: len(Q.CAL[k.split("|")[0]][0]))
     if mode == "report":
         Q.report(); shutil.move(os.path.join(Q.HERE, "prot2_calib.json"), os.path.join(Q.HERE, "prot2_calib_svp.json")); sys.exit()
+    from claim import claim, release
+    fails = 0
     for k in keys:
+        lk = claim(mode + "_" + Q.cid(k))          # lanes share the list; a key held by a live lane is skipped
+        if lk is None:
+            print("held", k, flush=True); continue
         try:
             print(opt_task(k) if mode == "opt" else Q.dft_task(k), flush=True)
         except Exception as e:
-            print("FAIL", k, repr(e)[:200], flush=True)
+            fails += 1; print("FAIL", k, repr(e)[:200], flush=True)
+        finally:
+            release(lk)
+    sys.exit(1 if fails else 0)
