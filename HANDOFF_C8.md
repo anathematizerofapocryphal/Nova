@@ -73,3 +73,18 @@ principle" for the backbone, not a prediction for a nova solvent.
   hexane 6/8. thiazyl_phos not started. Everything in ck/ is pushed; the pieces that were mid-MD at the stop get redone.
   To resume: steps 1-3 above (run12_c8.py + pusher8.sh). pipe2.py already includes ws1-fold ecf4497 and 61d37a2.
   Then a retry pass, then L=20 once Container 1 pushes len_L20.txt.
+
+## 15 Dec 23:05 UTC: long queue (coordinator's budget plan; the user confirmed it replaces "stay idle")
+- RUNNING: `nova/fold2/q8.sh`, launched with setsid nohup. It runs the rest of L=12, then one retry pass, then L=20 (both
+  families), then one retry pass, through `run_c8.py` (unchanged pipe2.run; skips tasks listed twice in c8_fails.json,
+  which counts as missing; apsbbbpbbspa_r0 is seeded there). pusher8.sh pushes every 25 min. q8.sh writes ~/WAKE
+  (one line) if the queue empties, more than 3 runs fail in a row, the disk passes 90%, or the driver crashes.
+- Resume in a fresh container: setup steps 1-2 above, then `cd nova/fold2 && rm -f ~/WAKE && setsid nohup ./q8.sh &`.
+- pipe2.py now equals ws1-fold 28787a9 (adds GAS_FALLBACK/NOPT for Container 1's control; screen defaults unchanged).
+- mPE positive control: NOT run here. Container 1 resumed it at 22:30 UTC on 15 Dec (ws1-fold 28787a9), so running it
+  here would only duplicate it.
+- L=20 length x0.3 (len_L20.txt), set without waiting for Container 1 (paused until Sun). The gate rule gives x1 only if
+  EVERY finished L=12 condition is ambiguous. Aminoborane acetone and acetonitrile are already CLEAR-, so the
+  five-family decision can only be x0.3, whatever the remaining results.
+- Rough load: ~34 L=12 runs (~20 h on 4 cores), then 64 L=20 runs (estimated ~100 h; not measured). That's more than
+  the ~85 h until the reset, so no extra jobs were added.

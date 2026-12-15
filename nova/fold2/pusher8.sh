@@ -3,7 +3,7 @@
 cd /home/user/nova
 while true; do
   sleep 1500
-  git add nova/fold2/ck nova/fold2/res2 nova/fold2/pipe2_c8.log nova/fold2/len_L20.txt HANDOFF_C8.md 2>/dev/null
+  git add nova/fold2/ck nova/fold2/res2 nova/fold2/pipe2_c8.log nova/fold2/len_L20.txt nova/fold2/c8_fails.json HANDOFF_C8.md 2>/dev/null
   git commit -qm "fold2 (c8): checkpoint $(date -u +%H:%M)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
