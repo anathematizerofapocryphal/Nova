@@ -59,3 +59,9 @@ principle" for the backbone, not a prediction for a nova solvent.
   ws1-fold again. Reran pbabapassppp_r1 and pbpsbpbbabaa_r0 (CH2Cl2) in a separate 2-worker process. The main driver
   still has the old code in memory, but runs that fail from here on get their retry with the new code after L=12, which
   ends the same way.
+- 14:20 UTC: 17/64 runs done. Both 61d37a2 reruns were finalised: pbpsbpbbabaa_r0 (n=2 conformers) and pbabapassppp_r1
+  (n=46). CH2Cl2 is now 7/8; only apsbbbpbbspa_r0 is missing, so still no verdict.
+  FIRST VERDICT, aminoborane L=12 acetone (8/8 runs, all at the full 450 ps): CLEAR- under all three weightings.
+  Signal E -0.04, G -0.02, U +0.03 (CLEAR- means < 0.05; U is nearest the line). Same-sequence similarity was no
+  higher than different-sequence similarity. Caveats: 298 K ALPB stand-in for the solvent, GFN-FF energies, short
+  search (450 ps per run); the verdict is about "possible in principle" for this backbone, not a nova-solvent prediction.
