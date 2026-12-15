@@ -30,3 +30,11 @@ principle" for the backbone, not a prediction for a nova solvent.
   unchanged pipe2.run (a retry may fail the same way if xtb's MD is deterministic; not tested). Asked Container 1 how it
   handles these, so both branches treat failures the same way. Note: with both apsbbbpbbspa replicates failed,
   aminoborane/CH2Cl2 cannot get a verdict (analyze.py needs 2 replicates for all 4 sequences).
+- 10:25 UTC, retry policy: follow Container 1 so both branches match. (a) Its pipe2 patch: an md-fail at k>1 with
+  >= 60% of the sampling done finalises the run from the pieces it has (st["short"]). It isn't on ws1-fold yet; I'll
+  cherry-pick it and restart run12_c8.py once it is. (b) One retry pass of pipe2 after L=12. (c) A run that fails twice
+  is reported as missing in RESULTS.md, not replaced. I'm not following the coordinator's idea (0.5 fs / SHAKE,
+  check for B-Cl or H-Cl): the solvent is implicit ALPB, so there are no Cl atoms; neither backbone contains Cl;
+  GFN-FF can't form new bonds; and pipe2's notes say SHAKE finds no bonds under GFN-FF. A 0.5 fs rerun would also
+  make these runs incomparable with Container 1's. If the retry fails, I could run 0.5 fs separately as a flagged
+  diagnostic only.
