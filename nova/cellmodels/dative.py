@@ -50,6 +50,14 @@ def calc(name, smi):
         pass
     wxyz(os.path.join(wd, "s.xyz"), [a.GetSymbol() for a in m.GetAtoms()], m.GetConformer().GetPositions())
     xtb("s.xyz --opt tight", wd)
+    for it in range(4):   # push off saddle points (e.g. methyl rotors): reoptimize from the displaced geometry xtb writes
+        hf = os.path.join(wd, "xtbhess.xyz")
+        if os.path.exists(hf):
+            os.remove(hf)
+        o = xtb("xtbopt.xyz --hess", wd)
+        if not os.path.exists(hf):
+            break
+        os.replace(hf, os.path.join(wd, "s.xyz")); xtb("s.xyz --opt vtight", wd)
     sy, X = rxyz(os.path.join(wd, "xtbopt.xyz"))
     G = {}; H298 = None
     for c, (T, eps) in COND.items():
