@@ -54,3 +54,10 @@ Rule (same in container 8): a run whose MD or snapshot opts fail after ≥60% of
 Every conformer saved in the aminoborane checkpoints passes topo_ok (container 8 checked), so the finished results are clean.
 
 Interim (container 8, its own analyze.py run, 15 Dec 14:18): aminoborane L12 acetone, 8/8 runs at 450 ps, CLEAR (no sequence control): signal −0.04 / −0.02 / +0.03 (E/G/U). It will be re-checked here once ws8-fold-b res2 is merged.
+
+mixPA_BN_one L12 (15 Dec 15:05, res2 here, 8/8 runs each, 450 ps):
+| solvent | E signal | G signal | U signal | verdict |
+|---|---|---|---|---|
+| acetone | +0.08 (ambiguous) | +0.04 | +0.01 | CLEAR- under G and U; ambiguous under E |
+| acetonitrile | +0.03 | +0.02 | −0.04 | CLEAR- (no sequence control) |
+ch2cl2 has 2 sequences / 4 runs so far; the rest are in ws8-fold-b res2 or still running.
