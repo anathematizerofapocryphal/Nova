@@ -2,8 +2,10 @@
 # Watchdog + checkpoint pusher (run as a visible background task; it also keeps the container awake).
 # Every 15 min: relaunch the queue if its workers are gone. Every 30 min: mirror the small restart files of
 # running tasks into ckpt/ and push them, so a fresh machine can resume (see HANDOFF.md).
-cd "$(dirname "$0")"; REPO=$(git rev-parse --show-toplevel); i=0
+cd "$(dirname "$0")"; REPO=$(git rev-parse --show-toplevel); i=0; T0=$SECONDS
+# ends itself just before the 2-hour task limit, after a final checkpoint push (no stop-hook follow-up)
 while true; do
+  [ $((SECONDS - T0)) -gt 6200 ] && i=0
   if ! pgrep -f "python run.py" > /dev/null; then
     echo "$(date +%H:%M) watchdog: queue not running, relaunching" | tee -a run.log; bash launch.sh
   fi
@@ -20,5 +22,6 @@ Claude-Session: https://claude.ai/code/session_019c1vskiUDdu4UeMunVZhDH" > /dev/
     echo "$(date +%H:%M) watchdog: checkpoints pushed ($(find nova/cryo5/ckpt -type f | wc -l) files)"
     cd - > /dev/null
   fi
+  [ $((SECONDS - T0)) -gt 6200 ] && exit 0
   i=$((i + 1)); sleep 900
 done
