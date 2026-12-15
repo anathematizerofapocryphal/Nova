@@ -82,10 +82,10 @@ Release of a metal-bound letter by protonation, [M L] + H+ -> M + HL:
 | Cu(I)-MeS- | -60 / -74 | unreliable* | +47 |
 | Cu(I)-HS- | -128 / -143 | unreliable* | -58 |
 | Cu(I)-imidazole | -48 / -62 | unreliable* | +63 |
-| Mg-acetate | -76 / -91 | rerun running | +172 |
-| Mg-imidazole | -79 / -94 | rerun running | +107 |
+| Mg-acetate | -76 / -91 | unreliable* | +172 |
+| Mg-imidazole | -79 / -94 | unreliable* | +107 |
 *H2SO4: the two references disagree by 230 kJ/mol and every value is +200 to +600 kJ/mol. The method fails here
-(sulfate/bisulfate chemistry inside the Cu clusters); no conclusion for H2SO4. Mg/H2SO4: the M(H2SO4)6 product
+(sulfate/bisulfate chemistry inside the clusters); no conclusion for H2SO4. Mg/H2SO4 (rerun done 15 Dec): DNA vs PhNO2 again 230 apart. The M(H2SO4)6 product
 failed on a full disk (Dec 14 23:42), rerun started 15 Dec ~05:40.
 dG_dep-type uncertainty: about +-10 kJ/mol on the HF values (the DNA/PhNO2 spread is 15 kJ/mol and constant).
 
@@ -131,4 +131,4 @@ Amine -> carbamic acid (C1, C3) lies within +-5 kJ/mol: a reversible CO2 switch 
   they are kinetically stable.
 
 ## Pending
-- ts_opt barriers IM2, PP3; Mg release in H2SO4 (rerun)
+- ts_opt barriers IM2, PP3 (finite-difference Hessian of the guess, ~20% done at 12:10)
