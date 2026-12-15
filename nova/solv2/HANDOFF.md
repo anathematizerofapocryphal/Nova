@@ -1,0 +1,13 @@
+# WS2 (solv2) handoff: how to resume on a fresh machine
+1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws2-solvents && bash setup.sh`
+2. `cd nova/solv2 && setsid nohup ./launch.sh > logs/launch.out 2>&1 < /dev/null &`. It resumes everything left:
+   - HF barriers (ts2/run_ts.sh -> ts2/ts_opt.py, WS2_SOLV=HF): per-displacement FD gradients in
+     ts2/work_tsopt/<rxn>/fd_0|fd_final/*.npy (geometry fixed in X.npy), hess0.txt, geomeTRIC trajectory parts, scf.chk.
+     Results go to ts2/ts/<rxn>.json.
+   - H2SO4 protonation calibration, step 3b (prot2_reopt.py opt|dft|report): SVP re-optimisation trajectories and
+     chkfiles in work/prot2_svp/, results in prot2_svp/ and prot2_calib_svp.json. Go criterion: all pairwise |err|
+     <= 15 kJ/mol, else report "not computable" (see RESULTS.md).
+3. Keep-awake: two background tasks at all times, each with the 2 h maximum timeout, started about 1 h apart. One is
+   `./ckpt_push.sh` (pushes checkpoints every 25 min), the other a status watcher. Relaunch each when it ends.
+4. Limits: <= 3 DFT processes, PYSCF_MAX_MEMORY=3000 (already set in launch.sh).
+Done already: the full solvolysis/insertion table (analyze.py -> solv2.json, RESULTS.md).
