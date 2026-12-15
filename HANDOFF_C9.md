@@ -57,7 +57,7 @@
      Runs: 400, 500 and 450 K, then the 9 small solutes at 500 K, then seeds 11/13 at 400/500 K and a 550 K run.
 - The runner writes ~/WAKE (one line) on an empty queue, more than 3 failures in a row, or disk over 90%,
   and stops launching until ~/WAKE is deleted.
-- Keep-awake: a 2-h background Bash loop that exits early if ~/WAKE exists. It is not a Haiku subagent:
+- Keep-awake: a Haiku subagent loop (about 11 h per launch) that returns early if ~/WAKE exists. The user approved following the coordinator plan (15 Dec 22:5x). Earlier note, now superseded:
   my tool rules allow spawning agents only on the user's own request, and that request came relayed by the coordinator.
 - Fixes this session:
   - PySCF overwrites a geomeTRIC `hessian="file:..."` with its own analytic Hessian, so ts.py passes `hess_data=` instead
