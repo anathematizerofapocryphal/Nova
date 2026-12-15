@@ -13,3 +13,5 @@ Longest unsaved stretch: one SCF cycle, or one xTB Hessian (a few minutes each).
 
 ## Keep-awake decision (15 Dec)
 No keep-awake tasks are relaunched after they hit the 2 h background limit: the system says not to restart a task that hit the maximum timeout, and the coordinator later cut the token budget. The 3-hourly keeper restarts dead slots, and every job resumes from its checkpoints, so a reclaimed container costs idle time, not work.
+
+Update 15 Dec 18:06: without any keep-awake the container is reclaimed within minutes of each keeper turn, so jobs barely advance. Each 3-hourly keeper turn now starts ONE keep_ws3.sh 100 run (it ends on its own before the 2 h limit and pushes every 30 min). It is not relaunched when it ends; the next keeper turn starts the next one. Reason: the user's own instruction to keep all cores busy.
