@@ -74,7 +74,7 @@ def letter_sets(M, acids, bases, need, size):
 
 
 if __name__ == "__main__":
-    D = load(); W = windows(); res = dict(windows=W, pairs={}, letters={})
+    D = load((os.path.join(HERE, "dative_bulky"),) if os.path.isdir(os.path.join(HERE, "dative_bulky")) else ()); W = windows(); res = dict(windows=W, pairs={}, letters={})
     print("windows (kJ/mol):")
     for c, w in W.items():
         print(f"  {SOLV[c]:11s} floor_slow {w['floor_slow']:5.1f}  floor_fast {w['floor_fast']:5.1f}  ceil_perm {w['ceil_perm']:5.1f}  ddG_min {w['ddG_min']:4.1f}")
@@ -90,6 +90,16 @@ if __name__ == "__main__":
                 tags.append("perm" if g > w["ceil_perm"] else "IN" if g >= w["floor_slow"] else "in*" if g >= w["floor_fast"] else "weak")
             res["pairs"][k] = dict(dH298gas=h, dG={c: g for c, g in zip(SOLV, row)}, tag=dict(zip(SOLV, tags)), nimag=D[k]["nimag"])
             print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else ""))
+    for k in sorted(D):
+        if "-" not in k or k in res["pairs"]:
+            continue
+        b, a = k.split("-", 1); h = dH_gas(D, a, b, k)
+        if h is None:
+            continue
+        row = [dG_diss(D, a, b, c, k) for c in SOLV]
+        tags = ["perm" if g > W[c]["ceil_perm"] else "IN" if g >= W[c]["floor_slow"] else "in*" if g >= W[c]["floor_fast"] else "weak" for g, c in zip(row, SOLV)]
+        res["pairs"][k] = dict(dH298gas=h, dG=dict(zip(SOLV, row)), tag=dict(zip(SOLV, tags)), nimag=D[k]["nimag"], bulky=True)
+        print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + "  (bulky)")
     print("\nIN = above floor_slow and below ceil_perm; in* = only above floor_fast (needs fast ligation); perm = permanent")
     for c in SOLV:
         M = {(a, b): dG_diss(D, a, b, c) for a in Dv.ACID for b in Dv.BASE}
