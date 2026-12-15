@@ -45,7 +45,8 @@ def run(t):
     wd = os.path.join(WORK, tg); shutil.rmtree(wd, ignore_errors=True); os.makedirs(wd)
     m, bb, smi = fs.build(fam, q)
     mode = sys.argv[2] if len(sys.argv) > 2 else "quick"
-    env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G")
+    env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G",
+               OPENBLAS_CORETYPE="Haswell")   # static CREST 3.0.2 OpenBLAS crashes (free(): invalid pointer) on AVX-512 hosts
     fn = os.path.join(wd, "crest_conformers.xyz")
     for k in range(4):   # new embedding per try; last try ignores CREST's reference-topology check
         ps = AllChem.ETKDGv3(); ps.randomSeed = 7919 * (rep + 1) + 13 + 1000 * k; ps.useRandomCoords = True
