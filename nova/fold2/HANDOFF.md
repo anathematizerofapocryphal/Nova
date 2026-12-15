@@ -1,0 +1,10 @@
+# fold2 (WS1) handoff: how to resume
+1. `git clone ... nova_repo && cd nova_repo && git checkout ws1-fold && bash setup.sh`
+2. CREST 3.0.2: download crest-gnu-12-ubuntu-latest.tar.xz (crest-lab/crest release v3.0.2), unpack to
+   `/tmp/claude-0/s/896897913777/scratchpad/crest/`, move `crest/crest` to `crest/real/crest`, copy `crest_gate.sh` to
+   `crest/crest` (chmod +x). Or set env CREST to the binary path (then the L=20 gate is skipped).
+3. `cd nova/fold2; . /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate; export OMP_NUM_THREADS=1; ulimit -s unlimited;
+   nohup python run.py 4 squick >> run.log 2>&1 &`  -- finished runs (res/*.json) are skipped; unfinished ones restart
+   from scratch (CREST cannot resume mid-run; one L=12 run is about 4 h).
+4. `python analyze.py` prints the signal table. RESULTS.md has method, caveats and the REVIEW_14Dec fixes.
+Known issue: on AVX-512 hosts the static CREST needs OPENBLAS_CORETYPE=Haswell (run.py sets it).
