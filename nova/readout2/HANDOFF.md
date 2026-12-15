@@ -23,6 +23,19 @@ Decisions (C10, with reasons):
 - Stopped the keep-awake: nothing is running and everything is pushed, so losing this machine costs only a 10-min
   re-setup (step 1), while each 2-h wake-up costs tokens.
 
+DFT re-opt of the VOID species (coordinator approved 08:40 UTC): `reopt2.py`, launched by `bash nova/readout2/run_reopt2.sh`
+(the same pusher, `push_ws10.sh loop`, now also covers out_dft/). Results go in out_dft/. Queue: queue_reopt2.txt, 23 species,
+smallest first.
+Decisions (C10, with reasons):
+- "One chain" is one queue consumed by 4 slots, not one serial process: the 4 cores would otherwise sit idle, and the
+  order is still smallest first.
+- The set is all 12 SO2 Mg/Zn/Ca species (parents included, so each dG compares DFT with DFT), C:SO2:Mg:S:k2 (one
+  SO2 kappa2-O,O; the start-bias test), all 7 H2S Ca species, and H2S Mg parent + HS-/MeS-. Mg's other H2S letters keep
+  GFN2 against the GFN2 parent: the method is never mixed within one dG.
+- The DFT start is the readout2 build (SO2 is already eta1-O there; the GFN2 scrambling happened during the xTB opt).
+  No restraints, max 200 geomeTRIC steps; opt_conv and step count are stored.
+- In the analysis, ligand loss at the DFT geometry is reported as LABILE (for Ca/H2S it may be real), not VOID.
+
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine
 1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
