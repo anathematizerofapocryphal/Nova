@@ -22,3 +22,23 @@ interrupted SCF restarts from scratch, about 10-30 min for a 4-mer) and xtb opti
 - Correction 12:15: the short CO2 apbsapbs pieces were xtb "MD is unstable, emergency exit" at 250 K, not the kill. md_segments now retries an unstable piece with the time step halved (down to 0.5 fs, hmass 1) and gives up after that. Both runs are retried when the runner next relaunches.
 - 15 Dec 18:20: the smd tets failed with "No space left on device". Errored or killed PySCF runs had left 51 GB of DF scratch in /tmp. Fixes: TMPDIR=work/tmp (set in launch.sh); cleantmp.sh deletes scratch no process holds open, run at launch and every 15 min by keeper. An earlier OOM kill (11.7 GB RSS) came from SMD cavity matrices at ~100 atoms, so SMD on molecules over 40 atoms now uses lebedev_order 17 (110 points per atom) instead of 302. Runner restarted so the smd tets and aminoborane LiKNO3 runs retry.
 - md aminoborane apbsapbs LiKNO3 seed 0: unstable in the first piece even at 0.5 fs (res/*.err kept as the outcome). Counted as 'fails/unknown' for molten salt, not retried again.
+
+## PAUSED 15 Dec 22:25 (budget cut, coordinator): resume plan for a cold start
+State: seed-0 MD 26/28 done (aminoborane apbsapbs LiKNO3 recorded as unstable); smd tets were running. The engineered-design
+tasks (coh:ref x6, coh:eng x34, dim x90) come next in run.py's queue, after rx and before the md seed-1 replicas. They resume first after the reset.
+Resume: setup.sh; pip install CoolProp; cp -r ckpt/. work/; ./launch.sh; start keeper.sh as the one Claude background task.
+Design-task plan, still to write (analysis):
+1. Refs (coh:ref): compare the proportional delta with exp for C6F14 12.1, TMS 12.4, neopentane 12.9, PIB 16.0, PFPE 12.5, fluorosilicone 19.6.
+   If the rms is above ~1.5 or the F/Si refs are biased, refit (add a fluorine- or silyl-class factor), then apply.
+2. l12: from res/dim_*.json, l12 = 1 - e12/sqrt(e11 e22), using DFT eps and GFN2 eps both. Calibrate with a linear map
+   against CO2-CH4 0.10, CO2-C2H6 0.126, N2-CO2 ~0, N2-CH4 0.031 (PC-SAFT, flagged). Per design, effective l12 =
+   volume-fraction-weighted group l12, with roles from the atom-map numbers in the ENG SMILES (1 backbone, 2 shell, 3 letter, 4 alkyl).
+3. Designs: delta from the cluster fit. Interpolate E and V linearly between L4 and L2 for the 10-30 vol% letter fraction.
+   chi for every liquid (N2 77, CH4 94/111, C2H6 94/184, CO2 220/250/280, Titan CH4/C2H6/N2 mixtures at delta 12-19), with
+   chi_crit = 0.5(1+1/sqrt(r)) ** 2 for r = 4-mer, 20-mer and infinite. The pass margin must exceed 0.3-0.6.
+4. Crystallisation flag: symmetric shell/shell units = higher risk, mixed atactic = low; crude ideal solubility with Walden dSfus.
+   Letter burial: letter-atom SASA from iso_xyz in res/coh_eng_*.json vs the free residue; flag below 50%.
+5. Output: a ranked top-3 table per liquid in tables.md and RESULTS.md, one line in nova/cellmodels/RESULTS.md on main,
+   and a message to the coordinator of 5 lines or fewer.
+Scheduled task trig_01ERe5xZ1DQh6MACf9fEfZEE (3-hourly check) was disabled for the pause: re-enable it on resume.
+A detached push loop (pushloop.sh, nohup) keeps pushing results until the container is reclaimed.
