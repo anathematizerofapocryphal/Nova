@@ -140,6 +140,7 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | aminoborane | apbsapbs | N2 | 77 | 1 | 4.7 (0.1) | 4.7->4.6 | 6.7 | 16.9 | 0.00 | 0.06 | 1.86 |
 | phosphoramidate | aaaaaaaa | N2 | 77 | 1 | 6.2 (0.1) | 6.3->6.1 | 3.7 | 15.6 | 0.00 | 0.04 | 1.96 |
 | phosphoramidate | apbsapbs | N2 | 77 | 1 | 6.1 (0.1) | 6.2->5.9 | 0.2 | 17.7 | 0.00 | 0.03 | 1.94 |
+| aminoborane | aaaaaaaa | NH3 | 240 | 1 | 3.9 (0.1) | 3.9->3.9 | 21.4 | 2.5 | 0.31 | 0.47 | 1.73 |
 | phosphoramidate | aaaaaaaa | NH3 | 240 | 1 | 5.9 (0.1) | 5.9->6.0 | 6.6 | 4.9 | 0.05 | 0.08 | 1.98 |
 | aminoborane | aaaaaaaa | S8 | 400 | 1 | 4.4 (0.2) | 4.1->4.6 | 10.5 | 11.5 | 0.00 | 0.08 | 1.77 |
 | aminoborane | apbsapbs | S8 | 400 | 1 | 4.3 (0.2) | 4.2->4.6 | 12.0 | 11.5 | 0.00 | 0.09 | 1.94 |
