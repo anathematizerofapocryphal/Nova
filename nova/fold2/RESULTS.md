@@ -49,6 +49,8 @@ only as a reference. New results go to res2/.
 ### Failed runs (counted as missing; no replacement sequences)
 Rule (same in container 8): a run whose MD or snapshot opts fail after ≥60% of its total time is finalised from the pieces it already has (`short` in the state). Earlier failures get one retry pass; if a run fails again, it counts as missing.
 - aminoborane L12 ch2cl2 apsbbbpbbspa_r0: md-fail at piece 5, after a retry. Missing.
-- aminoborane L12 ch2cl2 pbabapassppp_r1: opt-fail 13 (~375 ps sampled). The chain broke during MD, so every frame fails topo_ok. Missing until finalised under the opt-fail 60% rule (added 15 Dec 12:30).
-- aminoborane L12 ch2cl2 pbpsbpbbabaa_r0: opt-fail 10 (~300 ps sampled). Same cause, same status.
+- aminoborane L12 ch2cl2 pbabapassppp_r1: opt-fail 13 (~375 ps sampled). The chain broke during MD, so every frame fails topo_ok. Finalised short (n=46) with the opt-fail 60% rule (61d37a2).
+- aminoborane L12 ch2cl2 pbpsbpbbabaa_r0: opt-fail 10 (~300 ps sampled). Same cause; finalised short (n=2).
 Every conformer saved in the aminoborane checkpoints passes topo_ok (container 8 checked), so the finished results are clean.
+
+Interim (container 8, its own analyze.py run, 15 Dec 14:18): aminoborane L12 acetone, 8/8 runs at 450 ps, CLEAR (no sequence control): signal −0.04 / −0.02 / +0.03 (E/G/U). It will be re-checked here once ws8-fold-b res2 is merged.
