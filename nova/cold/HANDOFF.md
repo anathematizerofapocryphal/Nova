@@ -29,3 +29,21 @@ Tasks 1-5 in the coordinator's message: validation, then window screen, steric v
 - 16:40 chain5 done, no FAILs; all 37 pairs MP2-corrected. Five bulky links now land in the CH4 111 K window. Exchange pair 1 profile is in RESULTS §4 (interchange, hump ~+26 kJ/mol electronic), TS opt running.
 - 16:50 Coordinator asked whether bulk blocks interchange: exchange_bulky.py (quin/BMe3, NEt3/GaMe3 at 111 K), cheaper protocol: DFT on every 2nd scan frame + max neighbours, scan-frame dG estimate instead of a TS opt (57 atoms is too slow). Calibrated against the NMe3/BMe3 TS. chain6.sh runs it. NEt3 already clashes (H..H 1.64 A) at 3.4 A in the start complex. Then: lifetime at 1 mM / 1 M free base, tau = ln2/(k_diss + k_ex[L]).
 - 21:00 Partial DFT (SVP, vs separated): quin/BMe3 hump >= +40 at 2.8 A (NMe3: +26), so bulk raises the B interchange barrier ~14. NEt3/GaMe3 profile is flat (-27.7 start, -20.3 at the symmetric 2.8/2.8 point): associative 5-coordinate Ga, bulk does not block it. NMe3 TS opt still running (no ts_dft.xyz yet).
+
+## 15 Dec 22:45 — long unattended run until Sun 20 Dec 12:00 UTC (coordinator plan)
+- ONE scheduler: cold/queue.py (setsid nohup; log scratchpad/logs/queue.log, per-job logs q_<job>.log; state cold/queue_state.json).
+  4 cores, 13.5 GB budget (RSS of running external jobs counted), retry once (MP2 with 2x memory), then skip and log.
+  Commits + pushes every 15 min, regenerating summary_dative.txt and summary_lifetimes.txt.
+  Writes ~/WAKE (one line) if: queue empty, >3 failures in a row, disk >90% or <2 GB free, or it crashes.
+- It first lets exchange.py (pid 5480: NMe3/BMe3 TS, then AlMe3 and PMe3 pairs) and chain6's two bulky scans finish on their cores.
+- Queue (70 jobs, in this order): composites for Al2Me6 (AlMe3 dimerisation, built by hand) and 8 new monomers
+  (THF, THT, OEt2, SEt2, dmap, BCl3, AlEt3, GaEt3); then 25 new adducts each followed by its CP-MP2 correction
+  (12 aimed at C2H6 184 K, 13 at CH4 111 K / letter sets), interleaved with 11 identity-exchange scans on in-window links
+  (exchange_bulky.py --pair <adduct> <cond>).
+- Code changes: dative_bulky.py / mp2_corr.py take names on the command line and exit 1 on failure; exchange_bulky.py has a
+  generic --pair mode with O/S donors; dative_window.py builds its letter alphabets from whatever species exist;
+  val_mp2.split knows Cl; lifetimes.py: tau = ln2/(k_diss + k_ex[L]) at 0, 1 mM, 1 M free base.
+- Keep-awake is a Haiku subagent polling ~/WAKE (about 11 h a launch). On return: if ~/WAKE exists, fix, delete it, relaunch.
+- RESUME (after Sunday): read queue_state.json + summary_*.txt; write RESULTS §4 (exchange incl. bulky: B interchange
+  raised ~14 kJ/mol by bulk, Ga associative/flat) and lifetimes; new window members from summary_dative.txt;
+  AlMe3 dimerisation dG from Al2Me6 vs 2 AlMe3 (check vs expt ~85 kJ/mol gas dH, quoted from memory); then task 5.
