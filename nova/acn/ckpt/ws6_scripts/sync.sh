@@ -2,7 +2,7 @@
 # Copy small checkpoint files from work_tsopt into nova/acn/ckpt, then commit and push ws6-barriers.
 set -e
 R=/home/user/Nova; A=$R/nova/acn
-for d in $A/work_tsopt/amm_*; do
+for d in $A/work_tsopt/*/; do d=${d%/};
   n=$(basename $d); c=$A/ckpt/$n; mkdir -p $c
   for f in ts_guess.xyz ts_last.xyz dft_nimag.txt; do [ -f $d/$f ] && cp $d/$f $c/; done
   for h in fdh_guess fdh_final; do
@@ -12,7 +12,7 @@ for d in $A/work_tsopt/amm_*; do
 done
 cd $R
 git add -A nova/acn/ckpt nova/acn/ts HANDOFF.md 2>/dev/null || true
-git add nova/acn/ts_amm_*.log
+git add nova/acn/ts_*.log 2>/dev/null || true
 git diff --cached --quiet || git commit -qm "ws6: checkpoint sync $(date -u +%H:%MZ)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

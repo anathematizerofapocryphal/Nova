@@ -24,3 +24,10 @@ Resume steps:
 2. On a fresh container: clone, `bash setup.sh`, `git checkout ws6-barriers`, then copy `nova/acn/ckpt/<name>/` (ts_guess.xyz, ts_last.xyz, fdh_guess/, fdh_final/) into `nova/acn/work_tsopt/<name>/`. Fix the paths in `nova/acn/ckpt/ws6_scripts/*.sh` (scratchpad dir) and start `runner.sh` detached with setsid nohup. The fdh_final gradients are saved too, so a restart loses at most one gradient.
 3. For each result: check dft_imag (exactly 1 imaginary mode) and compare dG_act with the >= 103-118 kJ/mol decay target. B3LYP likely reads 10-20 kJ/mol low.
 4. In a shallow clone the upstream needs `git config --add remote.origin.fetch +refs/heads/ws6-barriers:refs/remotes/origin/ws6-barriers`.
+
+## 22:31Z 15 Dec: container restarted, nothing is running
+- The reboot at about 22:30Z killed the runner and all three jobs. Checkpoints on disk are intact.
+- SA1_shuttle had finished its final Hessian (1 imaginary mode, lowest -457 cm-1) and died in the last free-energy step, so there is no JSON yet. On restart it reloads every saved gradient, re-converges from ts_last.xyz in a step or two, and reuses fdh_final. The tiny geometry shift that re-convergence can cause is negligible next to the finite-difference step.
+- PA1_shuttle final Hessian row 40/75, BN2_shuttle row 24/84. The other 5 jobs are not started.
+- New `queue.sh` (in ckpt/ws6_scripts) replaces runner.sh. It runs the 8 barriers first, then the REACTIONS entries in barrier.py that have no result (NH4+, amidinium and uncatalysed ligation barriers) as extensions so the cores stay busy until 20 Dec. It retries once, then skips. It writes ~/WAKE when the queue is empty, after >3 failures in a row, or when disk is >90% full. It writes a heartbeat file that keepawake.py checks.
+- NOT STARTED: auto mode blocked launching queue.sh detached. It needs the user's approval. To start it: `setsid nohup <scratchpad>/queue.sh >> <scratchpad>/queue.out 2>&1 < /dev/null &`
