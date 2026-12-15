@@ -79,7 +79,7 @@ def run_piece(wd, st):
     xyz = "start.xyz" if first else "last.xyz"
     if not first and not os.path.exists(os.path.join(wd, "last.xyz")):
         xyz = "start.xyz"
-    cmd = f"ulimit -s unlimited; {XTB} {xyz} --gfn 2 --md --input md.inp --etemp 1000 > piece.out 2>&1"
+    cmd = f"ulimit -s unlimited; {XTB} {xyz} --gfn 2 --md --input md.inp --etemp {3000 if st['job'].startswith('K2S5') else 1000} --iterations 500 > piece.out 2>&1"
     env = dict(os.environ, OMP_NUM_THREADS="1", OMP_STACKSIZE="2G")
     if first:   # short GFN-FF pre-relaxation of the packed cluster
         subprocess.run(f"ulimit -s unlimited; {XTB} start.xyz --gfnff --opt crude --input md.inp > pre.out 2>&1; "
