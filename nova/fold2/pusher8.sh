@@ -1,0 +1,12 @@
+#!/bin/bash
+# Container 8: pushes pipe2 checkpoints (ck/), results (res2/) and its log to ws8-fold-b every 25 min.
+cd /home/user/nova
+while true; do
+  sleep 1500
+  git add nova/fold2/ck nova/fold2/res2 nova/fold2/pipe2_c8.log nova/fold2/len_L20.txt HANDOFF_C8.md 2>/dev/null
+  git commit -qm "fold2 (c8): checkpoint $(date -u +%H:%M)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019c1vskK2KeD2Rb5SoLKNrv" >/dev/null 2>&1
+  for i in 1 2 3 4; do git -c push.negotiate=true push -q origin ws8-fold-b >/dev/null 2>&1 && { date -u +%H:%M > /tmp/c8_lastpush; break; }; sleep $((15*i)); done
+done
