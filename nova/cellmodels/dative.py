@@ -93,9 +93,10 @@ def report():
             row = []
             for c, (T, eps) in COND.items():
                 g = lambda s: (D[s]["E_tz"] + D[s]["dpcm"][c] + D[s]["G_rrho"][c]) * H2KJ
-                dG = g(a) + g(b) - g(k) - R * T * math.log(0.0831446 * T)   # 1 atm -> 1 M for the extra particle
+                dG = g(a) + g(b) - g(k) + R * T * math.log(0.0831446 * T)   # 1 bar -> 1 M: one extra particle on dissociation, so +RT ln(RT/p0)
                 row.append(dG)
-            print(f"{k:15s} " + "  ".join(f"{v:9.1f}" for v in row) + ("  imag!" if D[k]["nimag"] else ""))
+            dH = (D[a]["E_tz"] + D[b]["E_tz"] - D[k]["E_tz"] + D[a]["H_rrho_298"] + D[b]["H_rrho_298"] - D[k]["H_rrho_298"]) * H2KJ
+            print(f"{k:15s} " + "  ".join(f"{v:9.1f}" for v in row) + f"   dH298gas {dH:6.1f}" + ("  imag!" if D[k]["nimag"] else ""))
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["report"]:

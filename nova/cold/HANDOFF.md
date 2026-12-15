@@ -1,0 +1,15 @@
+# ws7-cold handoff (Container 7, cold-liquid track)
+
+Last updated: 2026-12-15 ~04:20 UTC
+
+## State
+- 4 workers of nova/cellmodels/dative.py are running (25 Lewis pairs plus 10 monomers). The run can be resumed: one JSON per species goes in nova/cellmodels/dative/. To restart, run `python dative.py` x4 from nova/cellmodels. First delete stale `dative/claim_*` dirs, but only if no worker is alive.
+- Fixed in dative.py report(): the 1 bar -> 1 M correction had the wrong sign. It is now +RT ln(0.0831 T) on dG_diss. Only the report changed, no data. A gas dH(298) column was added for validation against Brown (Me3N-BMe3 73.6, Me3P-BMe3 69.0 kJ/mol).
+
+## Known caveats
+- BMe3.json has 1 imaginary mode at the GFN2 geometry (probably a methyl rotor), so its RRHO G is a bit off.
+- AlMe3 and GaMe3 are treated as monomers. AlMe3 is really a dimer (Al2Me6), and breaking the dimer is an extra cost that the raw numbers leave out.
+- Solvation is IEF-PCM electrostatics only (no cavity or dispersion terms). In apolar cryo-solvents this is a rough approximation.
+
+## Next
+Tasks 1-5 in the coordinator's message: validation, then window screen, steric variants, letter spread, exchange TS, and finally a combination with ws5-cryo delta values. Results will go in nova/cold/RESULTS.md.
