@@ -15,3 +15,8 @@ Longest unsaved stretch: one SCF cycle, or one xTB Hessian (a few minutes each).
 No keep-awake tasks are relaunched after they hit the 2 h background limit: the system says not to restart a task that hit the maximum timeout, and the coordinator later cut the token budget. The 3-hourly keeper restarts dead slots, and every job resumes from its checkpoints, so a reclaimed container costs idle time, not work.
 
 Update 15 Dec 18:06: without any keep-awake the container is reclaimed within minutes of each keeper turn, so jobs barely advance. Each 3-hourly keeper turn now starts ONE keep_ws3.sh 100 run (it ends on its own before the 2 h limit and pushes every 30 min). It is not relaunched when it ends; the next keeper turn starts the next one. Reason: the user's own instruction to keep all cores busy.
+
+## PAUSED 15 Dec 22:23 UTC (coordinator budget cut, until after Sun 20 Dec 12:00 UTC)
+State: still running in NH3 are C:Fe:H2O, C:Fe:MeNH2, C:Fe:imidazole (readout_all) and cu2fix C:Cu2:NH3; after these come the remaining Cu2 NH3 jobs, the rest of cu2fix (Cu2/Fe HS-, MeS-) and the carrier letters. All checkpoints are pushed on ws3-readout. Other-solvent jobs belong to container 10 (marker /tmp/ws3_no_readout2 keeps readout2.py off here).
+Keep-awake stopped; the 3-hourly keeper routine (trig_01TBEoo9jAS3ABgkkSEBkDCa) is disabled.
+Resume: cd /home/user/nova_repo && git pull origin ws3-readout && git pull origin main; touch /tmp/ws3_no_readout2; bash nova/readout2/run_ws3.sh; re-enable the keeper routine; one keep_ws3.sh 85 background run per keeper turn.
