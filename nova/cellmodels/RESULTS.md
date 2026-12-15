@@ -156,3 +156,19 @@ So "S8 is hopeless" is RETRACTED: it is unresolved. The real constraint for S8 i
 with S8; container 5's reactive MD tests this), and the narrow liquid window (388-432 K before S8 polymerises).
 Fix: validate the delta method on polymers with known delta (PE ~16.5, PDMS ~15, PMMA ~19, nylon-6 ~22-28), or use
 group contribution per repeat unit.
+
+## Backbone delta validated on polymers (container 5, ws5-cryo 1cc2c5e; 15 Dec ~01:30)
+Checked against PE, PDMS and PMMA (nylon-6 still running): the proportional fit gives rms 1.4 and is used. It reads polar
+polymers 1.5-2 MPa^0.5 low. Backbone 4-mers come out at delta 18.9-24.1, so the true values are about 20-26.
+chi recomputed with l12 from the measured-data fit above (CH4/C2H6 0.02, CO2 0.16, N2 0.05 guessed; NH3/S8 with l12 = 0):
+  delta2 = 19:   CH4 1.5   C2H6(184K) 0.9   C2H6(94K) 0.9   CO2 2.2   N2 4.0    NH3* 1.3   S8 1.9
+  delta2 = 21.5: CH4 2.9   C2H6(184K) 1.8   C2H6(94K) 1.3   CO2 2.9   N2 6.4    NH3* 0.7   S8 0.7
+  delta2 = 24:   CH4 4.7   C2H6(184K) 3.1   C2H6(94K) 2.5   CO2 3.8   N2 9.5    NH3* 0.3   S8 0.1
+  (* regular-solution theory is not valid for H-bonded NH3; shown for orientation only)
+Conclusions:
+- These polar backbones would not dissolve as long chains in ANY of the apolar cryogenic liquids (CH4, C2H6, N2, CO2).
+- A cryogenic nova would need an apolar backbone (delta ~13-16: alkyl-, silicone- or alkylborane-like). Function would
+  then have to come from side groups, which works against the polar link chemistry the other containers tested.
+- Molten S8 is a good solubility-parameter match for backbones with delta >= 21. This REVERSES the first verdict;
+  chemistry (S8 + amines/P(III)) and the 388-432 K window remain the real S8 limits.
+- NH3 is probably a good match too, but the theory can't show it; SMD (-23 to -40 kJ/mol for monomers) agrees.
