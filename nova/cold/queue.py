@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=True)
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
-CORES, MEM = 4, 13.0
+CORES, MEM = 4, 13.5
 EXTERNAL = [5480, 7643, 7838]            # exchange.py (NMe3/BMe3 TS, then AlMe3 and PMe3 pairs), chain6's two bulky scans
 
 J = []                                    # (name, argv, cores, memGB, deps)
@@ -26,10 +26,10 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
         ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
 NEWM = set(NEWMONO)
 for m in NEWMONO:
-    job("cmp_" + m, [PY, "dative_bulky.py", m], 4.5)
+    job("cmp_" + m, [PY, "dative_bulky.py", m], 3.8)
 def adduct_jobs(k):
     b, a = k.split("-", 1)
-    job("cmp_" + k, [PY, "dative_bulky.py", k], 4.5, ["cmp_" + x for x in (a, b) if x in NEWM])
+    job("cmp_" + k, [PY, "dative_bulky.py", k], 3.8, ["cmp_" + x for x in (a, b) if x in NEWM])
     job("mp2_" + k, [PY, "mp2_corr.py", k], 7.0, ["cmp_" + k])
 xw = iter(XWIN)
 for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exchange scan on an in-window link
