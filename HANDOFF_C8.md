@@ -89,7 +89,7 @@ principle" for the backbone, not a prediction for a nova solvent.
 - Rough load: ~34 L=12 runs (~20 h on 4 cores), then 64 L=20 runs (estimated ~100 h; not measured). That's more than
   the ~85 h until the reset, so no extra jobs were added.
 
-## 16 Dec ~23:20 UTC (15 Dec): positive control failed, so the old-sampler queue is STOPPED
+## 15 Dec 23:20 UTC: positive control failed, so the old-sampler queue is STOPPED
 - Container 1's mPE control (ws1-fold 75f07d0, RESULTS.md) found at most 2 of 6 helix contacts, the replicates disagree,
   and every replicate broke (detached atoms). So every L=12 CLEAR- so far, mine included, means "not detectable with this
   sampler", NOT "no sequence control". q8.sh is stopped; L=20 is not run. ~/WAKE was not written for this.
