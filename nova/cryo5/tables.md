@@ -102,6 +102,7 @@ delta from the proportional fit plus the apolar-polymer bias +0.8 MPa^0.5 (mean 
 | A2_carbosilane | 119 | 16.3 | 0.62 | 0.55 | 1.21 | **0.39** | 1.46-3.15 | 1.69 |
 | A3_silane | 113 | 17.0 | 0.80 | 0.69 | 1.04 | **0.47** | 1.84-3.60 | 1.78 |
 | A4_vinyl | 108 | 17.7 | 0.99 | 0.85 | 0.93 | 0.57 | 2.23-4.05 | 1.88 |
+| A5_phosphazene_nBu | 133 | 15.1 | **0.41** | **0.42** | 1.63 | **0.34** | 0.94-2.51 | 1.57 |
 | A6_phosphinoborane | 136 | 17.5 | 0.93 | 0.80 | 0.96 | 0.53 | 2.10-3.91 | 1.85 |
 
 ## SMD (B3LYP/def2-SVP, GFN2 gas geometry) solvation free energy gas->solvent, kJ/mol (1 M -> 1 M)
@@ -124,11 +125,13 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | backbone | seq | solvent | T | seeds | Rg A (sd) | Rg start->end | nonlocal contacts | solvent CN/heavy atom | frac heavy atoms w/o solvent | COM offset/R | max bond A |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | aminoborane | aaaaaaaa | CH4 | 111 | 1 | 4.3 (0.1) | 4.3->4.3 | 12.6 | 3.5 | 0.03 | 0.11 | 1.66 |
+| aminoborane | apbsapbs | CH4 | 111 | 1 | 4.8 (0.1) | 4.7->4.8 | 6.8 | 3.9 | 0.01 | 0.08 | 1.85 |
 | phosphoramidate | aaaaaaaa | CH4 | 111 | 1 | 5.0 (0.3) | 5.5->4.9 | 27.5 | 3.3 | 0.03 | 0.10 | 1.94 |
 | phosphoramidate | apbsapbs | CH4 | 111 | 1 | 5.7 (0.1) | 5.8->5.8 | 12.7 | 3.7 | 0.03 | 0.07 | 1.93 |
 | aminoborane | aaaaaaaa | N2 | 77 | 1 | 4.4 (0.1) | 4.3->4.5 | 9.4 | 16.3 | 0.00 | 0.05 | 1.69 |
 | aminoborane | apbsapbs | N2 | 77 | 1 | 4.7 (0.1) | 4.7->4.6 | 6.7 | 16.9 | 0.00 | 0.06 | 1.86 |
 | phosphoramidate | aaaaaaaa | N2 | 77 | 1 | 6.2 (0.1) | 6.3->6.1 | 3.7 | 15.6 | 0.00 | 0.04 | 1.96 |
+| phosphoramidate | apbsapbs | N2 | 77 | 1 | 6.1 (0.1) | 6.2->5.9 | 0.2 | 17.7 | 0.00 | 0.03 | 1.94 |
 
 ## Density (Bains criterion) and sedimentation Peclet number for a 1 um cell (r = 0.5 um)
 Pe = (4pi/3) * drho * g * r^4 / kT (viscosity cancels); cell = 30 vol% nova 4-mer polymer in the solvent.
