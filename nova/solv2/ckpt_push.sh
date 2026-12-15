@@ -18,3 +18,4 @@ Claude-Session: https://claude.ai/code/session_019c1vsmyjGExqEQdVXDeCU7" >/dev/n
   echo "$(date -u +%H:%M) pushed $(git rev-parse --short HEAD)"
   [ $i -lt 4 ] && sleep 1500
 done
+exit 0
