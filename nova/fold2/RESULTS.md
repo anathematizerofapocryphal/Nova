@@ -61,3 +61,4 @@ mixPA_BN_one L12 (15 Dec 15:05, res2 here, 8/8 runs each, 450 ps):
 | acetone | +0.08 (ambiguous) | +0.04 | +0.01 | CLEAR- under G and U; ambiguous under E |
 | acetonitrile | +0.03 | +0.02 | −0.04 | CLEAR- (no sequence control) |
 ch2cl2 has 2 sequences / 4 runs so far; the rest are in ws8-fold-b res2 or still running.
+Interim (container 8, 15 Dec 18:16): aminoborane L12 acetonitrile, 8/8 runs at 450 ps, CLEAR- (signal −0.04 / +0.01 / +0.03, E/G/U). To be re-checked here once ws8-fold-b res2 is merged.
