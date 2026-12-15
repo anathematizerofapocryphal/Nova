@@ -27,7 +27,7 @@ def rx(name):
 
 def energies(atoms, ghost=(), b3=True):
     at = [("X-" + s if i in ghost else s, x) for i, (s, x) in enumerate(atoms)]
-    mol = gto.M(atom=at, basis="def2-tzvp", verbose=0)
+    mol = gto.M(atom=at, basis="def2-tzvp", verbose=0, max_memory=3000)   # 3 workers x ~3.5 GB fits the 15 GB box
     mf = scf.RHF(mol).density_fit(); mf.conv_tol = 1e-9; mf.kernel()
     pt = mp.MP2(mf).density_fit(); pt.kernel()
     eos, ess = pt.e_corr_os if hasattr(pt, "e_corr_os") else None, pt.e_corr_ss if hasattr(pt, "e_corr_ss") else None
