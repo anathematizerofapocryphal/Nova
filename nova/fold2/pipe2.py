@@ -110,6 +110,8 @@ def run(t):
                 if k == 1 and st.get("init_skip", 0) < 12:   # start geometry blows up in MD: new embedding
                     os.remove(os.path.join(ck, "cur.xyz")); st["init_skip"] = st.get("init_tries", 1)
                     save(); return run(t)
+                if k > 1 and sum(st["pps"]) >= 0.6 * tot:   # late blow-up: finalise with the pieces already done
+                    st["short"] = k - 1; save(); break
                 return tg, f"md-fail {k}"
             open(trj, "w").write("\n".join("\n".join(x) for x in fr) + "\n")
             open(os.path.join(ck, "cur.xyz.tmp"), "w").write("\n".join(fr[-1]) + "\n")
