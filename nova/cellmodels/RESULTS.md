@@ -106,3 +106,53 @@ Best 4-class sets (spread of solvation free energy, in RT at that solvent's T):
 Caveats: 0.7 kJ/mol spread is far below SMD error (2-4 kJ/mol), and picking the best 4 of 32 by
 spread flatters the result. Realistic spread is about 1-2 RT. Free-letter solvation only, not in a chain.
 Conclusion: letter property constancy is achievable in NH3, CO2, alkanes and S8. It is no longer a limiting factor; N2 is still the worst.
+
+## Combined read of all containers (15 Dec ~00:40 UTC)
+Polymer solubility from container 5's backbone 4-mer cohesion (GFN-FF clusters, its E_coh fit; Vm = 1.817 V_vdW).
+Flory-Huggins chi = Vs[(d1-d2)^2 + 2 l12 d1 d2]/RT; long chains dissolve only if chi < 0.5.
+- Solubility-parameter match alone (l12 = 0) is good in CH4, C2H6 and CO2 (chi 0.01-0.24 for all 4 backbones).
+  It is borderline in N2 (0.05-0.56). In molten S8 (delta 25.6) it is hopeless: chi 4.8-7.0.
+- With container 5's l12 values, chi is 0.6-2.8 in CH4/C2H6 and 0.25-1.5 in CO2. Those l12 values were fitted
+  to single solubility points (CO2(s), benzene) with assumed T, so whether long chains dissolve in the cryo
+  liquids depends almost entirely on an uncertain fudge factor. Pinning l12 needs more measured solubility points.
+- Regular-solution theory fails for NH3 (H-bonding). SMD shows NH3 solvating every backbone monomer most strongly:
+  -23 to -40 kJ/mol, against -17 to -25 in the cryo liquids and -10 to -22 in S8.
+Link survival (container 2): with literature leaving-group protonation, every N-link is strongly downhill in neat
+  H2SO4/HF. H2S (200 K) and HCN (280 K) are the most benign protic media (all links +24 to +72). P=N is killed by
+  CO2 (aza-Wittig -72) and SO2 (-129), and S=N by SO2 (-48). Phosphazene is the most robust link in protic media
+  and the worst in oxide solvents.
+Acid switch (container 4): anionic letters (acetate, thiolate, HS-, imidazole) are levelled, i.e. fully
+  protonated, in HF/H2SO4, and neat H2S has no protonating agent.
+Consequence: an S8-based nova needs an S-rich backbone (e.g. polysulfide-type), not these alkyl-substituted ones,
+  even though S8 has the best letter set (0.2 RT).
+
+## Solubility correction l12 pinned with measured data (15 Dec ~01:00 UTC)
+Data used (verified):
+- benzene, naphthalene and biphenyl in liquid C2H6 at 94 K: NASA JPL Titan report 2013, task 331 (Malaska & Hodyss);
+- solid CO2 in N2 (77 K), CH4 (111 K) and C2H6 (184 K) at the normal boiling points (OSTI etde 6626667).
+Regular solution with real dHfus/Tm. Fitted l12:
+- aromatics in C2H6: 0.037, -0.011 and 0.023, mean about 0.02;
+- CO2 in C2H6: 0.172; CO2 in CH4: 0.156; CO2 in N2: 0.020.
+So CO2 overstates l12 for hydrocarbon-like solutes by about 0.15. Container 5's CH4 value (0.157) is a CO2 artefact,
+and l12 of about 0.02 (0-0.04) suits alkyl-substituted backbones in CH4/C2H6. l12 is a pair property, so liquid CO2 as
+solvent for alkyl solutes takes the CO2-alkane value of about 0.16. N2 stays unpinned: the CO2 point is not
+representative, and N2 + alkanes is known to be poorly miscible.
+chi with these values (l12 low/mid/high):
+- CH4 111 K: 0.0-0.75, mid 0.33-0.40, so long chains probably dissolve.
+- C2H6 184 K: mid 0.34-0.53, borderline.
+- C2H6 94 K (Titan): 1.0-3.4, insoluble. Ethane's delta rises to 19.1 when cold.
+- CO2 250 K: 1.5-1.7, insoluble.
+- N2 77 K: 0.4-2.5, unknown, probably poor.
+
+## Caution: the backbone delta values are an over-extended estimate
+Container 5's E_coh fit (0.362 E_int + 23.5) was made on small liquids with E_coh 25-51 kJ/mol. It is applied to
+4-mers at E_int 135-295, 3-6 times beyond the fitted range, and its intercept makes the 4-mer delta values (12.9-15.1)
+hexane-like. Polar backbones (P=O, N-H, B-N) should sit higher: typical polar polymers are 19-23. With a proportional
+extrapolation (E_coh ~ E_int) the 4-mer delta values become about 18-23.
+Every chi verdict above depends on this:
+- the S8 chi drops from 5-7 to about 0.3-1.4;
+- the cryo verdicts get worse.
+So "S8 is hopeless" is RETRACTED: it is unresolved. The real constraint for S8 is chemistry (amines and P(III) react
+with S8; container 5's reactive MD tests this), and the narrow liquid window (388-432 K before S8 polymerises).
+Fix: validate the delta method on polymers with known delta (PE ~16.5, PDMS ~15, PMMA ~19, nylon-6 ~22-28), or use
+group contribution per repeat unit.
