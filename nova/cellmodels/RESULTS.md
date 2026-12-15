@@ -106,3 +106,22 @@ Best 4-class sets (spread of solvation free energy, in RT at that solvent's T):
 Caveats: 0.7 kJ/mol spread is far below SMD error (2-4 kJ/mol), and picking the best 4 of 32 by
 spread flatters the result. Realistic spread is about 1-2 RT. Free-letter solvation only, not in a chain.
 Conclusion: letter property constancy is achievable in NH3, CO2, alkanes and S8. It is no longer a limiting factor; N2 is still the worst.
+
+## Combined read of all containers (15 Dec ~00:40 UTC)
+Polymer solubility from container 5's backbone 4-mer cohesion (GFN-FF clusters, its E_coh fit; Vm = 1.817 V_vdW).
+Flory-Huggins chi = Vs[(d1-d2)^2 + 2 l12 d1 d2]/RT; long chains dissolve only if chi < 0.5.
+- Solubility-parameter match alone (l12 = 0) is good in CH4, C2H6 and CO2 (chi 0.01-0.24 for all 4 backbones).
+  It is borderline in N2 (0.05-0.56). In molten S8 (delta 25.6) it is hopeless: chi 4.8-7.0.
+- With container 5's l12 values, chi is 0.6-2.8 in CH4/C2H6 and 0.25-1.5 in CO2. Those l12 values were fitted
+  to single solubility points (CO2(s), benzene) with assumed T, so whether long chains dissolve in the cryo
+  liquids depends almost entirely on an uncertain fudge factor. Pinning l12 needs more measured solubility points.
+- Regular-solution theory fails for NH3 (H-bonding). SMD shows NH3 solvating every backbone monomer most strongly:
+  -23 to -40 kJ/mol, against -17 to -25 in the cryo liquids and -10 to -22 in S8.
+Link survival (container 2): with literature leaving-group protonation, every N-link is strongly downhill in neat
+  H2SO4/HF. H2S (200 K) and HCN (280 K) are the most benign protic media (all links +24 to +72). P=N is killed by
+  CO2 (aza-Wittig -72) and SO2 (-129), and S=N by SO2 (-48). Phosphazene is the most robust link in protic media
+  and the worst in oxide solvents.
+Acid switch (container 4): anionic letters (acetate, thiolate, HS-, imidazole) are levelled, i.e. fully
+  protonated, in HF/H2SO4, and neat H2S has no protonating agent.
+Consequence: an S8-based nova needs an S-rich backbone (e.g. polysulfide-type), not these alkyl-substituted ones,
+  even though S8 has the best letter set (0.2 RT).
