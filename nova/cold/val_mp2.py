@@ -11,6 +11,9 @@ lib.num_threads(1); H2KJ = 2625.4996
 
 def rx(name):
     f = os.path.join(DV, "w_" + name, "xtbopt.xyz")
+    fb = os.path.join(HERE, "dative_bulky", "w_" + name, "xtbopt.xyz")
+    if not os.path.exists(f) and os.path.exists(fb):
+        f = fb
     if not os.path.exists(f):   # work dir was cleaned: redo the same GFN2 optimisation (same SMILES, seed, settings)
         sys.path.insert(0, os.path.join(HERE, "..", "cellmodels")); import dative as Dv
         from rdkit import Chem; from rdkit.Chem import AllChem
@@ -38,7 +41,7 @@ def split(adduct, acid_el):
     c = next(i for i, a in enumerate(s) if a == acid_el)
     acid = {c}
     for i in range(len(s)):
-        if i != c and np.linalg.norm(X[i] - X[c]) < 1.75 and s[i] not in ("N", "P"):
+        if i != c and np.linalg.norm(X[i] - X[c]) < (1.75 if acid_el == "B" else 2.15) and s[i] not in ("N", "P"):
             acid.add(i)
     for i in list(acid):
         if i != c:
@@ -48,21 +51,22 @@ def split(adduct, acid_el):
     return sorted(acid)
 
 
-out = []
-for b, a, exp in (("NMe3", "BMe3", 73.6), ("PMe3", "BMe3", 69.0)):
-    k = f"{b}-{a}"; AB = rx(k); ia = split(AB, "B"); ib = [i for i in range(len(AB)) if i not in ia]
-    J = {n: json.load(open(os.path.join(DV, n + ".json"))) for n in (a, b, k)}
-    dHt = (J[a]["H_rrho_298"] + J[b]["H_rrho_298"] - J[k]["H_rrho_298"]) * H2KJ
-    E_AB = energies(AB)
-    E_a_relax, E_b_relax = energies(rx(a)), energies(rx(b))
-    E_a_frz = energies([AB[i] for i in ia]); E_b_frz = energies([AB[i] for i in ib])
-    E_a_cp = energies(AB, ghost=set(ib)); E_b_cp = energies(AB, ghost=set(ia))
-    line = [f"{k}: exp {exp}  (thermal dH {dHt:+.1f})"]
-    for m in ("b3", "mp2", "scs"):
-        if E_AB[m] is None:
-            continue
-        raw = (E_a_relax[m] + E_b_relax[m] - E_AB[m]) * H2KJ + dHt
-        bsse = ((E_a_frz[m] - E_a_cp[m]) + (E_b_frz[m] - E_b_cp[m])) * H2KJ
-        line.append(f"  {m:4s} dH298 raw {raw:6.1f}  CP {raw - bsse:6.1f}  (BSSE {bsse:4.1f})  err(CP) {raw - bsse - exp:+6.1f}")
-    out += line; print("\n".join(line), flush=True)
-open(os.path.join(HERE, "val_mp2.txt"), "w").write("\n".join(out) + "\n")
+if __name__ == "__main__":
+  out = []
+  for b, a, exp in (("NMe3", "BMe3", 73.6), ("PMe3", "BMe3", 69.0)):
+      k = f"{b}-{a}"; AB = rx(k); ia = split(AB, "B"); ib = [i for i in range(len(AB)) if i not in ia]
+      J = {n: json.load(open(os.path.join(DV, n + ".json"))) for n in (a, b, k)}
+      dHt = (J[a]["H_rrho_298"] + J[b]["H_rrho_298"] - J[k]["H_rrho_298"]) * H2KJ
+      E_AB = energies(AB)
+      E_a_relax, E_b_relax = energies(rx(a)), energies(rx(b))
+      E_a_frz = energies([AB[i] for i in ia]); E_b_frz = energies([AB[i] for i in ib])
+      E_a_cp = energies(AB, ghost=set(ib)); E_b_cp = energies(AB, ghost=set(ia))
+      line = [f"{k}: exp {exp}  (thermal dH {dHt:+.1f})"]
+      for m in ("b3", "mp2", "scs"):
+          if E_AB[m] is None:
+              continue
+          raw = (E_a_relax[m] + E_b_relax[m] - E_AB[m]) * H2KJ + dHt
+          bsse = ((E_a_frz[m] - E_a_cp[m]) + (E_b_frz[m] - E_b_cp[m])) * H2KJ
+          line.append(f"  {m:4s} dH298 raw {raw:6.1f}  CP {raw - bsse:6.1f}  (BSSE {bsse:4.1f})  err(CP) {raw - bsse - exp:+6.1f}")
+      out += line; print("\n".join(line), flush=True)
+  open(os.path.join(HERE, "val_mp2.txt"), "w").write("\n".join(out) + "\n")
