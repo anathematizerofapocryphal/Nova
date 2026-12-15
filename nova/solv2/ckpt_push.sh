@@ -5,7 +5,7 @@ cd /home/user/nova_repo
 for i in 1 2 3 4; do
   git add nova/solv2 >/dev/null 2>&1
   git add -f nova/solv2/ts2/work_tsopt nova/solv2/work/prot2_svp >/dev/null 2>&1
-  git reset -q -- $(git ls-files -c -o --exclude-standard -z nova/solv2 2>/dev/null | xargs -0 -r find 2>/dev/null -size +50M) 2>/dev/null
+  find nova/solv2 -type f -size +50M -exec git reset -q -- {} + 2>/dev/null
   git commit -qm "ws2: checkpoint push $(date -u +%H:%M)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
