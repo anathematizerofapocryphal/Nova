@@ -13,3 +13,10 @@ Last updated: 2026-12-15 ~04:20 UTC
 
 ## Next
 Tasks 1-5 in the coordinator's message: validation, then window screen, steric variants, letter spread, exchange TS, and finally a combination with ws5-cryo delta values. Results will go in nova/cold/RESULTS.md.
+
+## Decisions (04:35 UTC)
+- Restarted the dative workers with the saddle-escape code. BMe3, AlMe3 and GaMe3 had imaginary modes, so their JSONs were deleted and are being recomputed. A spurious rotor mode was worth about 5 kJ/mol in G at 298 K.
+- Window definitions (cold/dative_window.py): floor_slow = coordinator's G_dec_min at G_lig_max. floor_fast = gap + diffusion-limited ligation, because dative bonds form without a barrier. ceil_perm = a dissociation half-life of 4.5 Gyr; links above it can only be recycled by displacement, which is what task 4 is for.
+- Steric variants were chosen from known Brown F-strain chemistry before the screen finished, so no turn is needed later: cold/dative_bulky.py, 14 adducts, best of 6 conformers.
+- Detached chain (cold/chain.sh): after dative.py it runs the bulky queue, then writes cold/summary_dative.txt and pushes.
+- Push loop is detached (scratchpad/pushloop.sh, every 15 min). There is one 2-h keep-awake that pushes when it ends.
