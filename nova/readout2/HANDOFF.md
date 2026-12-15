@@ -10,3 +10,6 @@
    SCFs), o.xtbopt.xyz and hess.out (xTB stages), and *_last.npy (geomeTRIC geometry, saved every step).
 5. Analysis: `python nova/readout2/analyze2.py > nova/readout2/analysis.txt`. Methods and caveats: RESULTS.md.
 Longest unsaved stretch: one SCF cycle, or one xTB Hessian (a few minutes each).
+
+## Keep-awake decision (15 Dec)
+No keep-awake tasks are relaunched after they hit the 2 h background limit: the system says not to restart a task that hit the maximum timeout, and the coordinator later cut the token budget. The 3-hourly keeper restarts dead slots, and every job resumes from its checkpoints, so a reclaimed container costs idle time, not work.
