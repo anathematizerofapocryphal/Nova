@@ -1,0 +1,68 @@
+"""Method check for the Brown validation pairs (B3LYP-D3BJ composite gave Me3N-BMe3 52 vs exp 73.6 kJ/mol).
+At the same GFN2 geometries: DF-MP2 and SCS-MP2 / def2-TZVP, with and without counterpoise, plus B3LYP-D3BJ with CP.
+dE = E(acid, relaxed) + E(base, relaxed) - E(adduct); CP: interaction energy in the dimer basis + deformation.
+dH298 = dE + thermal H from the GFN2 RRHO in the dative JSONs. Writes cold/val_mp2.txt."""
+import os, sys, json
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); DV = os.path.join(HERE, "..", "cellmodels", "dative")
+from pyscf import gto, scf, mp, dft, lib
+lib.num_threads(1); H2KJ = 2625.4996
+
+
+def rx(name):
+    f = os.path.join(DV, "w_" + name, "xtbopt.xyz")
+    if not os.path.exists(f):   # work dir was cleaned: redo the same GFN2 optimisation (same SMILES, seed, settings)
+        sys.path.insert(0, os.path.join(HERE, "..", "cellmodels")); import dative as Dv
+        from rdkit import Chem; from rdkit.Chem import AllChem
+        wd = os.path.join(HERE, "val_geom", name); os.makedirs(wd, exist_ok=True); f = os.path.join(wd, "xtbopt.xyz")
+        m = Chem.AddHs(Chem.MolFromSmiles(Dv.species()[name])); AllChem.EmbedMolecule(m, randomSeed=7); AllChem.UFFOptimizeMolecule(m)
+        Dv.wxyz(os.path.join(wd, "s.xyz"), [x.GetSymbol() for x in m.GetAtoms()], m.GetConformer().GetPositions())
+        Dv.xtb("s.xyz --opt tight", wd)
+    L = open(f).read().split("\n"); n = int(L[0])
+    return [(l.split()[0], tuple(float(v) for v in l.split()[1:4])) for l in L[2:2 + n]]
+
+
+def energies(atoms, ghost=()):
+    at = [("X-" + s if i in ghost else s, x) for i, (s, x) in enumerate(atoms)]
+    mol = gto.M(atom=at, basis="def2-tzvp", verbose=0)
+    mf = scf.RHF(mol).density_fit(); mf.conv_tol = 1e-9; mf.kernel()
+    pt = mp.MP2(mf).density_fit(); pt.kernel()
+    eos, ess = pt.e_corr_os if hasattr(pt, "e_corr_os") else None, pt.e_corr_ss if hasattr(pt, "e_corr_ss") else None
+    k = dft.RKS(mol).density_fit(); k.xc = "b3lyp"; k.disp = "d3bj"; k.conv_tol = 1e-9
+    return dict(mp2=mf.e_tot + pt.e_corr, scs=(mf.e_tot + 1.2 * eos + ess / 3) if eos is not None else None, b3=k.kernel())
+
+
+def split(adduct, acid_el):
+    """Indices of the acid fragment: the B/Al/Ga atom plus everything bonded to it except the donor atom."""
+    X = np.array([x for _, x in adduct]); s = [a for a, _ in adduct]
+    c = next(i for i, a in enumerate(s) if a == acid_el)
+    acid = {c}
+    for i in range(len(s)):
+        if i != c and np.linalg.norm(X[i] - X[c]) < 1.75 and s[i] not in ("N", "P"):
+            acid.add(i)
+    for i in list(acid):
+        if i != c:
+            for j in range(len(s)):
+                if s[j] == "H" and np.linalg.norm(X[j] - X[i]) < 1.2:
+                    acid.add(j)
+    return sorted(acid)
+
+
+out = []
+for b, a, exp in (("NMe3", "BMe3", 73.6), ("PMe3", "BMe3", 69.0)):
+    k = f"{b}-{a}"; AB = rx(k); ia = split(AB, "B"); ib = [i for i in range(len(AB)) if i not in ia]
+    J = {n: json.load(open(os.path.join(DV, n + ".json"))) for n in (a, b, k)}
+    dHt = (J[a]["H_rrho_298"] + J[b]["H_rrho_298"] - J[k]["H_rrho_298"]) * H2KJ
+    E_AB = energies(AB)
+    E_a_relax, E_b_relax = energies(rx(a)), energies(rx(b))
+    E_a_frz = energies([AB[i] for i in ia]); E_b_frz = energies([AB[i] for i in ib])
+    E_a_cp = energies(AB, ghost=set(ib)); E_b_cp = energies(AB, ghost=set(ia))
+    line = [f"{k}: exp {exp}  (thermal dH {dHt:+.1f})"]
+    for m in ("b3", "mp2", "scs"):
+        if E_AB[m] is None:
+            continue
+        raw = (E_a_relax[m] + E_b_relax[m] - E_AB[m]) * H2KJ + dHt
+        bsse = ((E_a_frz[m] - E_a_cp[m]) + (E_b_frz[m] - E_b_cp[m])) * H2KJ
+        line.append(f"  {m:4s} dH298 raw {raw:6.1f}  CP {raw - bsse:6.1f}  (BSSE {bsse:4.1f})  err(CP) {raw - bsse - exp:+6.1f}")
+    out += line; print("\n".join(line), flush=True)
+open(os.path.join(HERE, "val_mp2.txt"), "w").write("\n".join(out) + "\n")
