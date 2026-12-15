@@ -34,15 +34,23 @@ def md_segments(w, start, method, T, total_ps, dump_fs, wall, nat, step=2.0, hma
     import shutil
     seg = lambda k, e: os.path.join(w, f"seg_{k}.{e}")
     done, k, ps_next = 0.0, 0, first_ps
-    while os.path.exists(seg(k, "json")):
-        j = json.load(open(seg(k, "json"))); done += j["ps"]; ps_next = j["next_ps"]; k += 1
     dps = dump_fs / 1000.0
+    while os.path.exists(seg(k, "json")):
+        j = json.load(open(seg(k, "json")))
+        if len(read_xyz_frames(seg(k, "trj"), nat)) < round(j["ps"] / dps):   # piece cut short (killed xtb exits cleanly)
+            for i in range(k, k + 1000):
+                for e in ("json", "trj", "rst"):
+                    if os.path.exists(seg(i, e)): os.remove(seg(i, e))
+            break
+        done += j["ps"]; ps_next = j["next_ps"]; k += 1
     while done < total_ps - 1e-6:
         ps = max(dps, round(min(ps_next, total_ps - done) / dps) * dps); t0 = time.time()
         run_xtb(w, f"{start} {method} --md", inp=md_inp(T, round(ps, 4), dump_fs, step, hmass, shake, restart=k > 0) + wall,
                 chrg=chrg, restart_from=seg(k - 1, "rst") if k else None)
         if not (os.path.exists(os.path.join(w, "xtbmdok")) and os.path.exists(os.path.join(w, "mdrestart"))):
             raise RuntimeError(f"MD piece {k} failed")
+        if len(read_xyz_frames(os.path.join(w, "xtb.trj"), nat)) < round(ps / dps):
+            raise RuntimeError(f"MD piece {k} cut short")
         shutil.copy(os.path.join(w, "mdrestart"), seg(k, "rst")); os.replace(os.path.join(w, "xtb.trj"), seg(k, "trj"))
         el = time.time() - t0; ps_next = min(total_ps, max(dps, ps * target_s / max(el, 1.0)))
         save(seg(k, "json"), dict(ps=ps, wall_s=el, next_ps=ps_next)); done += ps; k += 1
