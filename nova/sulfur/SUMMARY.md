@@ -23,11 +23,19 @@
 | S8 ring opening (triplet chain) | 144.5 | 122.9 | 140.8 | 119.1 |
 | homolysis Me2P(S)-SMe | 219.2 | 234.7 | 207.4 | 222.9 |
 | homolysis Me2B-SMe | 390.2 | 382.7 | 378.7 | 371.2 |
-| Me3N + S8 -> Me3N+-S8- (zwitterion) | 122.5 | 205.4 | 131.9 | 214.8 |
-| Me2NH + S8 -> Me2N-S8-H (neutral) | 31.4 | 48.7 | 41.2 | 58.5 |
-| 2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-] | 149.6 | 191.7 | 170.7 | 212.7 |
-| 3 Me2NH + S8 -> Me2NH.[Me2NH2+][Me2N-S8-] | 225.5 | 135.1 | 263.5 | 173.2 |
-| 2 MeNH2 + S8 -> [MeNH3+][MeNH-S8-] | 250.9 | 360.6 | 271.2 | 380.9 |
+| Me3N + S8 -> Me3N+-S8- (zwitterion) | 56.2 | 114.9 | 66.4 | 125.2 |
+| Me2NH + S8 -> Me2N-S8-H (neutral) | 29.5 | 46.8 | 39.0 | 56.4 |
+| 2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-] | 38.2 | 17.4 | 60.9 | 40.1 |
+| 3 Me2NH + S8 -> Me2NH.[Me2NH2+][Me2N-S8-] | 108.5 | -1.5 | 146.0 | 36.1 |
+| 2 MeNH2 + S8 -> [MeNH3+][MeNH-S8-] | 225.7 | 295.0 | 246.0 | 315.3 |
+
+## Resampled amine/S8 cluster minima (lowest of 40 MD snapshots)
+
+- Me3N+S8-: {'NH': 0, 'SH': 0, 'NS': [2.31], 'SS': [2.02, 2.04, 2.05, 2.06, 2.08, 2.08, 2.09, 2.2]}
+- Me2NS8H: {'NH': 0, 'SH': 1, 'NS': [1.65], 'SS': [2.05, 2.05, 2.06, 2.06, 2.06, 2.06, 2.09]}
+- [Me2NH2+][Me2NS8-]: {'NH': 3, 'SH': 0, 'NS': [1.63], 'SS': [2.0, 2.05, 2.05, 2.06, 2.06, 2.09, 2.11]}
+- Me2NH.[Me2NH2+][Me2NS8-]: {'NH': 6, 'SH': 1, 'NS': [], 'SS': [1.95, 1.97, 1.99, 2.03, 2.08, 2.48]}
+- [MeNH3+][MeNHS8-]: {'NH': 2, 'SH': 2, 'NS': [1.72, 1.73], 'SS': [1.9, 2.03, 2.03, 2.08, 2.3, 2.32]}
 
 # delta of S-rich backbones (C5 coh protocol, proportional fit kp=1.082, Vm=1.784 V_vdW)
 
@@ -39,6 +47,9 @@ S8 400 K: delta 25.6, V 143.3 cm3/mol. Polar backbones read 1.5-2 MPa^0.5 low wi
 | poly_PE | 38 | 14.6 | 14.6 | 5.16 | 5.80 | 0 |
 | poly_PMMA | 123 | 17.6 | 17.6 | 2.74 | 3.51 | 0 |
 | poly_nylon6 | 215 | 20.2 | 20.2 | 1.25 | 2.14 | 0 |
+| srx_P1_phosphoramidate_S8let | 264 | 21.4 | 22.9 | 0.30 | 1.31 | 0 |
+| srx_P2_phosphazene_S8let | 139 | 16.4 | 17.9 | 2.56 | 3.35 | 0 |
+| srx_S0_S8ring | 115 | 28.0 | 29.5 | 0.66 | 1.95 | 0 |
 | srx_S1_disulfide | 180 | 18.5 | 20.0 | 1.35 | 2.23 | 0 |
 | srx_S2_tetrasulfide | 244 | 19.1 | 20.6 | 1.07 | 1.98 | 0 |
 | srx_S3_thiophosphonate | 173 | 17.6 | 19.1 | 1.78 | 2.62 | 0 |
