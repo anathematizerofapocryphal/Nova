@@ -10,7 +10,10 @@ def active():
             if max([os.path.getmtime(p) for p in glob.glob(d + "/**", recursive=True)] or [0]) > now - 1200]
 with open(os.path.join(HERE, ".gate.lock"), "w") as lk:
     fcntl.flock(lk, fcntl.LOCK_EX)
-    while not os.path.exists(fn) and active(): time.sleep(120)
+    # 15 Dec: the decision covers all five families; container 8 (ws8-fold-b) runs two of them. Wait until its res2/
+    # files are merged here and L12_all_done.txt has been written by hand (or len_L20.txt is set by hand).
+    while not os.path.exists(fn) and (active() or not os.path.exists(os.path.join(HERE, "L12_all_done.txt"))):
+        time.sleep(120)
     if not os.path.exists(fn):
         import analyze
         v = [r[6] for r in analyze.table(os.path.join(HERE, "res2")) if r[0][1] == 12 and r[6]]
