@@ -27,7 +27,9 @@ TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
 
 def tasks():   # F2FAMS = comma list restricts families (optional)
-    fams = os.environ["F2FAMS"].split(",") if os.environ.get("F2FAMS") else FAMS
+    ff = os.path.join(HERE, "fams.txt")   # families this container runs (15 Dec: aminoborane, thiazyl_phos -> container 8)
+    fams = os.environ["F2FAMS"].split(",") if os.environ.get("F2FAMS") else \
+        open(ff).read().split() if os.path.exists(ff) else FAMS
     return [(fam, L, solv, q, rep) for L in LENS for fam in fams for solv in SOLV
             for q in seqs(fam, L)[:NSEQ] for rep in range(NREP)]
 
