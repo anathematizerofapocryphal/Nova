@@ -7,7 +7,9 @@ CLS = {"Me2S thioether": "soft", "Me2Se selenoether": "soft", "Me3P phosphine": 
        "MeSSMe disulfide": "soft", "MeSCN thiocyanate": "soft", "thiophene": "soft",
        "Me3N amine": "N", "pyridine": "N", "N-Me-imidazole": "N", "MeCN nitrile": "N", "oxazole": "N", "thiazole": "N",
        "Me2NCN cyanamide": "N", "Me2O ether": "O", "furan": "O", "acetone": "O", "Me2SO sulfoxide": "O",
-       "tBu (none)": "none", "Me3B borane (Lewis acid)": "acceptor"}
+       "tBu (none)": "none", "Me3As arsine": "soft", "Et2S thioether2": "soft", "THT tetrahydrothiophene": "soft",
+       "Et2O ether2": "O", "THF": "O", "Et3N amine2": "N", "quinuclidine": "N", "Me2NEt amine3": "N", "MeOtBu ether3": "O",
+       "cyclopentyl (none)": "none", "neopentane2 (none)": "none", "Me2PEt phosphine2": "soft", "Me3B borane (Lewis acid)": "acceptor"}
 for f in glob.glob("letters/*.json"):
     d = json.load(open(f)); L[d["name"]] = (CLS[d["name"]], d["dG"])
 old = {"isobutyl (a)": ("smd_L_a_isobutane", "none"), "Me-imidazole (b)": ("smd_L_b_4Me-imidazole", "N"),
