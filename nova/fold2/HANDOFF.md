@@ -3,7 +3,7 @@
 2. CREST 3.0.2: download crest-gnu-12-ubuntu-latest.tar.xz (crest-lab/crest release v3.0.2), unpack to
    `/tmp/claude-0/s/896897913777/scratchpad/crest/`, move `crest/crest` to `crest/real/crest`, copy `crest_gate.sh` to
    `crest/crest` (chmod +x). Or set env CREST to the binary path (then the L=20 gate is skipped).
-3. (current sampler) `cd nova/fold2; . <venv>/bin/activate; ulimit -s unlimited; nohup python pipe2.py 4 >> pipe2.log 2>&1 &` (families from fams.txt: mixPA_BN_one, phosphoramidate, peptide;
+3. (current sampler) `cd nova/fold2; . <venv>/bin/activate; ulimit -s unlimited; nohup python pipe2.py 4 >> pipe2.log 2>&1 &` (families from fams.txt; all five until container 8 confirms it is running, then drop aminoborane, thiazyl_phos;
    aminoborane and thiazyl_phos run in container 8 on branch ws8-fold-b, merge its res2/)
    plus `nohup ./pusher.sh &`. Resumes from ck/<run>/state.json; results in res2/; `python analyze.py 240 res2`.
    The L=20 gate is gate2.py. Old CREST route (kept for reference):
