@@ -1,0 +1,133 @@
+"""One detached scheduler for everything left on the cold track (coordinator plan, 15 Dec: fill 4 cores until Sun 20 Dec).
+Jobs run in list order when their deps are done and cores (4) and a memory budget (13 GB) allow. A failed job is
+retried once (MP2 jobs with double memory), then skipped and logged. Every 15 min: summaries (dative_window,
+lifetimes), commit, push. Writes ~/WAKE with one line when it needs a human/Claude: queue empty, >3 failures
+in a row, disk >90%, or a crash of this script. State: cold/queue_state.json (done/failed); jobs are idempotent.
+Run: setsid nohup python queue.py > logs/queue.log 2>&1 &"""
+import os, sys, json, time, shutil, subprocess, traceback
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=True)
+WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
+PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
+CORES, MEM = 4, 13.0
+EXTERNAL = [5480, 7643, 7838]            # exchange.py (NMe3/BMe3 TS, then AlMe3 and PMe3 pairs), chain6's two bulky scans
+
+J = []                                    # (name, argv, cores, memGB, deps)
+def job(name, argv, mem=4.0, deps=()):
+    J.append(dict(name=name, argv=argv, mem=mem, deps=list(deps)))
+
+NEWMONO = ["Al2Me6", "THF", "THT", "OEt2", "SEt2", "dmap", "BCl3", "AlEt3", "GaEt3"]
+A184 = ["THF-BH3", "THT-BH3", "SEt2-BH3", "py-BF3", "quin-BF3", "THF-BF3", "OEt2-BF3", "MeCN-BCl3", "OMe2-BCl3", "SMe2-BCl3",
+        "py-AlMe3", "dmap-BMe3"]
+A111 = ["THF-GaMe3", "THT-GaMe3", "THF-AlMe3", "THT-AlMe3", "OEt2-AlMe3", "SEt2-GaMe3", "quin-GaMe3", "2pic-GaMe3", "dmap-BEt3",
+        "NMe3-AlEt3", "NMe3-GaEt3", "THF-AlEt3", "PMe3-GaEt3"]
+XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), ("OMe2-BF3", "N2_77"), ("SMe2-GaMe3", "N2_77"),
+        ("SMe2-AlMe3", "N2_77"), ("py-BEt3", "CH4_111"), ("PMe3-BEt3", "CH4_111"), ("PEt3-GaMe3", "CH4_111"),
+        ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
+NEWM = set(NEWMONO)
+for m in NEWMONO:
+    job("cmp_" + m, [PY, "dative_bulky.py", m], 4.5)
+def adduct_jobs(k):
+    b, a = k.split("-", 1)
+    job("cmp_" + k, [PY, "dative_bulky.py", k], 4.5, ["cmp_" + x for x in (a, b) if x in NEWM])
+    job("mp2_" + k, [PY, "mp2_corr.py", k], 7.0, ["cmp_" + k])
+xw = iter(XWIN)
+for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exchange scan on an in-window link
+    adduct_jobs(k)
+    if i % 2 == 1:
+        x = next(xw, None)
+        if x:
+            job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 4.0)
+for x in xw:
+    job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 4.0)
+
+
+def wake(msg):
+    if not os.path.exists(WAKE):
+        open(WAKE, "w").write(time.strftime("%m-%d %H:%M ") + msg + "\n")
+
+
+def sh(cmd, t=900):
+    try:
+        return subprocess.run(cmd, shell=True, cwd=REPO, timeout=t, capture_output=True, text=True).returncode
+    except Exception:
+        return -1
+
+
+def checkpoint():
+    env = f"cd {HERE} && OMP_NUM_THREADS=1 {PY}"
+    sh(f"{env} dative_window.py json > summary_dative.txt 2>&1; {env} lifetimes.py > /dev/null 2>&1")
+    sh("git add nova/cellmodels/dative/*.json nova/cold && git commit -qm 'cold: queue checkpoint' >/dev/null 2>&1; true")
+    for i in range(4):
+        if sh("git push -q origin ws7-cold", 300) == 0:
+            break
+        time.sleep(30 * 2 ** i)
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0); return True
+    except OSError:
+        return False
+
+
+def rss_gb(pid):
+    try:
+        return int(next(l for l in open(f"/proc/{pid}/status") if l.startswith("VmRSS")).split()[1]) / 1e6
+    except Exception:
+        return 0.0
+
+
+def main():
+    st = json.load(open(STATE)) if os.path.exists(STATE) else dict(done=[], failed=[])
+    run, tries, streak, last_ck = {}, {}, 0, 0
+    env = dict(os.environ, OMP_NUM_THREADS="1")
+    while True:
+        ext = [p for p in EXTERNAL if alive(p)]
+        for n, (p, j, fh) in list(run.items()):
+            rc = p.poll()
+            if rc is None:
+                continue
+            fh.close(); del run[n]
+            if rc == 0:
+                st["done"].append(n); streak = 0
+            elif tries.get(n, 1) < 2:
+                tries[n] = 2; J.insert(0, j)          # retry once, first in line
+            else:
+                st["failed"].append(n); streak += 1
+            json.dump(st, open(STATE, "w"), indent=1)
+        if streak > 3:
+            wake(f"queue: {streak} failures in a row, last {st['failed'][-1]} (see {LOG}/q_*.log)"); streak = 0
+        du = shutil.disk_usage(REPO)
+        if du.used / du.total > 0.90 or du.free < 2e9:
+            wake(f"queue: disk {100 * du.used / du.total:.0f}% full")
+        fin = set(st["done"]) | set(st["failed"])
+        J[:] = [j for j in J if j["name"] not in fin]
+        cores = CORES - len(ext) - len(run); mem = MEM - sum(max(1.2 * rss_gb(p), 1.0) for p in ext) - sum(j["mem"] for _, j, _ in run.values())
+        for j in list(J):
+            if cores < 1:
+                break
+            if j["name"] in run or any(d not in fin for d in j["deps"]):
+                continue
+            m = j["mem"] * (2 if tries.get(j["name"], 1) == 2 and j["name"].startswith("mp2_") else 1)
+            if m > mem and (run or ext or m > MEM):
+                continue                                # wait for memory (unless the box is idle)
+            e = dict(env, MP2MEM=str(int(m * 1000 * 0.75)))
+            fh = open(os.path.join(LOG, f"q_{j['name']}.log"), "a")
+            run[j["name"]] = (subprocess.Popen(j["argv"], cwd=HERE, env=e, stdout=fh, stderr=subprocess.STDOUT), j, fh)
+            J.remove(j); cores -= 1; mem -= m
+        if not J and not run and not ext:
+            checkpoint(); wake("queue: empty, all jobs finished"); return
+        if any(d in set(st["failed"]) for j in J for d in j["deps"]):   # deps failed: drop dependants
+            for j in [j for j in J if any(d in set(st["failed"]) for d in j["deps"])]:
+                J.remove(j); st["failed"].append(j["name"] + "(dep)")
+        if time.time() - last_ck > 900:
+            checkpoint(); last_ck = time.time()
+        time.sleep(30)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        traceback.print_exc(); wake("queue.py crashed: " + traceback.format_exc().splitlines()[-1])

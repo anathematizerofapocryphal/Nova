@@ -1,4 +1,4 @@
-"""Effective link lifetime with free base present: tau = ln2 / (k_diss + k_ex [L]).
+"""Effective link lifetime with free base present: tau = ln2 / (k_diss + k_ex [L]), L = the incoming free base (identity exchange unless named).
 k_diss = kT/h exp(-dG_diss/RT) (MP2-corrected composite, dative_window); k_ex = kT/h exp(-dG_act/RT) per M per s,
 capped at 1e10 (diffusion). dG_act: real TS (exchange.py dG_act_1M) where it exists, else the scan-frame estimate
 (exchange_bulky.py dG_act_est_1M, an upper-bound-ish SVP number without MP2 correction). Dissociative paths: k_ex = 0.
@@ -11,19 +11,19 @@ D = W.load((os.path.join(HERE, "dative_bulky"),)); WN = W.windows()
 TC = {77.0: "N2_77", 94.0: "CH4_94", 111.7: "CH4_111", 184.0: "C2H6_184"}
 best = {}
 for f in sorted(glob.glob(os.path.join(HERE, "exchange", "*.json"))):
-    j = json.load(open(f)); n = j["name"]; add = n.split("_x_")[1].split("@")[0]
+    j = json.load(open(f)); n = j["name"]; add = n.split("_x_")[1].split("@")[0]; nuc = n.split("_x_")[0]
     cond = n.split("@")[1] if "@" in n else TC.get(round(j["T"], 1))
     g, src = (j["dG_act_1M"], "TS") if "dG_act_1M" in j else (j.get("dG_act_est_1M"), "scan est") if "dG_act_est_1M" in j else (None, "dissociative")
-    if (add, cond) not in best or src == "TS":
-        best[(add, cond)] = (g, src, j.get("mechanism", ""))
-out = ["link            solvent      dG_diss  dG_ex(src)          tau_diss      tau@1mM       tau@1M    [years]"]
-for (add, cond), (g, src, mech) in sorted(best.items()):
+    if (nuc, add, cond) not in best or src == "TS":
+        best[(nuc, add, cond)] = (g, src, j.get("mechanism", ""))
+out = ["free base L, link   solvent      dG_diss  dG_ex(src)          tau_diss      tau@1mM       tau@1M    [years]"]
+for (nuc, add, cond), (g, src, mech) in sorted(best.items(), key=lambda t: (t[0][2], t[0][1])):
     b, a = add.split("-", 1); T = W.Dv.COND[cond][0]; gd = W.dG_diss(D, a, b, cond, add)
     if gd is None:
         continue
     kd = KB_H * T * math.exp(-gd / (R * T)); kx = 0.0 if g is None else min(KB_H * T * math.exp(-g / (R * T)), 1e10)
     tau = lambda L: math.log(2) / (kd + kx * L) / 3.156e7
     gs = "  -  " if g is None else f"{g:5.1f}"
-    out.append(f"{add:15s} {W.SOLV[cond]:11s} {gd:6.1f}   {gs} ({src:9s})   {tau(0):10.2e}  {tau(1e-3):10.2e}  {tau(1.0):10.2e}")
+    out.append(f"{nuc + ', ' + add:18s} {W.SOLV[cond]:11s} {gd:6.1f}   {gs} ({src:9s})   {tau(0):10.2e}  {tau(1e-3):10.2e}  {tau(1.0):10.2e}")
 out.append("windows: " + "; ".join(f"{W.SOLV[c]} {w['floor_slow']:.0f}-{w['ceil_perm']:.0f}" for c, w in WN.items()))
 open(os.path.join(HERE, "summary_lifetimes.txt"), "w").write("\n".join(out) + "\n"); print("\n".join(out))
