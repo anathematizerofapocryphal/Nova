@@ -1,6 +1,6 @@
 """Workstream 5 analysis -> tables.md. Usage: python analyze.py"""
 import os, json, glob, numpy as np
-from common import CALIB, SMD, SOLV_MD, RES, NA
+from common import CALIB, POLY, SMD, SOLV_MD, RES, NA
 R = 8.314462618
 OUT = []
 def p(s=""): OUT.append(s)
@@ -22,11 +22,39 @@ for (k, d), e, ee in zip(cal, Ec, Eexp):
     df = np.sqrt((a * e + b) * 1000 / (kv * d["V_vdw_A3"] * NA / 1e24))
     p(f"| {k} | {e:.1f} | {ee:.1f} | {a*e+b:.1f} | {CALIB[k][1]} | {df:.1f} |")
 
+# Extrapolation to big solutes: the linear fit was made at E_coh 25-51 kJ/mol; 4-mers sit at E_int 135-295, so its
+# intercept matters. Alternative: proportional fit through the origin. The polymer 4-mers (known delta) pick one.
+kp = (Ec @ Eexp) / (Ec @ Ec)
+rmsP = np.sqrt(np.mean((kp * Ec - Eexp) ** 2))
+p(f"Proportional alternative: E_coh(exp) = {kp:.3f} * E_int, rms {rmsP:.1f} kJ/mol on the same liquids.")
+MODELS = {"linear": lambda e: a * e + b, "proportional": lambda e: kp * e}
+
+def delta_of(d, model):
+    Vm = kv * d["V_vdw_A3"] * NA / 1e24; return np.sqrt(max(MODELS[model](d["Ecoh_mean"]), 0) * 1000 / Vm)
+
+poly = [(k, coh["coh_poly_" + k]) for k in POLY if coh.get("coh_poly_" + k, {}).get("Ecoh_mean")]
+MODEL = "linear"
+p(); p("## Check on polymers with known delta (methyl-capped 4-mers, same cluster protocol)")
+if poly:
+    p("| polymer | E_int | delta linear | delta proportional | delta exp (range) |"); p("|---|---|---|---|---|")
+    err = {m: [] for m in MODELS}
+    for k, d in poly:
+        dl, dp = delta_of(d, "linear"), delta_of(d, "proportional"); de, (r0, r1) = POLY[k][1], POLY[k][2]
+        err["linear"].append(dl - de); err["proportional"].append(dp - de)
+        p(f"| {k} | {d['Ecoh_mean']:.0f} | {dl:.1f} | {dp:.1f} | {de} ({r0}-{r1}) |")
+    rms = {m: float(np.sqrt(np.mean(np.square(v)))) for m, v in err.items()}
+    MODEL = min(rms, key=rms.get)
+    p(f"rms error: linear {rms['linear']:.1f}, proportional {rms['proportional']:.1f} MPa^0.5 -> using **{MODEL}**"
+      f" ({len(poly)} of {len(POLY)} polymers done).")
+else:
+    p("Polymer clusters not finished yet: the table below uses the linear fit and is provisional.")
+
 def props(name):
     d = coh.get("coh_" + name.replace(":", "_"))
     if not d or not d["Ecoh_mean"]: return None
-    Vm = kv * d["V_vdw_A3"] * NA / 1e24; E = a * d["Ecoh_mean"] + b
-    return dict(Vm=Vm, E=E, delta=np.sqrt(max(E, 0) * 1000 / Vm), rho=d["M"] / Vm, M=d["M"])
+    Vm = kv * d["V_vdw_A3"] * NA / 1e24; E = MODELS[MODEL](d["Ecoh_mean"])
+    return dict(Vm=Vm, E=E, delta=np.sqrt(max(E, 0) * 1000 / Vm), rho=d["M"] / Vm, M=d["M"],
+                delta_lin=delta_of(d, "linear"), delta_prop=delta_of(d, "proportional"))
 
 # ---------------- 2. solvent properties ----------------
 import CoolProp.CoolProp as CP
@@ -34,7 +62,7 @@ def cp_solv(f, T):
     rho = CP.PropsSI("D", "T", T, "Q", 0, f); M = CP.PropsSI("M", f)
     h = (CP.PropsSI("H", "T", T, "Q", 1, f) - CP.PropsSI("H", "T", T, "Q", 0, f)) * M
     V = M / rho * 1e6; return dict(rho=rho / 1000, V=V, delta=np.sqrt((h - R * T) / V))
-SOLV = {"N2 77K": ("Nitrogen", 77), "CH4 111K": ("Methane", 111), "C2H6 184K": ("Ethane", 184),
+SOLV = {"N2 77K": ("Nitrogen", 77), "CH4 111K": ("Methane", 111), "C2H6 94K": ("Ethane", 94), "C2H6 184K": ("Ethane", 184),
         "CO2 220K": ("CO2", 220), "CO2 250K": ("CO2", 250), "CO2 280K": ("CO2", 280), "NH3 240K": ("Ammonia", 240)}
 S = {k: dict(cp_solv(*v), T=v[1]) for k, v in SOLV.items()}
 # liquid S8 at 400 K: rho 1.79, dHvap(S8) ~97 kJ/mol (estimate, +/-10) -> delta ~25.6
@@ -60,21 +88,33 @@ for sv, (sol, T, xo, dh, tm, V2, d2, src) in CALPTS.items():
     d1 = cp_solv(fl[sv], T)["delta"]; lna = -dh / R * (1 / T - 1 / tm)
     l = (lna - V2 * (d1 - d2) ** 2 / (R * T) - np.log(xo)) / (2 * V2 * d1 * d2 / (R * T)); L12[sv] = l
     p(f"| {sv} | {sol} | {T} | {xo:.2e} | {np.exp(lna):.2e} | {d1:.1f} | {d2:.1f} | {l:.3f} | {src} |")
-lo, hi = min(L12.values()), max(L12.values())
-p(f"No measured point found for liquid CO2 or liquid S8: they are given as a range, l12 = {lo:.3f} (optimistic) to "
-  f"{hi:.3f} (pessimistic). Molten salt: regular-solution theory does not apply (ionic melt); see MD.")
+lo, hi = 0.0, 0.16
+# l12 actually applied (15 Dec revision, coordinator's re-fit with measured data, nova/cellmodels/RESULTS.md):
+# aromatics in C2H6 at 94 K give l12 0.037/-0.011/0.023 (mean ~0.02); CO2(s) gives ~0.16 in CH4 and C2H6, so the
+# CO2 point overstates l12 for hydrocarbon-like solutes by ~0.15. l12 is a pair property: alkyl solutes in liquid
+# CO2 take the CO2-alkane value ~0.16. N2 and S8 stay unpinned.
+L12USE = {"N2 77K": (0.02, 0.16, "unpinned (CO2 point not representative; N2-alkane poorly miscible)"),
+          "CH4 111K": (0.0, 0.04, "pinned ~0.02 (alkyl/aromatic data)"), "C2H6 94K": (-0.01, 0.04, "pinned ~0.02"),
+          "C2H6 184K": (-0.01, 0.04, "pinned ~0.02 (94 K data)"), "CO2 220K": (0.156, 0.172, "pinned ~0.16 (CO2-hydrocarbon)"),
+          "CO2 250K": (0.156, 0.172, "pinned ~0.16"), "CO2 280K": (0.156, 0.172, "pinned ~0.16"),
+          "NH3 240K": (0.0, 0.0, "l12 = 0, H-bonding not captured"), "S8 400K": (lo, hi, "unpinned")}
+p("Applied l12 range per solvent (the CO2-based CH4 value above is not used for hydrocarbon-like solutes):")
+for k, (l0, l1, why) in L12USE.items(): p(f"- {k}: {l0:.3f} to {l1:.3f}, {why}")
+p("Molten salt: regular-solution theory does not apply (ionic melt); see MD.")
 
 def lnx(sol, sv, lna=0.0, fh=False, l12=None):
-    s = S[sv]; T = s["T"]; l12 = L12.get(sv, lo) if l12 is None else l12
+    s = S[sv]; T = s["T"]; l12 = np.mean(L12USE[sv][:2]) if l12 is None else l12
     chi_v = ((s["delta"] - sol["delta"]) ** 2 + 2 * l12 * s["delta"] * sol["delta"]) / (R * T)
     if not fh: return lna - sol["Vm"] * chi_v
     r = sol["Vm"] / s["V"]; lnphi = lna + (r - 1) - r * s["V"] * chi_v   # Flory-Huggins, dilute solute
     return lnphi + np.log(s["V"] / sol["Vm"])
 
-SOLS = [k for k in coh if not k[4:] in CALIB]
+SOLS = [k for k in coh if not k[4:] in CALIB and not k.startswith("coh_poly_")]
 p(); p("## Estimated mole-fraction solubility, log10 x (regular solution + per-solvent l12; amorphous solute a=1 / "
-       "crystalline a from Walden rule with Tm=350 K; CO2 and S8 as pessimistic..optimistic range; NH3 uses the smallest l12, H-bonding not captured)")
-p("| solute | M | V_m | delta | rho g/cm3 | " + " | ".join(S) + " |"); p("|---" * (5 + len(S)) + "|")
+       "crystalline a from Walden rule with Tm=350 K; l12 range per solvent as listed above)")
+p(f"Each cell: x at the high..low l12 of that solvent, amorphous / crystalline. delta from the {MODEL} fit; "
+  "delta_lin / delta_prop give both extrapolations.")
+p("| solute | M | V_m | delta | delta_lin / delta_prop | rho g/cm3 | " + " | ".join(S) + " |"); p("|---" * (6 + len(S)) + "|")
 tab = {}
 for k in SOLS:
     name = k[4:]; pr = props(name)
@@ -84,12 +124,11 @@ for k in SOLS:
         lnac = min(0.0, -56.5 / R * (350 - s["T"]) / s["T"] * 1)
         x1, x2 = lnx(pr, sv) / np.log(10), lnx(pr, sv, lnac) / np.log(10)
         tab[(name, sv)] = (x1, x2, lnx(pr, sv, 0.0, True) / np.log(10))
-        if sv in L12 or sv.startswith("NH3"):
-            cells.append(f"{max(x1, -99):.1f} / {max(x2, -99):.1f}")
-        else:
-            xp = lnx(pr, sv, 0.0, l12=hi) / np.log(10)
-            cells.append(f"{max(xp, -99):.1f}..{max(x1, -99):.1f} / {max(x2 - x1 + xp, -99):.1f}..{max(x2, -99):.1f}")
-    p(f"| {name} | {pr['M']:.0f} | {pr['Vm']:.0f} | {pr['delta']:.1f} | {pr['rho']:.2f} | " + " | ".join(cells) + " |")
+        xp = lnx(pr, sv, 0.0, l12=L12USE[sv][1]) / np.log(10); xo = lnx(pr, sv, 0.0, l12=L12USE[sv][0]) / np.log(10)
+        dc = (x2 - x1)
+        cells.append(f"{max(xp, -99):.1f}..{max(xo, -99):.1f} / {max(xp + dc, -99):.1f}..{max(xo + dc, -99):.1f}")
+    p(f"| {name} | {pr['M']:.0f} | {pr['Vm']:.0f} | {pr['delta']:.1f} | {pr['delta_lin']:.1f} / {pr['delta_prop']:.1f} | "
+      f"{pr['rho']:.2f} | " + " | ".join(cells) + " |")
 p(); p("Flory-Huggins variant (amorphous solute), log10 x:")
 p("| solute | " + " | ".join(S) + " |"); p("|---" * (1 + len(S)) + "|")
 for k in SOLS:

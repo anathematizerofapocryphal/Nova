@@ -22,10 +22,21 @@ LETTERS = {"L_a_isobutane": "CC(C)C", "L_p_acetonitrile": "CC#N", "L_b_4Me-imida
 FAMS = ["phosphoramidate", "aminoborane", "phosphazene", "thiazyl_phos", "mixPA_BN_one"]
 
 
+# polymer check of the delta route (coordinator request 15 Dec): methyl-capped 4-mers, same cluster protocol.
+# delta_exp = high-polymer value (MPa^0.5), range in brackets
+POLY = {
+    "PE": ("CCCCCCCCCC", 16.5, (15.8, 17.1)),
+    "PDMS": ("C[Si](C)(C)O[Si](C)(C)O[Si](C)(C)O[Si](C)(C)C", 15.0, (14.9, 15.6)),
+    "PMMA": ("CC(C)(C(=O)OC)CC(C)(C(=O)OC)CC(C)(C(=O)OC)CC(C)(C)C(=O)OC", 19.0, (18.6, 19.4)),
+    "nylon6": ("CC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NCCCCCC(=O)NC", 25.0, (22.0, 28.0)),
+}
+
+
 def solute_smiles(name):
     """names: calibrant key, letter key, 'mono:<fam>' (seq 'a'), 'tet:<fam>' (seq 'apbs'), 'oct:<fam>:<seq>'"""
     if name in CALIB: return CALIB[name][0]
     if name in LETTERS: return LETTERS[name]
+    if name.startswith("poly:"): return POLY[name[5:]][0]
     kind, fam = name.split(":")[:2]
     seq = {"mono": "a", "tet": "apbs"}.get(kind) or name.split(":")[2]
     return build(fam, seq)[2]
