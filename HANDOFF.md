@@ -1,0 +1,15 @@
+# HANDOFF (ws6-barriers, Container 6)
+
+Job: 8 NH3 link-decay barriers, `amm_{PA1,SA1,BN2,PN1}_{shuttle,NH4}`, via `nova/acn/ts_opt.py`. Taken over from Container 0.
+Target: the decay barrier must be >= 103-118 kJ/mol in NH3 at 240 K (nova/cellmodels/RESULTS.md). B3LYP probably reads 10-20 kJ/mol low.
+
+## How to resume on a fresh container
+1. Clone the repo, `bash setup.sh`, then `git checkout ws6-barriers`.
+2. Copy each `nova/acn/ckpt/<name>/` into `nova/acn/work_tsopt/<name>/` (work_tsopt is gitignored).
+3. `. /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate; export OMP_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited`
+4. `cd nova/acn && nohup python ts_opt.py <name> >> ts_<name>.log 2>&1 &` (one job per process, at most 4 at a time, under ~13 GB in total).
+
+## Status (updated on each push)
+- 04:12Z: PA1/SA1/BN2 shuttle resumed from ws0-ckpt (rows 13/75, 15/69, 14/84 of the guess Hessian). Each gradient takes about 2-5 min.
+- PN1 shuttle and all 4 NH4 jobs have not started. ws0-ckpt had no checkpoints for them.
+- Results: none yet. They will go in `nova/acn/ts/<name>.json`.
