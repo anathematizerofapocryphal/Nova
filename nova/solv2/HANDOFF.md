@@ -16,3 +16,4 @@ Done already: the full solvolysis/insertion table (analyze.py -> solv2.json, RES
 ## Budget mode (15 Dec 04:30)
 Checkpoint pushes run in a detached loop: `setsid nohup ./ckpt_loop.sh > logs/ckpt_loop.log 2>&1 < /dev/null &` (relaunch after a container restart). One Claude keep-awake only: `sleep 7140; git add/commit/push`.
 Decision 04:36: the 3-hourly "Container 2 keeper" scheduled task is kept. The user approved it, and deleting a scheduled task needs the user's own say-so, not a relayed message. Keeper turns get a one-line reply only.
+Decision 12:15: coordinator follow-ups run as 3rd DFT process: ts2/precx.py (PAO pre-complex intrinsic barrier, then P-N DFT relaxed scan -> new TS HF_PA1_v2). Relaunch: cd ts2 && setsid nohup bash -c "<venv+env as run_ts.sh>; python precx.py" >> ts_c.log 2>&1 &  (resumes).
