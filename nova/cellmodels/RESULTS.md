@@ -172,3 +172,15 @@ Conclusions:
 - Molten S8 is a good solubility-parameter match for backbones with delta >= 21. This REVERSES the first verdict;
   chemistry (S8 + amines/P(III)) and the 388-432 K window remain the real S8 limits.
 - NH3 is probably a good match too, but the theory can't show it; SMD (-23 to -40 kJ/mol for monomers) agrees.
+
+## Apolar backbones and melts (15 Dec, 06:15 UTC)
+- C5 apolar backbones A1–A6, δ (proportional fit, PE/PDMS bias, ±1.5): A1 siloxane 17.5, A2 carbosilane 16.3, A3 polysilane 17.0, A4 polyolefin 17.7, A5 nBu-phosphazene 15.1, A6 polyphosphinoborane 17.5.
+- χ<0.5: A5 in CH4 111 K (0.41), CH4 94 K (0.42), C2H6 184 K (0.34); A2 (0.39) and A3 (0.47) in C2H6 184 K only. Everything fails in N2 77 K (0.94–4.05), CO2 (1.6–1.9) and C2H6 94 K (0.9–1.6). χ error ±0.3–0.6, so these are marginal passes.
+- Read: a cold-liquid cell is borderline possible in CH4 or warm C2H6 with a heavily alkylated phosphazene. Pure N2 is out for any long chain we tested.
+- Melt screen (ws0-melt; GFN2, K2S5 on GFN1; 5 ps, qualitative): no backbone bond broke in NaAlCl4, NaAl2Cl7 or K2S5. The one reaction was NaAl2Cl7 Al binding P=O of phosphoramidate, a Lewis-acid attack. K2S5/thiazyl_phos MD is unstable twice at 2 ps (method or real S–N reactivity; C9 testing).
+- C7: B3LYP-D3//GFN2 underbinds Me3N–BMe3 by 22 kJ/mol (Me3P–BMe3 −2). MP2/SCS-MP2 check running. All BH3 adducts permanent at 77–111 K.
+- C4: neat HF strips all bound letters; buffered HF (H0 ≈ −6) switches Cu-imidazole/MeS−. Currency candidates: sulfonyl imidazolide −50, phosphoryl imidazolide −30 kJ/mol. Carbamic acid in liquid CO2 is ≈ −3 (reversible).
+- C9 early (GFN2): S8 sulfurises P(III) (−56 to −66) and B–H (−16 to −26); neutral N–H→N–S is +50.
+- C9 DFT (B3LYP-D3BJ/TZVP; GFN2 underbinds P=S by ~45/bond). In S8, these fail: P(III) (−103 to −114), B–H (−70 to −77), polysulfide/disulfide backbones (S–S homolysis 69–101 ≪ G_dec 202). Phosphazene is at risk (P=N → P=S, −34; needs a barrier). These pass: phosphoramidate P–N (+68), N–H (+94 to +102), B–S, and letters Me3N/Me2S/MeSCN (≥ +18). S-rich 4-mers are insoluble (χ 1.1–1.8). The phosphoramidate δ match (χ≈0) used different letters, so it is not like-for-like yet; C9 is rerunning it with S8 letters. **Sulfur lead: phosphoramidate backbone + S8 letter set at ~400 K.** Explicit-S8 MD and the ionic-amine route are running.
+- C10: readout2 69/69 done. GFN2 geometries failed for SO2–Mg/Zn/Ca, H2S–Ca and Mg–HS−/MeS−, so those are VOID pending DFT re-opt (~20 species). Usable: H2S–Zn/Cu/Mg, SO2–Cu, HF–Ca.
+- C7: CP-MP2/TZVP reproduces Me3N–BMe3 71 (exp 73.6) and Me3P–BMe3 70 (exp 69), ±8 kJ/mol (large BSSE). CP-MP2 correction is now applied to all pairs; B3LYP N–B values were ~20 too weak.
