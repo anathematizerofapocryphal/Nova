@@ -15,3 +15,12 @@ Target: the decay barrier must be >= 103-118 kJ/mol in NH3 at 240 K (nova/cellmo
 - Results: none yet. They will go in `nova/acn/ts/<name>.json`.
 - 04:15Z: a detached `runner.sh` (copy in nova/acn/ckpt/ws6_scripts/) starts queued jobs when the 13 GB budget allows. It counts 3.5 GB per job (5.6 GB for PN1), keeps at most 4 running, runs sync.sh (checkpoint push) every 25 min, and writes START/RESULT/CRASH lines to events.log in the scratchpad. With three jobs running, the fourth stays queued until one finishes. On a new container, fix the paths in the scripts first.
 - 10:06Z: guess Hessians are at BN2 56/84, PA1 52/75 and SA1 62/69 rows, about 7 rows/h each. Rough per-job estimate: guess Hessian plus TS search (each step about 4 min) plus a full final Hessian at the TS, about 25-30 h per job. With 3 running at a time, all 8 should take several days. Possible speed-up (not applied; it would change ts_opt.py): use the xTB Hessian or a reused guess Hessian in place of the DFT final one for the imaginary-mode check.
+
+## PAUSED 22:23Z 15 Dec (budget cut; resume after Sun 20 Dec 12:00 UTC)
+State at pause: all three shuttle TS searches have converged and each is building its final Hessian: SA1 row 68/69 (its result should land within minutes), PA1 39/75, BN2 23/84. Not started: PN1_shuttle, PA1/SA1/BN2/PN1_NH4. No result JSON had been checked yet.
+The detached runner and its 25-min pusher were left running. If the container lives on, they will finish these jobs, push ts/<name>.json, and start the queued ones.
+Resume steps:
+1. If the container is still alive: check `ts/amm_*.json` and the scratchpad `events.log`, then relaunch one keep-awake: `watch.sh 7100` (run_in_background, timeout 7200000).
+2. On a fresh container: clone, `bash setup.sh`, `git checkout ws6-barriers`, then copy `nova/acn/ckpt/<name>/` (ts_guess.xyz, ts_last.xyz, fdh_guess/, fdh_final/) into `nova/acn/work_tsopt/<name>/`. Fix the paths in `nova/acn/ckpt/ws6_scripts/*.sh` (scratchpad dir) and start `runner.sh` detached with setsid nohup. The fdh_final gradients are saved too, so a restart loses at most one gradient.
+3. For each result: check dft_imag (exactly 1 imaginary mode) and compare dG_act with the >= 103-118 kJ/mol decay target. B3LYP likely reads 10-20 kJ/mol low.
+4. In a shallow clone the upstream needs `git config --add remote.origin.fetch +refs/heads/ws6-barriers:refs/remotes/origin/ws6-barriers`.
