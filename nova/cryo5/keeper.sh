@@ -16,6 +16,7 @@ Claude-Session: https://claude.ai/code/session_019c1vskiUDdu4UeMunVZhDH" > /dev/
    for t in 1 2 3 4; do git push -q origin ws5-cryo 2>/dev/null && break; sleep $((t * 15)); done)
 }
 while [ $((SECONDS - T0)) -lt 6900 ]; do
+  bash cleantmp.sh
   pgrep -f "python run.py" > /dev/null || { echo "$(date +%H:%M) watchdog: queue not running, relaunching" >> run.log; bash launch.sh; }
   [ $((SECONDS - last)) -ge 1790 ] && { push; last=$SECONDS; }
   left=$((7080 - (SECONDS - T0))); [ $left -gt 900 ] && left=900; [ $left -gt 0 ] && sleep $left

@@ -206,6 +206,7 @@ def task_smd(name, wd):
     for sv, desc in SMD.items():
         if sv in d["dG_smd_kJ"]: continue
         s = dft.RKS(mol, xc="b3lyp").density_fit().SMD(); s.with_solvent.solvent_descriptors = desc
+        if mol.natm > 40: s.with_solvent.lebedev_order = 17   # default 302 pts/atom: dense cavity matrices OOM at ~100 atoms
         s.conv_tol = 1e-8; s.max_cycle = 200; chk(s, f"smd_{sv}")
         e = s.kernel() if s.init_guess == "chk" else s.kernel(dm0=dm)
         d["dG_smd_kJ"][sv] = (e - eg) * HART if s.converged else None; save(path, d)

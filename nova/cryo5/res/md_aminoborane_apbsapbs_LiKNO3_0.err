@@ -1,11 +1,10 @@
 Traceback (most recent call last):
-  File "/home/user/nova_repo/nova/cryo5/run.py", line 304, in _run
-    if k == "coh": d = task_coh(":".join(a), wd)
-                        ~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/home/user/nova_repo/nova/cryo5/run.py", line 158, in task_md
-    R = pack_once(w, build_box); S = [l.split()[0] for l in open(os.path.join(w, "start.xyz")).read().split("\n")[2:] if l.strip()]
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/nova_repo/nova/cryo5/run.py", line 306, in _run
+    elif k == "md": d = task_md(a[0], a[1], a[2], int(a[3]), wd)
+                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/nova_repo/nova/cryo5/run.py", line 159, in task_md
+    fr = md_segments(w, "start.xyz", "--gfnff", T, 400, 2000, wall_inp(R, T), len(S), first_ps=4)
   File "/home/user/nova_repo/nova/cryo5/run.py", line 53, in md_segments
     if step <= 0.5: raise RuntimeError(f"MD piece {k} unstable at step 0.5 fs")
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: MD piece 0 cut short
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: MD piece 0 unstable at step 0.5 fs
