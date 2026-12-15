@@ -213,16 +213,21 @@ def report():
         c = float(np.mean([d + ln10 * T * pk for _, pk, d in cal])) if cal else None
         for B, pk, d in cal: res[f"{ph} cal {B} (pK {pk}) resid"] = d + ln10 * T * pk - c
         res[f"{ph} cal offset c"] = c
+        ref = None
+        if ph == "H2S":     # review 15 Dec: aqueous pKa does not transfer to eps 9 / 200 K -> relative scheme only, no pK/H0
+            ref = next((d for B, pk, d in cal if B == "imidazole"), None); c = None
         def pK(d): return None if (d is None or c is None) else (c - d) / (ln10 * T)
         for L, HL in PAIRS:
             v = [g(ph, x) for x in (L, ly, HL, solv)]
             res[f"{ph} free {L}->{HL}"] = d = None if None in v else v[2] + v[3] - v[0] - v[1]
             res[f"{ph} pK {L}"] = pK(d)
+            if ref is not None and d is not None: res[f"{ph} rel {L} + imidH+ -> {HL} + imidazole"] = d - ref
         for M, L in BOUND:
             HL = dict(PAIRS)[L]
             v = [g(ph, f"C:{M}:{L}"), g(ph, ly), g(ph, f"C:{M}:{solv}"), g(ph, HL)]
             res[f"{ph} release {M}-{L}"] = d = None if None in v else v[2] + v[3] - v[0] - v[1]
             res[f"{ph} pK release {M}-{L}"] = p = pK(d)
+            if ref is not None and d is not None: res[f"{ph} rel release {M}-{L} by imidH+"] = d - ref
             if p is not None and H0[ph] is not None: res[f"{ph} dG release at neat H0 {M}-{L}"] = -ln10 * T * (p - H0[ph])
     for k, v in res.items(): print(f"{k:40s} {'pending' if v is None else f'{v:8.1f}'}")
     print("proton moved in cluster:", " ".join(k for k, v in mv.items() if v))

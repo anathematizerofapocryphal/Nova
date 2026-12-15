@@ -39,6 +39,13 @@ Nothing below is final until the calibration section is filled in.
    real reaction much more downhill than the eps-1.6 ion pair (C2) suggests. Any amine-bearing monomer in liquid CO2
    will probably precipitate.
 
+## Over-extension review (15 Dec), applied
+- **H2S:** aqueous pKa values do not transfer to eps 9.3 at 200 K, where ion pairing dominates. So H2S results are
+  reported only in the relative scheme, against imidazolium/imidazole in the same shell: L + imidH+ -> HL + imidazole,
+  and release by imidH+. There is no absolute pK or H0 for H2S. Small fit residuals there would not validate anything.
+- **Energy steps:** the leaving-group deprotonation correction (dG_dep) mixes M06-2X with B3LYP and ignores ion pairing
+  in NH3 (eps 22). It carries about ±10 kJ/mol, so wherever it decides a ranking, that ranking is uncertain.
+
 ## Early observation (raw, not yet calibrated)
 - During GFN2 optimisation in HF, the acetate, MeS-, HS- and imidazole clusters took a proton from the solvent shell.
   The same happened for acetate in H2SO4. These letters are levelled, i.e. fully protonated, in those phases.

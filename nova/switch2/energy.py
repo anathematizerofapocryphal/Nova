@@ -75,7 +75,7 @@ def report():
         lg = LG.get(k[:3].strip()) or LG.get(k[:4].strip())
         if lg and out[k] is not None:
             dd = A.get(f"NH3 deprot {lg}->{DEP[lg]}")
-            out[k + " [+ LG deprot. in NH3]"] = None if dd is None else out[k] - RG * T * np.log1p(np.exp(-dd / (RG * T)))
+            out[k + " [+ LG deprot. in NH3, +-10]"] = None if dd is None else out[k] - RG * T * np.log1p(np.exp(-dd / (RG * T)))
     for k, (r, p) in CUR.items():
         try: out[k] = sum(v * gcu(n) for n, v in p.items()) - sum(v * gcu(n) for n, v in r.items())
         except Exception: out[k] = None
