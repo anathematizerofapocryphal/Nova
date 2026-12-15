@@ -69,12 +69,12 @@ def tau_half_yr(dG, T):
     return math.log(2) / (KB_H * T * math.exp(-dG / (R * T))) / 3.156e7
 
 
-def letter_sets(M, acids, bases, need, size):
+def letter_sets(M, acids, bases, need, size, lo=-1e9, hi=1e9):
     """All (reader, letter) assignments of the given size where each reader prefers its own letter by >= need."""
     out = []
     for A in itertools.combinations(acids, size):
         for Bs in itertools.permutations(bases, size):
-            if any(M.get((a, b)) is None for a in A for b in Bs):
+            if any(M.get((a, b)) is None for a in A for b in Bs) or any(not lo <= M[(a, b)] <= hi for a, b in zip(A, Bs)):
                 continue
             m = min(M[(a, b)] - M[(a, b2)] for a, b in zip(A, Bs) for b2 in Bs if b2 != b)
             if m >= need:
@@ -111,12 +111,17 @@ if __name__ == "__main__":
         print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + ("  +mp2" if corr(k) else "") + "  (bulky)")
     print("\nIN = above floor_slow and below ceil_perm; in* = only above floor_fast (needs fast ligation); perm = permanent")
     for c in SOLV:
-        M = {(a, b): dG_diss(D, a, b, c) for a in Dv.ACID for b in Dv.BASE}
+        AC = list(Dv.ACID) + ["BEt3"]; BS = list(Dv.BASE) + ["NEt3", "quin", "py", "2pic", "26lut", "PEt3"]
+        M = {(a, b): dG_diss(D, a, b, c) for a in AC for b in BS if f"{b}-{a}" in D}
         res["letters"][c] = {n: letter_sets(M, list(Dv.ACID), list(Dv.BASE), W[c]["ddG_min"], n)[:5] for n in (2, 3)}
         print(f"\n{SOLV[c]}: complementary reader/letter sets with margin >= {W[c]['ddG_min']:.1f}")
         for n in (2, 3):
             for m, s in res["letters"][c][n][:3]:
                 print(f"   n={n} margin {m:5.1f}: " + ", ".join(f"{a}:{b}" for a, b in s))
+        for lab, lo in (("strict", W[c]["floor_slow"]), ("fast", W[c]["floor_fast"])):
+            ws = letter_sets(M, AC, BS, W[c]["ddG_min"], 2, lo, W[c]["ceil_perm"])
+            res["letters"].setdefault(c + "_inwindow_" + lab, ws[:5])
+            print(f"   in-window ({lab}: own pair {lo:.0f}-{W[c]['ceil_perm']:.0f}) n=2 sets: " + (" | ".join(f"{m:.1f}: " + ", ".join(f"{a}:{b}" for a, b in st) for m, st in ws[:3]) or "none"))
         for a in Dv.ACID:
             v = sorted([(M[(a, b)], b) for b in Dv.BASE if M[(a, b)] is not None], reverse=True)
             if v:

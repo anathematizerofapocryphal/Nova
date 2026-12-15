@@ -31,3 +31,41 @@ How much to trust that:
 - Two reference points are not a benchmark.
 
 Decision: use CP-MP2/TZVP as a per-pair correction on top of the composite: corr = dE(CP-MP2) - dE(B3LYP-D3), with the thermal and solvation terms unchanged. cold/mp2_corr.py computes it for all 25 base pairs and 14 bulky pairs, and dative_window.py applies it automatically (USE_MP2=0 switches it off). Read the uncertainty on the corrected dG as roughly ±8 kJ/mol.
+
+## 2. Which links fit each solvent's window? (MP2-corrected, 15 Dec ~12:40 UTC; full table in cold/summary_dative.txt)
+dG_diss is in kJ/mol at 1 M. Windows from copycycle.req (L 3760, 1e5-yr climate), using three bounds:
+- floor_slow: the coordinator's G_dec_min, i.e. ligation as slow as allowed.
+- floor_fast: dative ligation is barrierless (diffusion), so the decay floor only has to clear the gap above that.
+- ceil_perm: above this, the dissociation half-life is longer than 4.5 Gyr.
+
+| solvent | floor_slow-ceil_perm | floor_fast | pairs inside (strict) | notable near misses |
+|---|---|---|---|---|
+| N2 77 K | 37.8-43.5 | 17.2 | OMe2-BF3 41.5, SMe2-AlMe3 43.0, SMe2-GaMe3 43.5, MeCN-GaMe3 38.8, OMe2-GaMe3 39.1 | NMe3-BMe3 55.8 (too strong) |
+| CH4/C2H6 94 K | 46.3-53.3 | 21.2 | PMe3-BF3 51.4 (CH4); py-BMe3 47.5, quin-BMe3 47.7*, PEt3-BMe3 48.9*, py-BEt3 47.3* | |
+| CH4 111 K | 55.1-63.5 | 25.4 | NEt3-GaMe3 55.4* | NMe3-BMe3 50.4, MeCN-AlMe3 53.8 |
+| C2H6 184 K | 91.6-105.3 | 42.5 | none | NMe3-BF3 91.0, SMe2-BH3 82.4 |
+
+\* = B3LYP only so far (MP2 still running). These values will probably rise by 0-20 kJ/mol, more for the crowded amines.
+
+What this says:
+- BH3 adducts of N, P and S donors are permanent at every temperature here (89-153 kJ/mol). BH3 is only usable as a link at 184 K.
+- BMe3 is the natural tuning family. Brown's F-strain effect works in the computation too: going from NMe3 to NEt3 drops dG by about 47 kJ/mol, and 2,6-lutidine gives no adduct at all. That reproduces his "no complex" findings for both.
+- A third check against experiment: py-BMe3 comes out at 62.3 kJ/mol against Brown's 71.1 (-9 kJ/mol).
+- Bulk therefore tunes a link continuously across the 94-111 K windows (py, quin and PEt3 on BMe3).
+- At 77 K the in-window links are the weak Ga/Al/BF3 pairs with ether, thioether or nitrile donors.
+- Steric tuning is shown for BMe3. For Al/Ga, bulk lowers dG (NEt3 vs NMe3: about -19 kJ/mol on Al and -18 on Ga), but the bulky Al/Ga values are B3LYP-only for now.
+
+Caveats:
+- AlMe3 and GaMe3 are taken as monomers. Real AlMe3 dimerises (about 40 kJ/mol per Al), so free-acid links would be weaker by roughly that much unless bulk prevents dimers. That is one more reason to use bulky Al.
+- PMe3-AlMe3, PMe3-GaMe3, OMe2-GaMe3 and 26lut-AlMe3 still have a residual GFN2 imaginary mode (methyl rotor, worth a few kJ/mol).
+- Solvation is PCM only. The MP2 correction is about ±8 kJ/mol. Most windows are only 6-14 kJ/mol wide, so any "inside" call is no better than "close".
+
+## 3. Letters: can one set of readers tell letter bases apart and still sit in the window?
+The rule: each reader acid must prefer its own letter base over every other letter in the set by at least ddG_min, and every correct pair must lie inside the window.
+- Discrimination by itself is easy. The HSAB pairing of soft BH3/BMe3 with SMe2 against hard BF3/AlMe3 with OMe2 gives margins of 16-23 kJ/mol at every temperature, enough even for 184 K (17.8).
+- Once each correct pair also has to sit inside the strict window, there is no 2-letter set at any temperature. The contrast comes from bonds that are either too strong (BH3-S, 91) or too weak (BMe3-S, 19).
+- With the fast-ligation floor, two sets pass:
+  - N2 77 K: {BMe3:SMe2 18.8, BF3:OMe2 41.5}, margin 17.0.
+  - C2H6 184 K: {BH3:SMe2 82.4, AlMe3:MeCN 46.5}, margin 18.3, just over 17.8.
+- The single-acid "spread" asked for (one reader, several bases) is large: 40-91 kJ/mol. A spread is not enough for copying, though. A copier needs complementarity, meaning each reader prefers its own letter, so the table above uses the stricter test.
+- With only 2 letters, the error formula's factor 3 becomes 1, which lowers ddG_min by RT ln 3 (0.7 kJ/mol at 77 K). That doesn't change any of these verdicts.
