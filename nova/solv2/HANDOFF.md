@@ -33,3 +33,12 @@ Resume steps (fresh container):
    d. `cd nova/solv2 && setsid nohup ./ckpt_loop.sh > logs/ckpt_loop.log 2>&1 < /dev/null &`
 5. Done so far: the P-O-C pre-complex barrier in HF is +7.7 kJ/mol (fails; threshold 134-144). B-N TS at -4.0 vs separated is tentative.
 6. Then: apply the calibration go/no-go, add the P-N and B-N verdicts to RESULTS.md, and write the final backbone-by-solvent summary.
+
+## RESUMED 15 Dec 22:35 UTC: unattended queue until Sun 20 Dec 12:00 UTC (this replaces the pause)
+The container restarted at 22:31, and everything resumed from checkpoints. ONE detached script now chains all the work:
+`cd nova/solv2 && setsid nohup ./queue.sh > logs/queue.out 2>&1 < /dev/null &` plus `setsid nohup ./ckpt_loop.sh ...` (push every 25 min).
+Lanes: (1) calibration opt -> dft -> report -> verdict (auto-writes the "not computable" line, or WAKE if it passes);
+(2) precx.py: P-N DFT scan -> HF_PA1_v2 TS; (3) B-N pre-complex (done) -> shared calibration opt; then the extension
+ext.py (trace-water hydrolysis of every link in 8 solvents + IL eps 10/12/15) in the free lanes; (4) xTB lane.
+Lock files in work/locks stop lanes from doubling up on a task. Problems write ~/WAKE. Log: logs/queue.log.
+The keep-awake is a Haiku subagent that waits on ~/WAKE.
