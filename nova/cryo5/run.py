@@ -49,8 +49,9 @@ def md_segments(w, start, method, T, total_ps, dump_fs, wall, nat, step=2.0, hma
                 chrg=chrg, restart_from=seg(k - 1, "rst") if k else None)
         if not (os.path.exists(os.path.join(w, "xtbmdok")) and os.path.exists(os.path.join(w, "mdrestart"))):
             raise RuntimeError(f"MD piece {k} failed")
-        if len(read_xyz_frames(os.path.join(w, "xtb.trj"), nat)) < round(ps / dps):
-            raise RuntimeError(f"MD piece {k} cut short")
+        if len(read_xyz_frames(os.path.join(w, "xtb.trj"), nat)) < round(ps / dps):   # "MD is unstable" exit
+            if step <= 0.5: raise RuntimeError(f"MD piece {k} unstable at step 0.5 fs")
+            step /= 2; hmass = 1; continue                                          # retry this piece, smaller step
         shutil.copy(os.path.join(w, "mdrestart"), seg(k, "rst")); os.replace(os.path.join(w, "xtb.trj"), seg(k, "trj"))
         el = time.time() - t0; ps_next = min(total_ps, max(dps, ps * target_s / max(el, 1.0)))
         save(seg(k, "json"), dict(ps=ps, wall_s=el, next_ps=ps_next)); done += ps; k += 1
