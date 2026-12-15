@@ -24,7 +24,7 @@ MOLS["H2B=NMe2"] = "[BH2-]=[N+](C)C"
 MOLS.update({  # round 2: S8 letter set, backbone links, S-S / P-S homolysis (radicals as (smiles, unpaired e))
  "Me3N": "CN(C)C", "Me3N-S": "C[N+](C)(C)[S-]",
  "Me2S": "CSC", "Me2S=S": "C[S+](C)[S-]", "MeSCN": "CSC#N", "MeSSCN": "CSSC#N",
- "Me3P=NMe": "CN=P(C)(C)C", "MeNSNMe": "CN=S=NC",
+ "Me3P=NMe": "CN=P(C)(C)C", "MeNSNMe": "C[N-][S+]=NC",
  "Me2P(O)NMe2": "CN(C)P(C)(C)=O", "Me2P(O)SNMe2": "CN(C)SP(C)(C)=O",
  "Me2P(O)NHMe": "CNP(C)(C)=O", "[Me2P(O)NMe]2S": "CN(SN(C)P(C)(C)=O)P(C)(C)=O",
  "MeS.": ("C[S]", 1), "MeSS.": ("CS[S]", 1), "MeSSS.": ("CSS[S]", 1), "MeS6Me": "CSSSSSSC",
@@ -60,7 +60,10 @@ RXNS = {  # name: (reactants{mol:coef}, products{mol:coef}); S8 in units of mole
 }
 def embed(smi, n=12):
     m = Chem.AddHs(Chem.MolFromSmiles(smi))
-    cids = AllChem.EmbedMultipleConfs(m, numConfs=n, randomSeed=7)
+    cids = list(AllChem.EmbedMultipleConfs(m, numConfs=n, randomSeed=7))
+    if not cids:  # e.g. sulfur diimide: distance geometry fails; retry from random coordinates
+        cids = list(AllChem.EmbedMultipleConfs(m, numConfs=n, randomSeed=7, useRandomCoords=True, maxAttempts=5000))
+    if not cids: raise RuntimeError("embedding failed: " + smi)
     res = AllChem.MMFFOptimizeMoleculeConfs(m, maxIters=2000) if AllChem.MMFFHasAllMoleculeParams(m) else AllChem.UFFOptimizeMoleculeConfs(m, maxIters=2000)
     best = min(range(len(res)), key=lambda i: res[i][1])
     return m, cids[best]
