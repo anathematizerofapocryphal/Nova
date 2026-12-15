@@ -65,3 +65,6 @@ principle" for the backbone, not a prediction for a nova solvent.
   Signal E -0.04, G -0.02, U +0.03 (CLEAR- means < 0.05; U is nearest the line). Same-sequence similarity was no
   higher than different-sequence similarity. Caveats: 298 K ALPB stand-in for the solvent, GFN-FF energies, short
   search (450 ps per run); the verdict is about "possible in principle" for this backbone, not a nova-solvent prediction.
+- 18:20 UTC: 23/64 done. Aminoborane L=12 acetonitrile complete (8/8, all 450 ps, no failures): CLEAR- in all three
+  weightings. Signal E -0.04, G +0.01, U +0.03. Same caveats as acetone. No chain breakage in acetonitrile, which backs
+  the call not to restrain the backbone (it has only happened in CH2Cl2 so far).
