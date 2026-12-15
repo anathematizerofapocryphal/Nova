@@ -2,32 +2,32 @@
 
 | reaction | GFN2 400 K | DFT 400 K | GFN2 500 K | DFT 500 K |
 |---|---|---|---|---|
-| PMe3 -> Me3P=S | -57.0 | -101.1 | -56.0 | -99.6 |
-| P(OMe)3 -> (MeO)3P=S | -11.7 | -105.5 | -8.5 | -101.8 |
-| P(NMe2)3 -> (Me2N)3P=S | -67.3 | -112.2 | -65.4 | -109.8 |
-| H3B.NMe3 B-H -> B-SH | -27.2 | -68.8 | -27.2 | -68.3 |
-| H2B=NMe2 B-H -> B-SH | -17.8 | -76.0 | -18.1 | -75.8 |
-| 2 Me2NH -> Me2NSNMe2 + H2S | 46.2 | 96.6 | 48.7 | 100.0 |
-| 2 Me2NH -> Me2NSSNMe2 + H2S | 43.6 | 98.5 | 47.7 | 104.1 |
-| MeSSMe -> MeSSSMe | -4.1 | -0.5 | -3.0 | 1.1 |
-| MeSSSMe -> MeSSSSMe | -2.0 | 0.5 | -1.5 | 1.5 |
-| Me3N -> Me3N+-S- (amine S-adduct) | 118.3 | 93.2 | 120.3 | 95.7 |
-| Me2S -> Me2S=S | 57.8 | 50.2 | 58.5 | 51.4 |
-| MeSCN -> MeSSCN | 11.9 | 19.6 | 12.6 | 20.8 |
-| 2 Me3P=NMe -> 2 Me3P=S + MeN=S=NMe | 54.6 | -40.8 | 49.3 | -48.4 |
-| P-N link: Me2P(O)NMe2 -> Me2P(O)-S-NMe2 | 61.0 | 69.2 | 61.7 | 70.4 |
-| N-H: 2 Me2P(O)NHMe -> [..NMe]2S + H2S | 59.0 | 104.4 | 65.3 | 111.7 |
-| homolysis MeS-SMe | 226.4 | 210.8 | 217.6 | 198.1 |
-| homolysis MeSS-SSMe | 118.4 | 69.8 | 106.4 | 53.9 |
-| homolysis MeSSS-SSSMe | 113.9 | 89.4 | 101.1 | 72.8 |
+| PMe3 -> Me3P=S | -57.0 | -102.5 | -56.0 | -101.5 |
+| P(OMe)3 -> (MeO)3P=S | -11.7 | -106.9 | -8.5 | -103.7 |
+| P(NMe2)3 -> (Me2N)3P=S | -67.3 | -113.6 | -65.4 | -111.7 |
+| H3B.NMe3 B-H -> B-SH | -27.2 | -70.3 | -27.2 | -70.3 |
+| H2B=NMe2 B-H -> B-SH | -17.8 | -77.4 | -18.1 | -77.8 |
+| 2 Me2NH -> Me2NSNMe2 + H2S | 46.2 | 93.7 | 48.7 | 96.2 |
+| 2 Me2NH -> Me2NSSNMe2 + H2S | 43.6 | 94.1 | 47.7 | 98.3 |
+| MeSSMe -> MeSSSMe | -4.1 | -1.9 | -3.0 | -0.8 |
+| MeSSSMe -> MeSSSSMe | -2.0 | -1.0 | -1.5 | -0.5 |
+| Me3N -> Me3N+-S- (amine S-adduct) | 118.3 | 91.7 | 120.3 | 93.8 |
+| Me2S -> Me2S=S | 57.8 | 48.8 | 58.5 | 49.5 |
+| MeSCN -> MeSSCN | 11.9 | 18.2 | 12.6 | 18.8 |
+| 2 Me3P=NMe -> 2 Me3P=S + MeN=S=NMe | 54.6 | -33.5 | 49.3 | -38.8 |
+| P-N link: Me2P(O)NMe2 -> Me2P(O)-S-NMe2 | 61.0 | 67.7 | 61.7 | 68.4 |
+| N-H: 2 Me2P(O)NHMe -> [..NMe]2S + H2S | 59.0 | 101.5 | 65.3 | 107.8 |
+| homolysis MeS-SMe | 226.4 | 222.4 | 217.6 | 213.6 |
+| homolysis MeSS-SSMe | 118.4 | 81.4 | 106.4 | 69.3 |
+| homolysis MeSSS-SSSMe | 113.9 | 101.0 | 101.1 | 88.2 |
 | S8 ring opening (triplet chain) | 144.5 | 122.9 | 140.8 | 119.1 |
-| homolysis Me2P(S)-SMe | 219.2 | 223.1 | 207.4 | 207.4 |
-| homolysis Me2B-SMe | 390.2 | 371.0 | 378.7 | 355.7 |
-| Me3N + S8 -> Me3N+-S8- (zwitterion) | 122.5 |  | 131.9 |  |
-| Me2NH + S8 -> Me2N-S8-H (neutral) | 31.4 |  | 41.2 |  |
-| 2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-] | 149.6 |  | 170.7 |  |
-| 3 Me2NH + S8 -> Me2NH.[Me2NH2+][Me2N-S8-] | 225.5 |  | 263.5 |  |
-| 2 MeNH2 + S8 -> [MeNH3+][MeNH-S8-] | 250.9 |  | 271.2 |  |
+| homolysis Me2P(S)-SMe | 219.2 | 234.7 | 207.4 | 222.9 |
+| homolysis Me2B-SMe | 390.2 | 382.7 | 378.7 | 371.2 |
+| Me3N + S8 -> Me3N+-S8- (zwitterion) | 122.5 | 205.4 | 131.9 | 214.8 |
+| Me2NH + S8 -> Me2N-S8-H (neutral) | 31.4 | 48.7 | 41.2 | 58.5 |
+| 2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-] | 149.6 | 191.7 | 170.7 | 212.7 |
+| 3 Me2NH + S8 -> Me2NH.[Me2NH2+][Me2N-S8-] | 225.5 | 135.1 | 263.5 | 173.2 |
+| 2 MeNH2 + S8 -> [MeNH3+][MeNH-S8-] | 250.9 | 360.6 | 271.2 | 380.9 |
 
 # delta of S-rich backbones (C5 coh protocol, proportional fit kp=1.082, Vm=1.784 V_vdW)
 
