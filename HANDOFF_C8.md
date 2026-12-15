@@ -22,3 +22,11 @@ principle" for the backbone, not a prediction for a nova solvent.
 ## Status
 - ~04:10 UTC 15 Dec: started, 64 L=12 runs queued, none finished.
 - 04:12 UTC: switched to run12_c8.py (L=20 on hold). The 3 mixPA files in res2/ are Container 1's, not mine.
+- 10:20 UTC: 7/64 finished, 4 failed (aminoborane CH2Cl2): apsbbbpbbspa r0 (md-fail 3) and r1 (md-fail 2),
+  pbpsbpbbabaa r0 (md-fail 9), pbabapassppp r1 (opt-fail 13). md-fail = "MD is unstable, emergency exit" in under 6 ps on
+  all 3 tries. opt-fail = every snapshot opt died with "ANC generation failed, not enough modes" (cause not checked; might
+  mean a distorted or broken structure, unconfirmed). Checkpoints are kept, so a failed run resumes where it stopped.
+  Decision: keep the queue going unchanged, and after the L=12 pass run the failed tasks once more through
+  unchanged pipe2.run (a retry may fail the same way if xtb's MD is deterministic; not tested). Asked Container 1 how it
+  handles these, so both branches treat failures the same way. Note: with both apsbbbpbbspa replicates failed,
+  aminoborane/CH2Cl2 cannot get a verdict (analyze.py needs 2 replicates for all 4 sequences).
