@@ -25,14 +25,16 @@ def rx(name):
     return [(l.split()[0], tuple(float(v) for v in l.split()[1:4])) for l in L[2:2 + n]]
 
 
-def energies(atoms, ghost=()):
+def energies(atoms, ghost=(), b3=True):
     at = [("X-" + s if i in ghost else s, x) for i, (s, x) in enumerate(atoms)]
     mol = gto.M(atom=at, basis="def2-tzvp", verbose=0)
     mf = scf.RHF(mol).density_fit(); mf.conv_tol = 1e-9; mf.kernel()
     pt = mp.MP2(mf).density_fit(); pt.kernel()
     eos, ess = pt.e_corr_os if hasattr(pt, "e_corr_os") else None, pt.e_corr_ss if hasattr(pt, "e_corr_ss") else None
-    k = dft.RKS(mol).density_fit(); k.xc = "b3lyp"; k.disp = "d3bj"; k.conv_tol = 1e-9
-    return dict(mp2=mf.e_tot + pt.e_corr, scs=(mf.e_tot + 1.2 * eos + ess / 3) if eos is not None else None, b3=k.kernel())
+    r = dict(mp2=mf.e_tot + pt.e_corr, scs=(mf.e_tot + 1.2 * eos + ess / 3) if eos is not None else None, b3=None)
+    if b3:
+        k = dft.RKS(mol).density_fit(); k.xc = "b3lyp"; k.disp = "d3bj"; k.conv_tol = 1e-9; r["b3"] = k.kernel()
+    return r
 
 
 def split(adduct, acid_el):
@@ -41,7 +43,7 @@ def split(adduct, acid_el):
     c = next(i for i, a in enumerate(s) if a == acid_el)
     acid = {c}
     for i in range(len(s)):
-        if i != c and np.linalg.norm(X[i] - X[c]) < (1.75 if acid_el == "B" else 2.15) and s[i] not in ("N", "P"):
+        if i != c and np.linalg.norm(X[i] - X[c]) < (1.75 if acid_el == "B" else 2.15) and s[i] not in ("N", "P", "O", "S"):
             acid.add(i)
     for i in list(acid):
         if i != c:

@@ -32,18 +32,27 @@ def G(D, s, c):
     return (D[s]["E_tz"] + D[s]["dpcm"][c] + D[s]["G_rrho"][c]) * H2KJ + R * T * math.log(0.0831446 * T)   # 1 M each
 
 
+MP2 = os.path.join(HERE, "mp2corr")
+
+
+def corr(k):
+    """CP-MP2/TZVP minus B3LYP-D3 binding (mp2_corr.py); 0 if not computed. Set USE_MP2=0 to switch off."""
+    f = os.path.join(MP2, k + ".json")
+    return json.load(open(f))["corr"] if os.environ.get("USE_MP2", "1") == "1" and os.path.exists(f) else 0.0
+
+
 def dG_diss(D, a, b, c, k=None):
     k = k or f"{b}-{a}"
     if not all(x in D for x in (a, b, k)):
         return None
-    return G(D, a, c) + G(D, b, c) - G(D, k, c)
+    return G(D, a, c) + G(D, b, c) - G(D, k, c) + corr(k)
 
 
 def dH_gas(D, a, b, k=None):
     k = k or f"{b}-{a}"
     if not all(x in D for x in (a, b, k)):
         return None
-    return (D[a]["E_tz"] + D[b]["E_tz"] - D[k]["E_tz"] + D[a]["H_rrho_298"] + D[b]["H_rrho_298"] - D[k]["H_rrho_298"]) * H2KJ
+    return (D[a]["E_tz"] + D[b]["E_tz"] - D[k]["E_tz"] + D[a]["H_rrho_298"] + D[b]["H_rrho_298"] - D[k]["H_rrho_298"]) * H2KJ + corr(k)
 
 
 def windows():
@@ -78,7 +87,7 @@ if __name__ == "__main__":
     print("windows (kJ/mol):")
     for c, w in W.items():
         print(f"  {SOLV[c]:11s} floor_slow {w['floor_slow']:5.1f}  floor_fast {w['floor_fast']:5.1f}  ceil_perm {w['ceil_perm']:5.1f}  ddG_min {w['ddG_min']:4.1f}")
-    print("\npair            dH298gas " + " ".join(f"{SOLV[c]:>11s}" for c in SOLV))
+    print("\n(MP2-corrected where cold/mp2corr has the pair: marked +mp2)\npair            dH298gas " + " ".join(f"{SOLV[c]:>11s}" for c in SOLV))
     for a in Dv.ACID:
         for b in Dv.BASE:
             k = f"{b}-{a}"; h = dH_gas(D, a, b)
@@ -89,7 +98,7 @@ if __name__ == "__main__":
                 g = dG_diss(D, a, b, c); w = W[c]; row.append(g)
                 tags.append("perm" if g > w["ceil_perm"] else "IN" if g >= w["floor_slow"] else "in*" if g >= w["floor_fast"] else "weak")
             res["pairs"][k] = dict(dH298gas=h, dG={c: g for c, g in zip(SOLV, row)}, tag=dict(zip(SOLV, tags)), nimag=D[k]["nimag"])
-            print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else ""))
+            print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + ("  +mp2" if corr(k) else ""))
     for k in sorted(D):
         if "-" not in k or k in res["pairs"]:
             continue
@@ -99,7 +108,7 @@ if __name__ == "__main__":
         row = [dG_diss(D, a, b, c, k) for c in SOLV]
         tags = ["perm" if g > W[c]["ceil_perm"] else "IN" if g >= W[c]["floor_slow"] else "in*" if g >= W[c]["floor_fast"] else "weak" for g, c in zip(row, SOLV)]
         res["pairs"][k] = dict(dH298gas=h, dG=dict(zip(SOLV, row)), tag=dict(zip(SOLV, tags)), nimag=D[k]["nimag"], bulky=True)
-        print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + "  (bulky)")
+        print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + ("  +mp2" if corr(k) else "") + "  (bulky)")
     print("\nIN = above floor_slow and below ceil_perm; in* = only above floor_fast (needs fast ligation); perm = permanent")
     for c in SOLV:
         M = {(a, b): dG_diss(D, a, b, c) for a in Dv.ACID for b in Dv.BASE}

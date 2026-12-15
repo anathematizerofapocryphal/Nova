@@ -20,3 +20,4 @@ Tasks 1-5 in the coordinator's message: validation, then window screen, steric v
 - Steric variants were chosen from known Brown F-strain chemistry before the screen finished, so no turn is needed later: cold/dative_bulky.py, 14 adducts, best of 6 conformers.
 - Detached chain (cold/chain.sh): after dative.py it runs the bulky queue, then writes cold/summary_dative.txt and pushes.
 - Push loop is detached (scratchpad/pushloop.sh, every 15 min). There is one 2-h keep-awake that pushes when it ends.
+- 06:35 Validation: the B3LYP composite underbinds Me3N-BMe3 by 21.6 kJ/mol. CP-MP2/TZVP is within 3 kJ/mol on both pairs, so it is adopted as a per-pair correction (cold/mp2_corr.py, applied by dative_window.py). chain2.sh (detached) waits for chain.sh, runs the MP2 queue on 4 workers, then writes summary_dative.txt (corrected) and summary_dative_b3only.txt.
