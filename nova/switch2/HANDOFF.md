@@ -11,3 +11,5 @@
    `python energy.py report` and `python carbamate.py report`.
 5. Still to do after the queues: ts_opt barriers for the 2 best currencies (use the checkpointed nova/acn/ts_opt.py
    from main, commit 7be06d7), then fill in RESULTS.md. Keep two 2-hour keep-awake background tasks running, offset by about 1 h.
+
+- 15 Dec 04:35 (coordinator token rule): ONE keep-awake only (`sleep 7140; cd /home/user/nova_repo && git add nova/switch2 && git commit -qm checkpoint >/dev/null; git push -q origin ws4-switch`, bg, timeout 7200000). push_ckpt.sh runs detached: `(setsid nohup ./push_ckpt.sh >> logs/push.log 2>&1 &)`.
