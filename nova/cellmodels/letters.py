@@ -17,6 +17,10 @@ CAND = {  # name: (SMILES, donor type)
  "acetone": ("CC(C)=O", "O carbonyl"), "Me2SO sulfoxide": ("CS(C)=O", "O/S"), "MeCN nitrile": ("CC#N", "N nitrile"),
  "MeSSMe disulfide": ("CSSC", "soft S"), "Me2Se selenoether": ("C[Se]C", "soft Se"), "tBu (none)": ("CC(C)(C)C", "none"),
  "Me3B borane (Lewis acid)": ("CB(C)C", "acceptor"), "Me2NCN cyanamide": ("CN(C)C#N", "N nitrile"),
+ "Me3As arsine": ("C[As](C)C", "soft As"), "Et2S thioether2": ("CCSCC", "soft S"), "THT tetrahydrothiophene": ("C1CCSC1", "soft S"),
+ "Et2O ether2": ("CCOCC", "hard O"), "THF": ("C1CCOC1", "hard O"), "Et3N amine2": ("CCN(CC)CC", "N sigma"),
+ "quinuclidine": ("C1CN2CCC1CC2", "N sigma"), "Me2NEt amine3": ("CCN(C)C", "N sigma"), "MeOtBu ether3": ("COC(C)(C)C", "hard O"),
+ "cyclopentyl (none)": ("C1CCCC1", "none"), "neopentane2 (none)": ("CCC(C)(C)C", "none"), "Me2PEt phosphine2": ("CCP(C)C", "soft P"),
 }
 def geom(smi, wd):
     m = Chem.AddHs(Chem.MolFromSmiles(smi)); AllChem.EmbedMolecule(m, randomSeed=7)

@@ -91,3 +91,18 @@ Search: four letters from four different reader classes (soft donor / N donor / 
 - The letters are told apart by hard/soft character, not polarity: soft S/P/Se suit Cu(I), N donors Zn, O donors Mg/Ca, and the no-donor letter is read by its absence.
 - **Real-life risk in NH3:** at 35 M, NH3 is itself a strong N donor. Ether O and trimethylamine may never displace it from Zn or Mg, so the readout discrimination could collapse. Container 3 should test these letters (readout2 or the NH3 readout) before they are adopted.
 - Caveat: SMD at 77-111 K is outside its parameter range.
+
+## Proofreading trade-off (proofread.py)
+- One kinetic-proofreading stage halves the reader ddG needed: NH3 240 K, L = 2-16k drops from 22-26 to 11-13 kJ/mol.
+- It costs an extra activated monomer per letter, so the total drive per link rises from 32-40 to 48-58 kJ/mol. Two stages: 8-9 kJ/mol ddG, 56-67 kJ/mol drive.
+- **Design choice:** strong readers with a modest currency, or weak readers with a strong currency (the top of container 4's -25 to -60 window).
+
+## Letter screen round 2 (32 candidates, 14 Dec late)
+B3LYP/def2-SVP SMD on GFN2 geometries. Me2PEt failed (worker died); Me3P already covers phosphines.
+Best 4-class sets (spread of solvation free energy, in RT at that solvent's T):
+- NH3 240 K: Me2S, MeOtBu, cyclopentyl, Me2NEt = 0.3 RT (-8.7, -8.3, -8.2, -8.9 kJ/mol). Was 2.3 RT.
+- S8 400 K: MeOtBu, Me3N, MeSCN, isobutyl = 0.2 RT
+- CO2 0.7, C2H6 1.1, CH4 1.6, N2 2.0 RT (N2 was 3.0)
+Caveats: 0.7 kJ/mol spread is far below SMD error (2-4 kJ/mol), and picking the best 4 of 32 by
+spread flatters the result. Realistic spread is about 1-2 RT. Free-letter solvation only, not in a chain.
+Conclusion: letter property constancy is achievable in NH3, CO2, alkanes and S8. It is no longer a limiting factor; N2 is still the worst.
