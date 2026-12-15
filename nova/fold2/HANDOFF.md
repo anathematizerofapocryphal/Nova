@@ -12,3 +12,8 @@
    from scratch (CREST cannot resume mid-run; one L=12 run is about 4 h).
 4. `python analyze.py` prints the signal table. RESULTS.md has method, caveats and the REVIEW_14Dec fixes.
 Known issue: on AVX-512 hosts the static CREST needs OPENBLAS_CORETYPE=Haswell (run.py sets it).
+
+## Decisions log
+- 15 Dec 04:40 UTC: one keep-awake (background `sleep 7140` that commits+pushes on exit), not two. Why: weekly token
+  budget (45% used, ~1%/day per session); each keep-awake end costs a turn. Risk accepted: after a reset the cores may sit
+  idle until the 3-hourly keeper relaunches pipe2 (resets lose at most one ~12-min stage per worker).
