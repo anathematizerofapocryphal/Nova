@@ -117,10 +117,10 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | mono_phosphazene | -17.2 | -18.5 | -18.1 | -19.3 | -10.1 | -22.8 | 4.2 | 5.6 |
 | mono_phosphoramidate | -21.9 | -23.8 | -23.5 | -25.0 | -16.7 | -34.1 | 10.3 | 12.1 |
 | mono_thiazyl_phos | -21.4 | -24.0 | -23.8 | -25.0 | -16.5 | -40.1 | 16.1 | 18.7 |
-| tet_aminoborane.partial | -56.0 | -66.0 | -67.6 | - | - | - | - | - |
+| tet_aminoborane.partial | -56.0 | -66.0 | -67.6 | -65.5 | - | - | - | - |
 | tet_mixPA_BN_one.partial | - | - | - | - | - | - | - | - |
 | tet_phosphazene.partial | -43.4 | -49.4 | - | - | - | - | - | - |
-| tet_phosphoramidate.partial | -60.7 | -68.7 | -69.2 | - | - | - | - | - |
+| tet_phosphoramidate.partial | -60.7 | -68.7 | -69.2 | -70.9 | - | - | - | - |
 | tet_thiazyl_phos.partial | - | - | - | - | - | - | - | - |
 
 ## Explicit-solvent GFN-FF MD (8-mer, 400 ps, droplet in a soft spherical wall; stats over last 300 ps)
