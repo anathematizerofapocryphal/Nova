@@ -102,6 +102,7 @@ delta from the proportional fit plus the apolar-polymer bias +0.8 MPa^0.5 (mean 
 | A2_carbosilane | 119 | 16.3 | 0.62 | 0.55 | 1.21 | **0.39** | 1.46-3.15 | 1.69 |
 | A3_silane | 113 | 17.0 | 0.80 | 0.69 | 1.04 | **0.47** | 1.84-3.60 | 1.78 |
 | A4_vinyl | 108 | 17.7 | 0.99 | 0.85 | 0.93 | 0.57 | 2.23-4.05 | 1.88 |
+| A6_phosphinoborane | 136 | 17.5 | 0.93 | 0.80 | 0.96 | 0.53 | 2.10-3.91 | 1.85 |
 
 ## SMD (B3LYP/def2-SVP, GFN2 gas geometry) solvation free energy gas->solvent, kJ/mol (1 M -> 1 M)
 N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic (CDS) terms were fitted at 298 K, so at 77-111 K they are extrapolated by about 200 K, and S8 (n 1.87, surface tension 86 mN/m) lies outside the SMD training set.
