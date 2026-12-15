@@ -4,12 +4,13 @@ delta = sqrt(kp E_int / V), kp 1.082, V = 1.784 V_vdW, apolar-polymer bias +0.84
 ## Test 1: validation on fluorinated / silylated references
 | ref | delta calc (+bias) | delta exp (range) | error |
 |---|---|---|---|
-| C6F14 | pending | 12.1 (11.9-12.3) | |
-| TMS | pending | 12.4 (12.2-12.7) | |
-| neopentane | pending | 12.9 (12.7-13.1) | |
-| PIB | pending | 16.0 (15.8-16.5) | |
-| PFPE | pending | 12.5 (12.0-13.0) | |
+| C6F14 | 11.7 | 12.1 (11.9-12.3) | -0.4 |
+| TMS | 15.2 | 12.4 (12.2-12.7) | +2.8 |
+| neopentane | 13.8 | 12.9 (12.7-13.1) | +0.9 |
+| PIB | 14.1 | 16.0 (15.8-16.5) | -1.9 |
+| PFPE | 12.1 | 12.5 (12.0-13.0) | -0.4 |
 | FSi | pending | 19.6 (18.5-20.0) | |
+rms 1.59 over 5 refs. Class corrections applied (scaled by the volume fraction of F- or Si-bearing groups): fluoro +0.00, silyl -2.77 MPa^0.5 (applied only if |mean error| > 0.5).
 
 ## Solvents
 | liquid | V cm3/mol | delta |
