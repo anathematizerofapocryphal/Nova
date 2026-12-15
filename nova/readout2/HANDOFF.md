@@ -38,6 +38,11 @@ Decisions (C10, with reasons):
   days for all 23. Switched the geometry step to GAU_LOOSE criteria and grid level 3, with assert_convergence off
   (geomeTRIC otherwise raises at maxsteps and the job is lost). The energies still come from the TZVP/grid-4 single
   point, so the effect on dG should be ~1 kJ/mol. The running opts resumed from opt_last.npy. Revised estimate: ~1-1.5 days.
+- 12:45 UTC, coordinator cut the set to 7: Zn in SO2 (parent, acetate, imidazole, AcOH) and Mg in H2S (parent, HS-,
+  MeS-). SO2 Ca/Mg (and the k2 test) plus H2S Ca are dropped and are to be reported as VOID-untested (SO2 is no longer a
+  lead solvent). The started C:H2S:Ca:HS- opt was discarded.
+- Next, once the 7 are done: offer the free cores to C5 (session_019c1vskiUDdu4UeMunVZhDH) for its Test 2(b) DFT dimer
+  energies. Take it only if C5 agrees and sends a job list.
 - In the analysis, ligand loss at the DFT geometry is reported as LABILE (for Ca/H2S it may be real), not VOID.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)

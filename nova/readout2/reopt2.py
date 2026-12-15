@@ -14,9 +14,10 @@ import readout as R
 import readout2 as r2
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out_dft"); os.makedirs(OUT, exist_ok=True)
 
-SO2 = [f"C:SO2:{M}:{L}" for M in ("Mg", "Zn", "Ca") for L in ("S", "acetate", "imidazole", "AcOH")] + ["C:SO2:Mg:S:k2"]
-H2S = [f"C:H2S:Ca:{L}" for L in ("S", "acetate", "MeS-", "imidazole", "HS-", "AcOH", "MeSH")] + \
-      ["C:H2S:Mg:S", "C:H2S:Mg:HS-", "C:H2S:Mg:MeS-"]
+# Set cut by the coordinator (15 Dec 12:44): keep Zn in SO2 and Mg-HS-/MeS- in H2S (likely readers). SO2-Ca/Mg (incl. the
+# k2 test) and H2S-Ca are dropped and reported as VOID-untested. The k2 start builder is kept in start() for later use.
+SO2 = [f"C:SO2:Zn:{L}" for L in ("S", "acetate", "imidazole", "AcOH")]
+H2S = ["C:H2S:Mg:S", "C:H2S:Mg:HS-", "C:H2S:Mg:MeS-"]
 
 
 def start(name):

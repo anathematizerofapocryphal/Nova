@@ -62,7 +62,8 @@ now applies (VOID = metal CN more than 1 away from nominal, or an SO2 that no lo
   MeSH), SO2 for Cu, and HF for Ca (all FORMAL).
 - Reader-speed rows (section 3) exist only for H2S, and their spans (days to 1e41 yr) mostly show that bare anions in
   eps 9.3 stick far beyond the window. Do not read anything into them beyond that.
-- Proposed fix (awaiting coordinator): DFT re-optimisation like cu2fix (M06-2X/def2-SVP + PCM, geomeTRIC), starting
+- Fix in progress (15 Dec): reopt2.py re-optimises only SO2–Zn and H2S–Mg (HS-, MeS-, parent) at DFT. The coordinator
+  dropped SO2–Ca/Mg and H2S–Ca, which stay VOID-untested. Original proposal: DFT re-optimisation like cu2fix (M06-2X/def2-SVP + PCM, geomeTRIC), starting
   SO2 from an η1-O geometry, for the VOID parents and complexes. That is about 20 species and roughly 40–60 core-h.
 
 ## 3. Reader speed and error per solvent
