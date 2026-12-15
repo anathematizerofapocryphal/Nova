@@ -129,7 +129,8 @@ def contact_bonds(S, X, own, scale=1.15):
 
 def task_md(fam, seq, solv, seed, wd):
     T, rho, comp = SOLV_MD[solv]
-    m, bb, smi = build(fam, seq)
+    if fam == "eng": from eng import build_eng8; m, bb, smi = build_eng8(seq)
+    else: m, bb, smi = build(fam, seq)
     p = AllChem.ETKDGv3(); p.randomSeed = 11 + seed; AllChem.EmbedMolecule(m, p)
     syms = [a.GetSymbol() for a in m.GetAtoms()]; X = m.GetConformer().GetPositions()
     w = os.path.join(wd, "md"); os.makedirs(w, exist_ok=True)
@@ -262,20 +263,24 @@ def task_rx(fam, solv, wd):
 
 
 def tasks():
+    """ordered by value (coordinator 15 Dec 22:31): engineered cold-liquid designs first, then the rest of the original
+    deliverable, then explicit-solvent MD of shell designs, then replicas"""
+    from eng import ENG, REFS, MDX, dim_pairs
     sol = list(CALIB) + [k for k in LETTERS if k != "L_p_acetonitrile"] + \
           [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
-    T = [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]   # polymers first: they decide the delta extrapolation
+    T = [f"coh:ref:{k}" for k in REFS]
+    E, D = [f"coh:eng:{k}" for k in ENG], [f"dim:{a}:{b}" for a, b in dim_pairs()]
+    for i in range(len(E)): T += [E[i]] + D[3 * i:3 * i + 3]
+    T += D[3 * len(E):]
+    T += [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]
     MDS = [(f, q, s) for s in SOLV_MD for f in ("phosphoramidate", "aminoborane") for q in ("aaaaaaaa", "apbsapbs")]
     T += [f"md:{f}:{q}:{s}:0" for f, q, s in MDS]
     smd = list(LETTERS) + [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
     T += [f"smd:{s}" for s in smd]
+    T += [f"mdx:{k}:{s}:0" for s in ("CH4", "N2", "C2H6", "CO2") for k in MDX]
     T += [f"rx:{f}:{s}" for s in ("CO2", "S8", "LiKNO3") for f in FAMS]
-    from eng import ENG, REFS, dim_pairs       # engineered cold-liquid backbones (15 Dec 11:20), before the seed-1 replicas
-    T += [f"coh:ref:{k}" for k in REFS]
-    E, D = [f"coh:eng:{k}" for k in ENG], [f"dim:{a}:{b}" for a, b in dim_pairs()]
-    for i in range(max(len(E), len(D))): T += E[i:i + 1] + D[3 * i:3 * i + 3] if i < len(E) else D[3 * i:3 * i + 3]
-    T += D[3 * max(len(E), 1):] if 3 * len(E) < len(D) else []
     T += [f"md:{f}:{q}:{s}:1" for f, q, s in MDS]
+    T += [f"mdx:{k}:{s}:1" for s in ("CH4", "N2") for k in MDX]
     return T
 
 
@@ -290,7 +295,7 @@ def init(sem):
 
 
 def run(t):
-    if os.path.exists(fname(t)): return t, "skip"
+    if os.path.exists(fname(t)) or os.path.exists(fname(t)[:-5] + ".skip"): return t, "skip"
     if t.startswith(("smd:", "dim:")):
         SEM.acquire()                       # at most 3 DFT processes at once (16 GB container)
     try: return _run(t)
@@ -306,6 +311,7 @@ def _run(t):
         elif k == "md": d = task_md(a[0], a[1], a[2], int(a[3]), wd)
         elif k == "smd": d = task_smd(":".join(a), wd)
         elif k == "rx": d = task_rx(a[0], a[1], wd)
+        elif k == "mdx": d = task_md("eng", ":".join(a[:3]), a[3], int(a[4]), wd)
         elif k == "dim":
             import eng, common; d = eng.task_dim(a[0], a[1], wd, RES, common)
         d["task"] = t; d["wall_s"] = time.time() - t0
@@ -313,14 +319,18 @@ def _run(t):
         import shutil; shutil.rmtree(wd, ignore_errors=True)   # scratch rule: delete work dir after each task
         return t, f"ok {time.time() - t0:.0f}s"
     except Exception:
-        open(os.path.join(RES, t.replace(":", "_") + ".err"), "w").write(traceback.format_exc())
+        e = os.path.join(RES, t.replace(":", "_") + ".err")
+        if os.path.exists(e): open(e[:-4] + ".skip", "w").write("failed twice\n")   # retry once, then skip
+        open(e, "a").write(traceback.format_exc())
         return t, "ERR"
 
 
 if __name__ == "__main__":
     os.makedirs(RES, exist_ok=True)
     only = sys.argv[2] if len(sys.argv) > 2 else None
-    T = [t for t in tasks() if not os.path.exists(fname(t)) and (only is None or t.startswith(only))]
+    T = [t for t in tasks() if not os.path.exists(fname(t)) and not os.path.exists(fname(t)[:-5] + ".skip")
+         and (only is None or t.startswith(only))]
+    if not T: print(time.strftime("%H:%M"), "QUEUE EMPTY", flush=True)
     from multiprocessing import BoundedSemaphore
     sem = BoundedSemaphore(3)
     with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else os.cpu_count(), initializer=init, initargs=(sem,),

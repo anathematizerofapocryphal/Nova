@@ -30,6 +30,21 @@ def design(bb, shell, lv):
     Y = L if lv == "L4" else [L[0], sh, L[1], sh]
     return "[CH3:4]" + "".join(BB[bb].format(X=sh, Y=y) for y in Y) + "[CH3:4]"
 
+def design8(key):
+    """8-mer of a design (unit pattern repeated twice) for explicit-solvent MD"""
+    bb, shell, lv = key.split(":"); sh = mapped(SHELLS[shell], 2); L = [mapped(r, 3) for r in LET]
+    Y = (L if lv == "L4" else [L[0], sh, L[1], sh]) * 2
+    return "[CH3:4]" + "".join(BB[bb].format(X=sh, Y=y) for y in Y) + "[CH3:4]"
+
+def build_eng8(key):
+    """(mol with Hs, [(residue, backbone atom idx)], smiles) like foldscreen.build, for task_md"""
+    smi = design8(key); m = Chem.AddHs(Chem.MolFromSmiles(smi))
+    bbat = [a.GetIdx() for a in m.GetAtoms() if a.GetAtomMapNum() == 1]; per = len(bbat) // 8
+    return m, [(k // per, i) for k, i in enumerate(bbat)], smi
+
+MDX = [f"{bb}:{FLUORO.get(bb, 'TFP') if s == 'F' else 'SiMe3'}:L4" for bb in
+       ("phosphazene", "siloxane", "carbosilane", "silane", "phosphinoborane", "phosphoramidate") for s in ("SiMe3", "F")]
+
 ENG = {}
 for bb in BB:
     F = FLUORO.get(bb, "TFP")

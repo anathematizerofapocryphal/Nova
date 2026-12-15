@@ -42,3 +42,14 @@ Design-task plan, still to write (analysis):
    and a message to the coordinator of 5 lines or fewer.
 Scheduled task trig_01ERe5xZ1DQh6MACf9fEfZEE (3-hourly check) was disabled for the pause: re-enable it on resume.
 A detached push loop (pushloop.sh, nohup) keeps pushing results until the container is reclaimed.
+
+## RESUMED 15 Dec 22:35 (coordinator: keep cores busy until Sun 20 Dec 12:00 UTC with almost no Claude turns)
+- queue.sh (detached, setsid) supervises run.py, relaunching it when it stops; each relaunch is one retry pass, and a second failure writes res/<task>.skip.
+  It pushes every 30 min (ckpt, tables.md, tables_eng.md) and writes ~/WAKE on: queue empty, 4 failures in a row, or disk > 90%.
+  After fixing a WAKE cause: append "--- reset" to run.log, delete ~/WAKE, relaunch the Haiku keep-awake subagent.
+- Queue order (run.py tasks()): coh:ref x6 -> coh:eng x34 interleaved with dim x90 -> leftovers of the original deliverable ->
+  mdx (8-mer shell designs, 12 designs x CH4/N2/C2H6/CO2, explicit solvent, 400 ps) -> rx x15 -> md seed 1 x28 -> mdx seed 1 (CH4, N2).
+  This is roughly 330 core-h, about 85 h on 4 cores.
+- eng_analyze.py (run at every push) gives the scripted Tests 1-3: ref validation with class corrections, l12 calibration, design table
+  with L2-L4 interpolation, top-3 per liquid incl. Titan mixtures, and mdx table. Final ranking prose: Sunday.
+- Test 2(a): a Haiku subagent writes lit_l12.md. Keep-awake: a Haiku subagent loop (~11 h per launch); the 3-hourly scheduled task stays disabled.
