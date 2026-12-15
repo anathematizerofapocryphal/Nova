@@ -109,19 +109,22 @@ def lnx(sol, sv, lna=0.0, fh=False, l12=None):
     r = sol["Vm"] / s["V"]; lnphi = lna + (r - 1) - r * s["V"] * chi_v   # Flory-Huggins, dilute solute
     return lnphi + np.log(s["V"] / sol["Vm"])
 
+ST = [k for k in S if not k.startswith("NH3")]   # regular solution can't handle H-bonding: no NH3 column (review item 11)
 SOLS = [k for k in coh if not k[4:] in CALIB and not k.startswith("coh_poly_")]
 p(); p("## Estimated mole-fraction solubility, log10 x (regular solution + per-solvent l12; amorphous solute a=1 / "
        "crystalline a from Walden rule with Tm=350 K; l12 range per solvent as listed above)")
+p("The crystalline numbers are ILLUSTRATIVE only: Tm = 350 K is assumed for every solute, not measured. "
+  "NH3 is left out: regular-solution theory cannot handle H-bonding.")
 p(f"Each cell: x at the high..low l12 of that solvent, amorphous / crystalline. delta from the {MODEL} fit; "
   "delta_lin / delta_prop give both extrapolations.")
-p("| solute | M | V_m | delta | delta_lin / delta_prop | rho g/cm3 | " + " | ".join(S) + " |"); p("|---" * (6 + len(S)) + "|")
+p("| solute | M | V_m | delta | delta_lin / delta_prop | rho g/cm3 | " + " | ".join(ST) + " |"); p("|---" * (6 + len(ST)) + "|")
 tab = {}
 for k in SOLS:
     name = k[4:]; pr = props(name)
     if not pr: continue
     cells = []
-    for sv, s in S.items():
-        lnac = min(0.0, -56.5 / R * (350 - s["T"]) / s["T"] * 1)
+    for sv in ST:
+        s = S[sv]; lnac = min(0.0, -56.5 / R * (350 - s["T"]) / s["T"] * 1)
         x1, x2 = lnx(pr, sv) / np.log(10), lnx(pr, sv, lnac) / np.log(10)
         tab[(name, sv)] = (x1, x2, lnx(pr, sv, 0.0, True) / np.log(10))
         xp = lnx(pr, sv, 0.0, l12=L12USE[sv][1]) / np.log(10); xo = lnx(pr, sv, 0.0, l12=L12USE[sv][0]) / np.log(10)
@@ -130,15 +133,18 @@ for k in SOLS:
     p(f"| {name} | {pr['M']:.0f} | {pr['Vm']:.0f} | {pr['delta']:.1f} | {pr['delta_lin']:.1f} / {pr['delta_prop']:.1f} | "
       f"{pr['rho']:.2f} | " + " | ".join(cells) + " |")
 p(); p("Flory-Huggins variant (amorphous solute), log10 x:")
-p("| solute | " + " | ".join(S) + " |"); p("|---" * (1 + len(S)) + "|")
+p("| solute | " + " | ".join(ST) + " |"); p("|---" * (1 + len(ST)) + "|")
 for k in SOLS:
     name = k[4:]
-    if (name, "NH3 240K") in tab: p(f"| {name} | " + " | ".join(f"{max(tab[(name, sv)][2], -99):.1f}" for sv in S) + " |")
+    if (name, ST[0]) in tab: p(f"| {name} | " + " | ".join(f"{max(tab[(name, sv)][2], -99):.1f}" for sv in ST) + " |")
 
 # ---------------- 4. SMD ----------------
 smd = ld("smd_*.json")
 if smd:
     p(); p("## SMD (B3LYP/def2-SVP, GFN2 gas geometry) solvation free energy gas->solvent, kJ/mol (1 M -> 1 M)")
+    p("N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic (CDS) terms were fitted at "
+      "298 K, so at 77-111 K they are extrapolated by about 200 K, and S8 (n 1.87, surface tension 86 mN/m) lies outside "
+      "the SMD training set.")
     sv = list(SMD); p("| solute | " + " | ".join(sv) + " | dG(NH3->CH4) | dG(NH3->N2) |"); p("|---" * (3 + len(sv)) + "|")
     for k, d in smd.items():
         g = d["dG_smd_kJ"]; f = lambda x: "-" if x is None else f"{x:.1f}"
@@ -164,6 +170,8 @@ if md:
 rx = ld("rx_*.json")
 if rx:
     p(); p("## GFN2-xTB reactive MD (4-mer apbs, ~150 solvent atoms, 10 ps, 1 fs, no SHAKE)")
+    p("10 ps at these temperatures only samples barriers below about 60-70 kJ/mol. An empty row means "
+      "'no fast reaction', not 'stable'.")
     p("| backbone | solvent | T | ps | heavy-atom bonds broken | heavy-atom bonds formed | X-H changes (broken/formed) |")
     p("|---|---|---|---|---|---|---|")
     for d in rx.values():
