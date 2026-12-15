@@ -98,6 +98,8 @@ Flory-Huggins variant (amorphous solute), log10 x:
 delta from the proportional fit plus the apolar-polymer bias +0.8 MPa^0.5 (mean of PE and PDMS; the polar polymers read 1.4-4.8 low, so a polar link would be underestimated). Flory-Huggins chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT with l12 0.02 (CH4, C2H6), 0.16 (CO2), 0.02-0.10 (N2); no entropic 0.34 term. Pass: chi < 0.5 (**bold**). Uncertainty on delta is about +-1.5, i.e. chi +-0.3 to 0.6 in these solvents.
 | backbone | E_int | delta | CH4 111K | CH4 94K | C2H6 94K | C2H6 184K | N2 77K | CO2 250K |
 |---|---|---|---|---|---|---|---|---|
+| A1_siloxane | 128 | 17.5 | 0.95 | 0.82 | 0.95 | 0.55 | 2.15-3.96 | 1.86 |
+| A2_carbosilane | 119 | 16.3 | 0.62 | 0.55 | 1.21 | **0.39** | 1.46-3.15 | 1.69 |
 | A3_silane | 113 | 17.0 | 0.80 | 0.69 | 1.04 | **0.47** | 1.84-3.60 | 1.78 |
 | A4_vinyl | 108 | 17.7 | 0.99 | 0.85 | 0.93 | 0.57 | 2.23-4.05 | 1.88 |
 
@@ -120,7 +122,9 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 ## Explicit-solvent GFN-FF MD (8-mer, 400 ps, droplet in a soft spherical wall; stats over last 300 ps)
 | backbone | seq | solvent | T | seeds | Rg A (sd) | Rg start->end | nonlocal contacts | solvent CN/heavy atom | frac heavy atoms w/o solvent | COM offset/R | max bond A |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| aminoborane | aaaaaaaa | CH4 | 111 | 1 | 4.3 (0.1) | 4.3->4.3 | 12.6 | 3.5 | 0.03 | 0.11 | 1.66 |
 | phosphoramidate | aaaaaaaa | CH4 | 111 | 1 | 5.0 (0.3) | 5.5->4.9 | 27.5 | 3.3 | 0.03 | 0.10 | 1.94 |
+| phosphoramidate | apbsapbs | CH4 | 111 | 1 | 5.7 (0.1) | 5.8->5.8 | 12.7 | 3.7 | 0.03 | 0.07 | 1.93 |
 | aminoborane | aaaaaaaa | N2 | 77 | 1 | 4.4 (0.1) | 4.3->4.5 | 9.4 | 16.3 | 0.00 | 0.05 | 1.69 |
 | aminoborane | apbsapbs | N2 | 77 | 1 | 4.7 (0.1) | 4.7->4.6 | 6.7 | 16.9 | 0.00 | 0.06 | 1.86 |
 | phosphoramidate | aaaaaaaa | N2 | 77 | 1 | 6.2 (0.1) | 6.3->6.1 | 3.7 | 15.6 | 0.00 | 0.04 | 1.96 |
