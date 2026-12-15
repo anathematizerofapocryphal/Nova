@@ -120,7 +120,7 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | tet_aminoborane.partial | - | - | - | - | - | - | - | - |
 | tet_mixPA_BN_one.partial | - | - | - | - | - | - | - | - |
 | tet_phosphazene.partial | - | - | - | - | - | - | - | - |
-| tet_phosphoramidate.partial | -60.7 | - | - | - | - | - | - | - |
+| tet_phosphoramidate.partial | -60.7 | -68.7 | - | - | - | - | - | - |
 | tet_thiazyl_phos.partial | - | - | - | - | - | - | - | - |
 
 ## Explicit-solvent GFN-FF MD (8-mer, 400 ps, droplet in a soft spherical wall; stats over last 300 ps)
@@ -135,7 +135,9 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | phosphoramidate | aaaaaaaa | CH4 | 111 | 1 | 5.0 (0.3) | 5.5->4.9 | 27.5 | 3.3 | 0.03 | 0.10 | 1.94 |
 | phosphoramidate | apbsapbs | CH4 | 111 | 1 | 5.7 (0.1) | 5.8->5.8 | 12.7 | 3.7 | 0.03 | 0.07 | 1.93 |
 | aminoborane | aaaaaaaa | CO2 | 250 | 1 | 4.4 (0.2) | 4.6->4.4 | 9.2 | 14.8 | 0.00 | 0.11 | 1.71 |
+| aminoborane | apbsapbs | CO2 | 250 | 1 | 4.4 (0.4) | 4.6->3.9 | 9.7 | 15.3 | 0.00 | 0.12 | 1.89 |
 | phosphoramidate | aaaaaaaa | CO2 | 250 | 1 | 6.4 (0.1) | 6.5->6.4 | 1.2 | 16.5 | 0.00 | 0.08 | 1.97 |
+| aminoborane | aaaaaaaa | LiKNO3 | 420 | 1 | 4.4 (0.1) | 4.7->4.5 | 10.0 | 23.1 | 0.00 | 0.06 | 1.80 |
 | phosphoramidate | aaaaaaaa | LiKNO3 | 420 | 1 | 5.2 (0.1) | 5.2->5.1 | 15.5 | 17.1 | 0.00 | 0.09 | 2.05 |
 | phosphoramidate | apbsapbs | LiKNO3 | 420 | 1 | 5.8 (0.2) | 5.7->5.9 | 3.2 | 17.6 | 0.00 | 0.04 | 2.07 |
 | aminoborane | aaaaaaaa | N2 | 77 | 1 | 4.4 (0.1) | 4.3->4.5 | 9.4 | 16.3 | 0.00 | 0.05 | 1.69 |
