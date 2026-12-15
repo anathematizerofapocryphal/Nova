@@ -124,6 +124,7 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 ## Explicit-solvent GFN-FF MD (8-mer, 400 ps, droplet in a soft spherical wall; stats over last 300 ps)
 | backbone | seq | solvent | T | seeds | Rg A (sd) | Rg start->end | nonlocal contacts | solvent CN/heavy atom | frac heavy atoms w/o solvent | COM offset/R | max bond A |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| phosphoramidate | aaaaaaaa | C2H6 | 184 | 1 | 4.7 (0.1) | 4.9->4.6 | 30.8 | 3.7 | 0.07 | 0.14 | 1.96 |
 | aminoborane | aaaaaaaa | CH4 | 111 | 1 | 4.3 (0.1) | 4.3->4.3 | 12.6 | 3.5 | 0.03 | 0.11 | 1.66 |
 | aminoborane | apbsapbs | CH4 | 111 | 1 | 4.8 (0.1) | 4.7->4.8 | 6.8 | 3.9 | 0.01 | 0.08 | 1.85 |
 | phosphoramidate | aaaaaaaa | CH4 | 111 | 1 | 5.0 (0.3) | 5.5->4.9 | 27.5 | 3.3 | 0.03 | 0.10 | 1.94 |
