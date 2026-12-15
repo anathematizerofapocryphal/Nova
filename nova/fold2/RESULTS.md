@@ -62,3 +62,13 @@ mixPA_BN_one L12 (15 Dec 15:05, res2 here, 8/8 runs each, 450 ps):
 | acetonitrile | +0.03 | +0.02 | −0.04 | CLEAR- (no sequence control) |
 ch2cl2 has 2 sequences / 4 runs so far; the rest are in ws8-fold-b res2 or still running.
 Interim (container 8, 15 Dec 18:16): aminoborane L12 acetonitrile, 8/8 runs at 450 ps, CLEAR- (signal −0.04 / +0.01 / +0.03, E/G/U). To be re-checked here once ws8-fold-b res2 is merged.
+
+## Positive control: mPE 12-mer, acetonitrile (15–16 Dec; partial and failed)
+Oligo(m-phenylene ethynylene) 12-mer with 2-methoxyethyl esters, pipe2 settings (25 ps pieces, 25 opts/piece), 4 replicates. Every replicate died before 450 ps, at 75–225 ps. Snapshot opts stopped converging: the metadynamics bias (kpush scaled by atom count, 302 atoms) detaches atoms ("no bond partners for atom 89"), and the GFN-FF topology then breaks. A gas-phase pre-opt fallback did not rescue it. From the intact conformers saved so far (`ctrl_an.py`):
+| rep | ps | conformers | i/i+6 contacts in lowest-E (full helix = 6) |
+|---|---|---|---|
+| r0 | 175 | 39 | 2 |
+| r1 | 50 | 21 | 1 |
+| r2 | 100 | 48 | 2 |
+| r3 | 225 | 47 | 1 |
+Replicate similarity (240 K weighted Jaccard): 0.00–0.08, except r0–r3 at 0.53. **The sampler neither found the known helix nor reproduced one fold across replicates.** So the L12 CLEAR- verdicts mean "not detectable with this sampler", not "no sequence control". Before L20: cap kpush (do not scale it with atom count), check that every frame stays intact, and rerun the control.
