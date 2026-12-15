@@ -26,7 +26,7 @@ PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min 
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
 
-def tasks():   # F2FAMS = comma list restricts families (15 Dec: aminoborane, thiazyl_phos moved to container 8)
+def tasks():   # F2FAMS = comma list restricts families (optional)
     fams = os.environ["F2FAMS"].split(",") if os.environ.get("F2FAMS") else FAMS
     return [(fam, L, solv, q, rep) for L in LENS for fam in fams for solv in SOLV
             for q in seqs(fam, L)[:NSEQ] for rep in range(NREP)]
