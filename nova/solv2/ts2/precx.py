@@ -66,11 +66,11 @@ def G_comp(syms, X, wd, tag):
     return G
 
 
-def pao_precx():
-    out = os.path.join(T.OUT, "HF_PAO_precx.json")
+def pao_precx(name="HF_PAO_shuttle"):
+    out = os.path.join(T.OUT, name.replace("_shuttle", "") + "_precx.json")
     if os.path.exists(out):
         return
-    name = "HF_PAO_shuttle"; wd = os.path.join(B.HERE, "work_tsopt", name)
+    wd = os.path.join(B.HERE, "work_tsopt", name)
     st, Xt, _ = B.read_xyz(os.path.join(wd, "ts_opt_done.xyz")); Xt = np.array(Xt)
     H = T.fd_hessian(st, Xt, wd, "final")                     # cached displacements: no new gradients
     from pyscf.data import elements
@@ -91,7 +91,7 @@ def pao_precx():
     res = dict(name=name, dG_act_vs_separated=ts["dG_act"], dG_bind_complex=Gc - Gs, dG_act_intrinsic=Gt - Gc,
                T=B.T, note="intrinsic = G(TS) - G(pre-complex), same atoms, 1 M; HF reference is neat liquid")
     json.dump(res, open(out, "w"), indent=1)
-    print("PAO", res, flush=True)
+    print(name, res, flush=True)
 
 
 def pa1_scan():
@@ -131,6 +131,8 @@ def pa1_v2():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:]:
+        pao_precx(sys.argv[1]); sys.exit()
     for f in (pao_precx, pa1_v2):
         try:
             f()
