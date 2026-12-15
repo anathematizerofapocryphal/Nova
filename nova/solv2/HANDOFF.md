@@ -18,3 +18,18 @@ Checkpoint pushes run in a detached loop: `setsid nohup ./ckpt_loop.sh > logs/ck
 Decision 04:36: the 3-hourly "Container 2 keeper" scheduled task is kept. The user approved it, and deleting a scheduled task needs the user's own say-so, not a relayed message. Keeper turns get a one-line reply only.
 Decision 12:15: coordinator follow-ups run as 3rd DFT process: ts2/precx.py (PAO pre-complex intrinsic barrier, then P-N DFT relaxed scan -> new TS HF_PA1_v2). Relaunch: cd ts2 && setsid nohup bash -c "<venv+env as run_ts.sh>; python precx.py" >> ts_c.log 2>&1 &  (resumes).
 Decision 21:10: B-N TS sits below the separated reactants (-4.0), so the same pre-complex check is running as the 3rd DFT process (precx.py HF_BN_shuttle, log ts2/ts_d.log).
+
+## PAUSED 15 Dec 22:25 UTC (budget cut, until after the weekly reset on Sun 20 Dec 12:00 UTC)
+Detached workers and ckpt_loop.sh are left running until the container is reclaimed. Every piece checkpoints into
+nova/solv2/ckpt/ (pushed every 25 min). The "Container 2 keeper" scheduled task (trig_01Ggdtw87hSyPmE2RV9XMNGM) is disabled, not deleted; re-enable it on resume.
+Resume steps (fresh container):
+1. Clone, `git checkout ws2-solvents`, `bash setup.sh`; `git pull --no-rebase origin main`.
+2. Restore checkpoints: `cp -a nova/solv2/ckpt/ts2_work_tsopt/. nova/solv2/ts2/work_tsopt/` and `cp -a nova/solv2/ckpt/work_prot2_svp/. nova/solv2/work/prot2_svp/`.
+3. Env: venv + `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000 WS2_SOLV=HF; ulimit -s unlimited`. At most 3 DFT processes.
+4. Relaunch, all detached (setsid nohup ... < /dev/null &); each resumes:
+   a. `cd nova/solv2 && (python prot2_reopt.py opt; python prot2_reopt.py dft; python prot2_reopt.py report) >> logs/prot2_svp.log 2>&1` (H2SO4 calibration go/no-go; only 1 of 10 clusters done; slow).
+   b. `cd nova/solv2/ts2 && python precx.py >> ts_c.log 2>&1`. To do: P-N DFT relaxed scan (4 of 6 points done, work_tsopt/HF_PA1_shuttle/dftscan), then the new TS HF_PA1_v2.
+   c. `cd nova/solv2/ts2 && python precx.py HF_BN_shuttle >> ts_d.log 2>&1`. To do: the B-N pre-complex intrinsic barrier (-> ts/HF_BN_precx.json).
+   d. `cd nova/solv2 && setsid nohup ./ckpt_loop.sh > logs/ckpt_loop.log 2>&1 < /dev/null &`
+5. Done so far: the P-O-C pre-complex barrier in HF is +7.7 kJ/mol (fails; threshold 134-144). B-N TS at -4.0 vs separated is tentative.
+6. Then: apply the calibration go/no-go, add the P-N and B-N verdicts to RESULTS.md, and write the final backbone-by-solvent summary.
