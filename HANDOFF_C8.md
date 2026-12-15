@@ -49,3 +49,9 @@ principle" for the backbone, not a prediction for a nova solvent.
   topo_ok, so finished results are not contaminated. => aminoborane/CH2Cl2 L=12 cannot get a verdict (5/8 runs, only
   one sequence with both replicates). Asked Container 1 whether the 60% rule should also cover opt-fail (it would save
   2 of the 3). Missing runs go in RESULTS.md via Container 1 (its file; I don't edit it here, to avoid merge conflicts).
+- 12:30 UTC, coordinator's suggestion (restrain the B-N backbone during MTD for aminoborane): not adopted for now.
+  So far the breakage shows up only in CH2Cl2. All 8 acetone runs and both acetonitrile runs started so far have intact
+  topology in every saved ensemble, so "every solvent" isn't supported yet. Adopting it would mean rerunning all
+  aminoborane runs (11 finished or in progress), and restrained sampling isn't the same method as the other four
+  families. Revisit if acetonitrile or hexane runs also fail. Then: restrain in a separate, flagged aminoborane set,
+  keep the unrestrained results, and report both.
