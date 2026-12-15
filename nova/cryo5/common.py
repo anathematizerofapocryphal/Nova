@@ -51,6 +51,8 @@ def solute_smiles(name):
     if name in LETTERS: return LETTERS[name]
     if name.startswith("poly:"): return POLY[name[5:]][0]
     if name.startswith("apo:"): return APOLAR[name[4:]]
+    if name.startswith("eng:"): from eng import ENG; return ENG[name[4:]]
+    if name.startswith("ref:"): from eng import REFS; return REFS[name[4:]][0]
     kind, fam = name.split(":")[:2]
     seq = {"mono": "a", "tet": "apbs"}.get(kind) or name.split(":")[2]
     return build(fam, seq)[2]

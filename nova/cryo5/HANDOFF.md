@@ -12,3 +12,9 @@
 
 Task order and status: see `run.log` and RESULTS.md. Not saved across machines: PySCF chkfiles (an
 interrupted SCF restarts from scratch, about 10-30 min for a 4-mer) and xtb optimisations in progress.
+
+## Engineered cold-liquid backbones (coordinator task, 15 Dec 11:20): decisions
+- Queue: the new tasks (coh:ref x6, coh:eng x34, dim x90) go after rx and before the md seed-1 replicas. Reason: seed 1 only repeats seed 0, and this task was requested directly by the user.
+- Designs (eng.py): methyl-capped 4-mers on 6 backbones x shells {SiMe3 (CH2SiMe3), fluoro (CH2CH2CF3, or OCH2CF3 on phosphazene), neopentyl}, at letter levels L4 (every unit has shell + letter) and L2 (2 letters, 2 shell/shell units; SiMe3 and fluoro only). Extra shells hypersilyl and C4F9-ethyl at L4 on siloxane and phosphazene. Intermediate letter fractions are interpolated linearly in E_coh and V between L4 and L2.
+- Validation refs with known delta: C6F14, TMS, neopentane, PIB, PFPE, fluorosilicone. The literature search gave fluorosilicone 9.6 (cal/cm3)^0.5 = 19.6 MPa^0.5 (Gelest), i.e. fluorosilicone is NOT a low-delta shell.
+- l12 from dimers: wB97M-V/def2-TZVP counterpoise on the best of 8 GFN2 dimer starts; l12 = 1 - e12/sqrt(e11 e22). Measured calibration points are scarce (two Haiku searches): CO2-CH4 PR kij 0.10 (Xu 2019), CO2-C2H6 0.126 (Xu 2019), N2-CO2 0.0015 (arXiv 0904.4795, vdW one-fluid), N2-CH4 0.031 (PC-SAFT, flagged). There is no measured data for fluoro/silyl groups with the cold solvents, so those l12 are DFT-only, calibrated on the four pairs above.

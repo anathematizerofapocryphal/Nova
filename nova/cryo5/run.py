@@ -103,7 +103,7 @@ def task_coh(name, wd):
         save(fj, dict(Eint=Eint[-1], strain=strain[-1]))
     return dict(smiles=smi, E_iso=E1, V_vdw_A3=V, M=mass(syms), N=NCL, Eint_per_mol=Eint, strain=strain,
                 Ecoh_kJ=[-e for e in Eint], Ecoh_mean=-np.mean(Eint) if Eint else None, frames_rejected=nbad,
-                natoms=len(syms))
+                natoms=len(syms), **({"iso_syms": syms, "iso_xyz": np.asarray(X).tolist()} if name.startswith("eng:") else {}))
 
 
 def bonds_of(m):
@@ -260,6 +260,11 @@ def tasks():
     smd = list(LETTERS) + [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
     T += [f"smd:{s}" for s in smd]
     T += [f"rx:{f}:{s}" for s in ("CO2", "S8", "LiKNO3") for f in FAMS]
+    from eng import ENG, REFS, dim_pairs       # engineered cold-liquid backbones (15 Dec 11:20), before the seed-1 replicas
+    T += [f"coh:ref:{k}" for k in REFS]
+    E, D = [f"coh:eng:{k}" for k in ENG], [f"dim:{a}:{b}" for a, b in dim_pairs()]
+    for i in range(max(len(E), len(D))): T += E[i:i + 1] + D[3 * i:3 * i + 3] if i < len(E) else D[3 * i:3 * i + 3]
+    T += D[3 * max(len(E), 1):] if 3 * len(E) < len(D) else []
     T += [f"md:{f}:{q}:{s}:1" for f, q, s in MDS]
     return T
 
@@ -276,11 +281,11 @@ def init(sem):
 
 def run(t):
     if os.path.exists(fname(t)): return t, "skip"
-    if t.startswith("smd:"):
+    if t.startswith(("smd:", "dim:")):
         SEM.acquire()                       # at most 3 DFT processes at once (16 GB container)
     try: return _run(t)
     finally:
-        if t.startswith("smd:"): SEM.release()
+        if t.startswith(("smd:", "dim:")): SEM.release()
 
 
 def _run(t):
@@ -291,6 +296,8 @@ def _run(t):
         elif k == "md": d = task_md(a[0], a[1], a[2], int(a[3]), wd)
         elif k == "smd": d = task_smd(":".join(a), wd)
         elif k == "rx": d = task_rx(a[0], a[1], wd)
+        elif k == "dim":
+            import eng, common; d = eng.task_dim(a[0], a[1], wd, RES, common)
         d["task"] = t; d["wall_s"] = time.time() - t0
         save(fname(t), json.loads(json.dumps(d, default=float)))
         import shutil; shutil.rmtree(wd, ignore_errors=True)   # scratch rule: delete work dir after each task
