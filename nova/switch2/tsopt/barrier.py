@@ -101,7 +101,7 @@ def build(nu, el, kind, shuttle):
         rmol = Chem.CombineMols(rmol, p)
     n0, n1 = parts[0].GetNumAtoms(), parts[1].GetNumAtoms()
     # nucleophile N: an sp3-like N with H (amine N) in part 0
-    nuN = [a.GetIdx() for a in rmol.GetAtoms() if a.GetIdx() < n0 and a.GetSymbol() == "N" and a.GetTotalNumHs(includeNeighbors=True) > 0
+    nuN = [a.GetIdx() for a in rmol.GetAtoms() if a.GetIdx() < n0 and a.GetSymbol() in ("N", "S") and a.GetTotalNumHs(includeNeighbors=True) > 0
            and all(b.GetBondType() == Chem.BondType.SINGLE for b in a.GetBonds())][0]
     nuH = [n.GetIdx() for n in rmol.GetAtomWithIdx(nuN).GetNeighbors() if n.GetSymbol() == "H"][0]
     pr = Chem.RWMol(rmol)
@@ -114,6 +114,7 @@ def build(nu, el, kind, shuttle):
         acceptor = L
         pr.RemoveBond(nuN, nuH)
         dXN = {"B": 1.60, "P": 1.68, "S": 1.66}.get(rmol.GetAtomWithIdx(eC).GetSymbol(), 1.6)
+        if rmol.GetAtomWithIdx(nuN).GetSymbol() == "S": dXN = 2.05   # WS4: S-S bond
         form = [(nuN, eC, dXN)]; brk = [(nuN, nuH), (eC, L)]
         if shuttle:
             sN = n0 + n1
@@ -135,6 +136,12 @@ def build(nu, el, kind, shuttle):
         pr.GetBondBetweenAtoms(eC, eN).SetBondType(Chem.BondType.DOUBLE)
         pr.AddBond(nuN, eC, Chem.BondType.SINGLE)
         acceptor = eN
+    elif kind == "co2":   # WS4: amine + CO2 -> carbamic acid; N adds to C, the proton goes to one O
+        m = [m for m in rmol.GetSubstructMatches(Chem.MolFromSmarts("O=C=O")) if n0 <= m[1] < n0 + n1][0]
+        eC, eO = m[1], m[0]
+        pr.GetBondBetweenAtoms(eC, eO).SetBondType(Chem.BondType.SINGLE)
+        pr.AddBond(nuN, eC, Chem.BondType.SINGLE)
+        acceptor = eO
     else:  # terminal alkyne conjugated to nitrile: Nu adds to terminal C, H goes to the internal C
         patt = Chem.MolFromSmarts("[CH1]#[C]-C#N")
         m = [m for m in rmol.GetSubstructMatches(patt) if n0 <= m[0] < n0 + n1][0]

@@ -29,3 +29,10 @@ Resume (fresh container):
 4. One keep-awake (sleep 7140 + commit/push). When tsopt/ts/*.json both exist: add the barriers to RESULTS.md section 3,
    finalise the recommendation, write the 10-line summary, then report "Container 4: all done".
 Note: the "Container 4 keeper" scheduled task (trig_01EnWsTQa7922bWWFbceiPPY) still fires every 3 h; I left it alone.
+
+## RESUMED 15 Dec 22:50 UTC: queue.sh runs everything until Sun 20 Dec 12:00 UTC
+`(setsid nohup ./queue.sh >> logs/queue.log 2>&1 &)` runs 8 TS jobs (tsopt/tsrun.py, in order of value): IM2, PP3, SS1,
+C1 in liquid CO2 (MeNH2 relay), IM4, PP4, C1 in NH3, IM2 direct. 3 DFT slots; retries once, then skips; then one
+Hessian helper. It restarts push_ckpt.sh if dead and writes ~/WAKE on queue empty / >3 fails in a row / disk >90%.
+After a container restart, just rerun queue.sh: every job resumes from its checkpoints. Done jobs: tsopt/ts/*.json, logs/queue.log.
+barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, kind "co2".
