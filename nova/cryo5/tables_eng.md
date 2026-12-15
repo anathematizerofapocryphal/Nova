@@ -9,8 +9,8 @@ delta = sqrt(kp E_int / V), kp 1.082, V = 1.784 V_vdW, apolar-polymer bias +0.84
 | neopentane | 13.8 | 12.9 (12.7-13.1) | +0.9 |
 | PIB | 14.1 | 16.0 (15.8-16.5) | -1.9 |
 | PFPE | 12.1 | 12.5 (12.0-13.0) | -0.4 |
-| FSi | pending | 19.6 (18.5-20.0) | |
-rms 1.59 over 5 refs. Class corrections applied (scaled by the volume fraction of F- or Si-bearing groups): fluoro +0.00, silyl -2.77 MPa^0.5 (applied only if |mean error| > 0.5).
+| FSi | 22.1 | 19.6 (18.5-20.0) | +2.5 |
+rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction of F- or Si-bearing groups): fluoro -0.56, silyl -2.77 MPa^0.5 (applied only if |mean error| > 0.5).
 
 ## Solvents
 | liquid | V cm3/mol | delta |
