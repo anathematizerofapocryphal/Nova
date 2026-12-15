@@ -8,6 +8,11 @@ S8 400 K: delta 25.6, V 143.3 cm3/mol. Polar backbones read 1.5-2 MPa^0.5 low wi
 | poly_PE | 38 | 14.6 | 14.6 | 5.16 | 5.80 | 0 |
 | poly_PMMA | 123 | 17.6 | 17.6 | 2.74 | 3.51 | 0 |
 | poly_nylon6 | 215 | 20.2 | 20.2 | 1.25 | 2.14 | 0 |
+| srx_S1_disulfide | 180 | 18.5 | 20.0 | 1.35 | 2.23 | 0 |
+| srx_S2_tetrasulfide | 244 | 19.1 | 20.6 | 1.07 | 1.98 | 0 |
+| srx_S3_thiophosphonate | 173 | 17.6 | 19.1 | 1.78 | 2.62 | 0 |
+| srx_S4_thioborane | 144 | 17.9 | 19.4 | 1.65 | 2.50 | 0 |
+| srx_S5_thiazyl | 137 | 17.7 | 19.2 | 1.73 | 2.58 | 0 |
 | tet_aminoborane | 135 | 18.9 | 20.4 | 1.17 | 2.06 | 0 |
 | tet_phosphazene | 172 | 19.6 | 21.1 | 0.87 | 1.80 | 0 |
 | tet_phosphoramidate | 295 | 24.1 | 25.6 | 0.00 | 1.13 | 0 |

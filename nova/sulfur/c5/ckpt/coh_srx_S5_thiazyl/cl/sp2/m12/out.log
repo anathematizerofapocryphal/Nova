@@ -1,0 +1,305 @@
+      -----------------------------------------------------------      
+     |                   =====================                   |     
+     |                           x T B                           |     
+     |                   =====================                   |     
+     |                         S. Grimme                         |     
+     |          Mulliken Center for Theoretical Chemistry        |     
+     |                    University of Bonn                     |     
+      -----------------------------------------------------------      
+
+   * xtb version 6.7.1 (edcfbbe) compiled by 'albert@albert-system' on 2024-07-22
+
+   xtb is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by
+   the Free Software Foundation, either version 3 of the License, or
+   (at your option) any later version.
+   
+   xtb is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU Lesser General Public License for more details.
+   
+   Cite this work as:
+   * C. Bannwarth, E. Caldeweyher, S. Ehlert, A. Hansen, P. Pracht,
+     J. Seibert, S. Spicher, S. Grimme, WIREs Comput. Mol. Sci., 2020, 11,
+     e01493. DOI: 10.1002/wcms.1493
+   
+   for GFN2-xTB:
+   * C. Bannwarth, S. Ehlert and S. Grimme., J. Chem. Theory Comput., 2019,
+     15, 1652-1671. DOI: 10.1021/acs.jctc.8b01176
+   for GFN1-xTB:
+   * S. Grimme, C. Bannwarth, P. Shushkov, J. Chem. Theory Comput., 2017,
+     13, 1989-2009. DOI: 10.1021/acs.jctc.7b00118
+   for GFN0-xTB:
+   * P. Pracht, E. Caldeweyher, S. Ehlert, S. Grimme, ChemRxiv, 2019, preprint.
+     DOI: 10.26434/chemrxiv.8326202.v1
+   for GFN-FF:
+   * S. Spicher and S. Grimme, Angew. Chem. Int. Ed., 2020, 59, 15665-15673.
+     DOI: 10.1002/anie.202004239
+   
+   for ALPB and GBSA implicit solvation:
+   * S. Ehlert, M. Stahn, S. Spicher, S. Grimme, J. Chem. Theory Comput.,
+     2021, 17, 4250-4261. DOI: 10.1021/acs.jctc.1c00471
+   
+   for ddCOSMO and CPCM-X implicit solvation:
+   * M. Stahn, S. Ehlert, S. Grimme, J. Phys. Chem. A,
+     2023, XX, XXXX-XXXX. DOI: 10.1021/acs.jpca.3c04382
+   
+   for DFT-D4:
+   * E. Caldeweyher, C. Bannwarth and S. Grimme, J. Chem. Phys., 2017,
+     147, 034112. DOI: 10.1063/1.4993215
+   * E. Caldeweyher, S. Ehlert, A. Hansen, H. Neugebauer, S. Spicher,
+     C. Bannwarth and S. Grimme, J. Chem. Phys., 2019, 150, 154122.
+     DOI: 10.1063/1.5090222
+   * E. Caldeweyher, J.-M. Mewes, S. Ehlert and S. Grimme, Phys. Chem. Chem. Phys.
+     2020, 22, 8499-8512. DOI: 10.1039/D0CP00502A
+   
+   for sTDA-xTB:
+   * S. Grimme and C. Bannwarth, J. Chem. Phys., 2016, 145, 054103.
+     DOI: 10.1063/1.4959605
+   
+   in the mass-spec context:
+   * V. Asgeirsson, C. Bauer and S. Grimme, Chem. Sci., 2017, 8, 4879.
+     DOI: 10.1039/c7sc00601b
+   * J. Koopman and S. Grimme, ACS Omega 2019, 4, 12, 15120-15133.
+     DOI: 10.1021/acsomega.9b02011
+   
+   for metadynamics refer to:
+   * S. Grimme, J. Chem. Theory Comput., 2019, 155, 2847-2862
+     DOI: 10.1021/acs.jctc.9b00143
+   
+   for SPH calculations refer to:
+   * S. Spicher and S. Grimme, J. Chem. Theory Comput., 2021, 17, 1701-1714
+     DOI: 10.1021/acs.jctc.0c01306
+   
+   for ONIOM refer to:
+   * C. Plett, A. Katbashev, S. Ehlert, S. Grimme, M. Bursch,
+     Phys. Chem. Chem. Phys., 2023, 25, 17860-17868. DOI: 10.1039/D3CP02178E
+   
+   for DIPRO refer to:
+   * J. Kohn, N. Gildemeister, S. Grimme, D. Fazzi, A. Hansen,
+     J. Chem. Phys., 2023, just accepted.
+   
+   for PTB refer to:
+   * S. Grimme, M. Mueller, A. Hansen, J. Chem. Phys., 2023, 158, 124111.
+     DOI: 10.1063/5.0137838
+   
+   with help from (in alphabetical order)
+   P. Atkinson, C. Bannwarth, F. Bohle, G. Brandenburg, E. Caldeweyher
+   M. Checinski, S. Dohm, S. Ehlert, S. Ehrlich, I. Gerasimov, C. Hölzer
+   A. Katbashev, J. Kohn, J. Koopman, C. Lavigne, S. Lehtola, F. März, M. Müller,
+   F. Musil, H. Neugebauer, J. Pisarek, C. Plett, P. Pracht, F. Pultar,
+   J. Seibert, P. Shushkov, S. Spicher, M. Stahn, M. Steiner, T. Strunk,
+   J. Stückrath, T. Rose, and J. Unsleber
+   
+ * started run on 2026/12/15 at 06:55:43.401     
+   ID    Z sym.   atoms
+    1    6 C      1, 3, 5-8, 11, 13, 14, 17, 19, 23-26, 28
+    2   16 S      2, 10, 16, 18, 22
+    3    8 O      4
+    4    7 N      9, 12, 15, 20, 21, 27
+    5    1 H      29-64
+
+           -------------------------------------------------
+          |                Calculation Setup                |
+           -------------------------------------------------
+
+          program call               : /tmp/claude-0/s/494505667444/scratchpad/tools/xtb-dist/bin/xtb s.xyz --gfnff --sp --chrg 0
+          coordinate file            : s.xyz
+          omp threads                :                     1
+
+ 
+          ==================== Thresholds ====================
+          CN  :   150.00000
+          rep :   500.00000
+          disp:  2500.00000
+          HB1 :   250.00000
+          HB2 :   450.00000
+ 
+          Pauling EN used:
+          Z : 1  EN :  2.20
+          Z : 6  EN :  2.55
+          Z : 7  EN :  3.04
+          Z : 8  EN :  3.44
+          Z :16  EN :  2.58
+          electric field strengths (au): 0.000
+ 
+           ------------------------------------------------- 
+          |           Force Field Initialization            |
+           ------------------------------------------------- 
+ 
+          distances ...
+          ----------------------------------------
+          generating topology and atomic info file ...
+          pair mat ...
+          computing topology distances matrix with Floyd-Warshall algo ...
+          making topology EEQ charges ...
+          #fragments for EEQ constrain: 1
+          ----------------------------------------
+          generating topology and atomic info file ...
+          pair mat ...
+          computing topology distances matrix with Floyd-Warshall algo ...
+          making topology EEQ charges ...
+          #fragments for EEQ constrain: 1
+          rings ...
+          # BATM   598
+          # H in HB   0
+          doing iterative Hueckel for 2 subsystem(s) ...
+WARNING: probably wrong pi occupation for system 1. Second attempt with Nel=Nel-1!
+ at,nb,topo%hyb,Npiel:           2 S              3           3           2
+ at,nb,topo%hyb,Npiel:           9 N              2           2           1
+ at,nb,topo%hyb,Npiel:          10 S              3           3           2
+ at,nb,topo%hyb,Npiel:          15 N              2           2           1
+ at,nb,topo%hyb,Npiel:          16 S              3           3           2
+ at,nb,topo%hyb,Npiel:          21 N              2           2           1
+ at,nb,topo%hyb,Npiel:          22 S              3           3           2
+ at,nb,topo%hyb,Npiel:          27 N              2           2           1
+
+          eigenvalues
+ #    :           1          2          3          4          5          6          7          8
+ occ. :        2.000      2.000      2.000      2.000      1.485      1.005      0.373      0.137
+ eps  :        -3.878     -3.455     -2.859     -2.424      0.617      1.038      1.625      2.038
+ 
+  atom   neighbors  erfCN metchar sp-hybrid imet pi  qest     coordinates
+    1  C       4    3.48   0.00         3    0    0  -0.067    0.123683   11.764339  -24.706638
+    2  S       3    3.20   0.00         3    0    1   0.099    0.959886   10.264671  -21.742868
+    3  C       4    3.49   0.00         3    0    0   0.051    3.794154    8.637749  -22.954276
+    4  O       2    1.91   0.00         3    0    0  -0.354    5.502240    8.047153  -20.976206
+    5  C       4    3.49   0.00         3    0    0   0.095    6.975319    5.747508  -21.328451
+    6  C       4    3.49   0.00         3    0    0  -0.060    8.149293    5.671163  -23.973916
+    7  C       4    3.49   0.00         3    0    0  -0.060    9.094949    5.754405  -19.350663
+    8  C       4    3.49   0.00         3    0    0  -0.060    5.284147    3.438451  -20.886916
+    9  N       2    1.92   0.00         2    0    1  -0.260   -1.006222    7.791322  -22.134627
+   10  S       3    3.17   0.00         3    0    1   0.211   -0.607131    5.249414  -20.322342
+   11  C       4    3.49   0.00         3    0    0  -0.019   -3.692959    3.847426  -21.030403
+   12  N       3    2.80   0.00         3    0    0  -0.149   -5.722185    4.912438  -19.456620
+   13  C       4    3.49   0.00         3    0    0  -0.024   -6.319887    7.588422  -19.993775
+   14  C       4    3.50   0.00         3    0    0  -0.024   -7.977498    3.296741  -19.442485
+   15  N       2    1.92   0.00         2    0    1  -0.266   -1.343293    6.563945  -17.526567
+   16  S       3    3.47   0.00         3    0    1   0.217    0.303244    9.093022  -16.493983
+   17  C       4    3.48   0.00         3    0    0  -0.042   -1.784015    9.726175  -13.785741
+   18  S       2    2.09   0.00         3    0    1  -0.032   -2.882626   12.878143  -13.928963
+   19  C       2    1.92   0.00         1    0    1   0.082   -5.383395   12.440596  -15.965502
+   20  N       1    0.98   0.00         1    0    1  -0.313   -7.064118   12.254288  -17.351106
+   21  N       2    1.92   0.00         2    0    1  -0.271    2.542948    7.518710  -14.847654
+   22  S       3    3.07   0.00         3    0    1   0.203    5.389480    8.879256  -14.578217
+   23  C       4    3.49   0.00         3    0    0  -0.057    4.773505   10.608374  -11.630093
+   24  C       4    3.50   0.00         3    0    0  -0.018    6.855945   12.503864  -10.979819
+   25  C       4    3.49   0.00         3    0    0  -0.061    6.909765   14.677068  -12.880449
+   26  C       4    3.49   0.00         3    0    0  -0.061    6.547977   13.493854   -8.280893
+   27  N       2    1.92   0.00         2    0    1  -0.260    6.885312    6.414146  -13.204612
+   28  C       4    3.54   0.00         3    0    0   0.007    9.258165    6.693542  -12.207687
+   29  H       1    0.97   0.00         0    0    0   0.045   -1.793709   12.481660  -24.576115
+   30  H       1    0.97   0.00         0    0    0   0.045    0.214295   10.405059  -26.242608
+   31  H       1    0.97   0.00         0    0    0   0.045    1.396848   13.326405  -25.103273
+   32  H       1    0.97   0.00         0    0    0   0.043    4.764604    9.836818  -24.321815
+   33  H       1    0.97   0.00         0    0    0   0.043    3.174834    6.922936  -23.909646
+   34  H       1    0.97   0.00         0    0    0   0.042    9.267859    7.364697  -24.313443
+   35  H       1    0.97   0.00         0    0    0   0.042    6.709378    5.552790  -25.437773
+   36  H       1    0.97   0.00         0    0    0   0.042    9.382793    4.035208  -24.176797
+   37  H       1    0.97   0.00         0    0    0   0.042   10.241031    4.050420  -19.483473
+   38  H       1    0.97   0.00         0    0    0   0.042    8.296540    5.868885  -17.459425
+   39  H       1    0.97   0.00         0    0    0   0.042   10.331416    7.375242  -19.616094
+   40  H       1    0.97   0.00         0    0    0   0.042    3.800258    3.306095  -22.303511
+   41  H       1    0.97   0.00         0    0    0   0.042    6.375482    1.694083  -20.948635
+   42  H       1    0.97   0.00         0    0    0   0.042    4.387963    3.574870  -19.040370
+   43  H       1    0.97   0.00         0    0    0   0.042   -4.124611    4.146777  -23.018622
+   44  H       1    0.97   0.00         0    0    0   0.042   -3.559375    1.817935  -20.719241
+   45  H       1    0.97   0.00         0    0    0   0.040   -7.007860    7.806194  -21.918159
+   46  H       1    0.97   0.00         0    0    0   0.040   -7.749635    8.276037  -18.687653
+   47  H       1    0.97   0.00         0    0    0   0.040   -4.627618    8.732424  -19.758617
+   48  H       1    0.97   0.00         0    0    0   0.040   -9.341181    4.020430  -18.083583
+   49  H       1    0.97   0.00         0    0    0   0.040   -7.473205    1.381617  -18.890383
+   50  H       1    0.97   0.00         0    0    0   0.040   -8.842123    3.257151  -21.307456
+   51  H       1    0.97   0.00         0    0    0   0.051   -0.771311    9.416014  -12.027786
+   52  H       1    0.97   0.00         0    0    0   0.051   -3.391491    8.455334  -13.834137
+   53  H       1    0.97   0.00         0    0    0   0.041    4.541862    9.209750  -10.136755
+   54  H       1    0.97   0.00         0    0    0   0.041    2.974750   11.592733  -11.815437
+   55  H       1    0.97   0.01         0    0    0   0.034    8.684784   11.510133  -11.098135
+   56  H       1    0.97   0.00         0    0    0   0.039    8.417105   16.019019  -12.464350
+   57  H       1    0.97   0.00         0    0    0   0.039    7.183888   13.989227  -14.801053
+   58  H       1    0.97   0.00         0    0    0   0.039    5.131192   15.712374  -12.850346
+   59  H       1    0.97   0.00         0    0    0   0.039    6.575963   11.959283   -6.904851
+   60  H       1    0.97   0.00         0    0    0   0.039    4.751943   14.479573   -8.077729
+   61  H       1    0.97   0.00         0    0    0   0.039    8.045320   14.820461   -7.785842
+   62  H       1    0.97   0.00         0    0    0   0.042   10.193693    4.864798  -12.070115
+   63  H       1    0.97   0.00         0    0    0   0.042    9.161373    7.496940  -10.310799
+   64  H       1    0.97   0.00         0    0    0   0.042   10.405909    7.924037  -13.402146
+ 
+          #atoms :   64
+          #bonds :   63
+          #angl  :   112
+          #tors  :   142
+          #nmol  :   1
+          #optfrag :   1
+           ------------------------------------------------- 
+          |                   G F N - F F                   |
+          |          A general generic force-field          |
+          |                  Version 1.0.3                  | 
+           ------------------------------------------------- 
+          Number of HB bonds (bound hydrogen)     0
+          Number of HB bonds (unbound hydrogen)   0
+          Number of XB bonds                      140
+
+ E+G (total)                   0 d,  0 h,  0 min,  0.001 sec
+ distance/D3 list               ...        0 min,  0.000 sec (  1.453%)
+ non bonded repulsion           ...        0 min,  0.000 sec ( 13.495%)
+ dCN                            ...        0 min,  0.000 sec ( 14.221%)
+ EEQ energy and q               ...        0 min,  0.000 sec ( 10.173%)
+ D3                             ...        0 min,  0.000 sec ( 21.626%)
+ EEQ gradient                   ...        0 min,  0.000 sec (  4.810%)
+ bonds                          ...        0 min,  0.000 sec (  8.270%)
+ bend and torsion               ...        0 min,  0.000 sec ( 10.035%)
+ bonded ATM                     ...        0 min,  0.000 sec (  8.270%)
+ HB/XB (incl list setup)        ...        0 min,  0.000 sec (  5.398%)
+
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+         ::                     SUMMARY                     ::
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+         :: total energy              -9.727924181849 Eh    ::
+         :: gradient norm              0.016919368265 Eh/a0 ::
+         ::.................................................::
+         :: bond energy              -10.065854183921 Eh    ::
+         :: angle energy               0.029121553080 Eh    ::
+         :: torsion energy             0.043611365335 Eh    ::
+         :: repulsion energy           0.513455819339 Eh    ::
+         :: electrostat energy        -0.173396133615 Eh    ::
+         :: dispersion energy         -0.069273849169 Eh    ::
+         :: HB energy                  0.000000000000 Eh    ::
+         :: XB energy                 -0.000000738448 Eh    ::
+         :: bonded atm energy         -0.005588014450 Eh    ::
+         :: external energy            0.000000000000 Eh    ::
+         :: add. restraining           0.000000000000 Eh    ::
+         :: total charge               0.000000000000 e     ::
+         :::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+           -------------------------------------------------
+          |                Property Printout                |
+           -------------------------------------------------
+
+molecular dipole:
+                 x           y           z       tot (Debye)
+ q only:        2.238      -0.633      -0.693       6.168
+
+           -------------------------------------------------
+          | TOTAL ENERGY               -9.727924181849 Eh   |
+          | GRADIENT NORM               0.016919368265 Eh/α |
+           -------------------------------------------------
+########################################################################
+[WARNING] Runtime exception occurred
+-1- gfnff_setup: Could not read topology file.
+########################################################################
+
+------------------------------------------------------------------------
+ * finished run on 2026/12/15 at 06:55:43.414     
+------------------------------------------------------------------------
+ total:
+ * wall-time:     0 d,  0 h,  0 min,  0.012 sec
+ *  cpu-time:     0 d,  0 h,  0 min,  0.011 sec
+ * ratio c/w:     0.846 speedup
+ SCF:
+ * wall-time:     0 d,  0 h,  0 min,  0.001 sec
+ *  cpu-time:     0 d,  0 h,  0 min,  0.001 sec
+ * ratio c/w:     0.999 speedup
+
+normal termination of xtb
