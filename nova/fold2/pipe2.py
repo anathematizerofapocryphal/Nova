@@ -133,7 +133,10 @@ def run(t):
                 if not os.path.exists(fo): continue
                 y = open(fo).read().split("\n"); e = float(y[1].split()[1])
                 o.write(f"{y[0]}\n {e:.10f}\n" + "\n".join(y[2:2 + nat]) + "\n")
-        if os.path.getsize(ens) == 0: return tg, f"opt-fail {k}"
+        if os.path.getsize(ens) == 0:   # chain broke in this piece's MD: drop the piece; finalise if >= 60% already sampled
+            if k > 1 and sum(st["pps"][:k - 1]) >= 0.6 * tot:
+                st["md"] = k - 1; st["pps"] = st["pps"][:k - 1]; st["short"] = k - 1; save(); os.remove(trj); break
+            return tg, f"opt-fail {k}"
         red = cregen(ens, bd)
         with gzip.open(os.path.join(ck, f"opt_{k}.xyz.gz"), "wt") as g: g.write(open(red).read())
         st["opt"] = k; save(); shutil.rmtree(bd, ignore_errors=True); os.remove(trj)

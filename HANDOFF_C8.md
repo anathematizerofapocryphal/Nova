@@ -55,3 +55,7 @@ principle" for the backbone, not a prediction for a nova solvent.
   aminoborane runs (11 finished or in progress), and restrained sampling isn't the same method as the other four
   families. Revisit if acetonitrile or hexane runs also fail. Then: restrain in a separate, flagged aminoborane set,
   keep the unrestrained results, and report both.
+- 12:35 UTC: applied the pipe2.py part of ws1-fold 61d37a2 (the 60% rule now also covers opt-fail); pipe2.py matches
+  ws1-fold again. Reran pbabapassppp_r1 and pbpsbpbbabaa_r0 (CH2Cl2) in a separate 2-worker process. The main driver
+  still has the old code in memory, but runs that fail from here on get their retry with the new code after L=12, which
+  ends the same way.
