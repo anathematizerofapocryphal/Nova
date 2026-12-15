@@ -59,7 +59,8 @@ def run(t):
     m, bb, smi = fs.build(fam, q); nat = m.GetNumAtoms()
     # ---- init
     if not os.path.exists(os.path.join(ck, "cur.xyz")):
-        for k in range(6):
+        k0 = st.get("init_skip", 0)
+        for k in range(k0, k0 + 6):
             ps = AllChem.ETKDGv3(); ps.randomSeed = 7919 * (rep + 1) + 13 + 1000 * k; ps.useRandomCoords = True
             if AllChem.EmbedMolecule(m, ps) != 0: continue
             try: AllChem.UFFOptimizeMolecule(m, maxIters=2000)
@@ -87,24 +88,28 @@ def run(t):
             ok = False
             for tr in range(3):                          # incomplete piece (xtb thermostat abort): retry
                 f, a = BIAS[(k - 1) % len(BIAS)]
-                for x in ("xtb.trj", "gfnff_topo", "gfnff_charges", "gfnff_adjacency", "mdrestart"):
-                    if os.path.exists(os.path.join(wd, x)): os.remove(os.path.join(wd, x))  # reused topology segfaults --metadyn
-                shutil.copy(os.path.join(ck, "cur.xyz"), os.path.join(wd, "cur.xyz"))
+                md = os.path.join(wd, "md"); shutil.rmtree(md, ignore_errors=True); os.makedirs(md)  # clean dir: leftover
+                shutil.copy(os.path.join(ck, "cur.xyz"), os.path.join(md, "cur.xyz"))       # xtb files break --metadyn
                 rs = os.path.join(ck, "mdrestart"); rst = os.path.exists(rs) and tr == 0
-                if rst: shutil.copy(rs, os.path.join(wd, "mdrestart"))
-                open(os.path.join(wd, "md.inp"), "w").write(
+                if rst: shutil.copy(rs, os.path.join(md, "mdrestart"))
+                open(os.path.join(md, "md.inp"), "w").write(
                     f"$md\n time={pps}\n temp=300.0\n step=1.0\n shake=0\n hmass=4\n dump=250.0\n"
                     f" restart={'true' if rst else 'false'}\n"
                     f"$metadyn\n save=10\n kpush={f * 1e-3 * nat:.4f}\n alp={a}\n$end\n")
-                sh([XTB, "cur.xyz", "--gfnff", "--alpb", solv, "--input", "md.inp", "--metadyn"], wd, f"md_{k}.log")
-                src = os.path.join(wd, "xtb.trj")
+                sh([XTB, "cur.xyz", "--gfnff", "--alpb", solv, "--input", "md.inp", "--metadyn"], md, "md.log")
+                shutil.copy(os.path.join(md, "md.log"), os.path.join(wd, f"md_{k}.log"))
+                src = os.path.join(md, "xtb.trj")
                 fr = frames(src) if os.path.exists(src) else []
-                if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(wd, "mdrestart")): ok = True; break
-            if not ok: return tg, f"md-fail {k}"
+                if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(md, "mdrestart")): ok = True; break
+            if not ok:
+                if k == 1 and st.get("init_skip", 0) < 12:   # start geometry blows up in MD: new embedding
+                    os.remove(os.path.join(ck, "cur.xyz")); st["init_skip"] = st.get("init_tries", 1)
+                    save(); return run(t)
+                return tg, f"md-fail {k}"
             open(trj, "w").write("\n".join("\n".join(x) for x in fr) + "\n")
             open(os.path.join(ck, "cur.xyz.tmp"), "w").write("\n".join(fr[-1]) + "\n")
             os.replace(os.path.join(ck, "cur.xyz.tmp"), os.path.join(ck, "cur.xyz"))
-            shutil.copy(os.path.join(wd, "mdrestart"), rs)
+            shutil.copy(os.path.join(md, "mdrestart"), rs); shutil.rmtree(md, ignore_errors=True)
             st["md"] = k; st["pps"].append(pps); save()
         bd = os.path.join(wd, f"opt_{k}"); shutil.rmtree(bd, ignore_errors=True); os.makedirs(bd)
         shutil.copy(trj, os.path.join(bd, "snap.xyz"))
