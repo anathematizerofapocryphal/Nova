@@ -38,3 +38,6 @@ principle" for the backbone, not a prediction for a nova solvent.
   GFN-FF can't form new bonds; and pipe2's notes say SHAKE finds no bonds under GFN-FF. A 0.5 fs rerun would also
   make these runs incomparable with Container 1's. If the retry fails, I could run 0.5 fs separately as a flagged
   diagnostic only.
+- 10:30 UTC: applied the pipe2.py part of Container 1's ecf4497 (late-blow-up finalise); pipe2.py now matches
+  ws1-fold. Restarted run12_c8.py, which also gives the 4 failed runs their one retry now, since the driver resumes any
+  task that has no res2 file. Runs that fail from here on get their single retry after the L=12 pass.
