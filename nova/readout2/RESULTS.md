@@ -12,7 +12,9 @@ Earlier numbers built on those entries should be treated as void.
 ## Review fixes applied (REVIEW_14Dec.md, container 3 section; 14 Dec ~17:30 UTC)
 1. **H2SO4 complexes are dropped.** In conc. H2SO4 every letter is protonated (AcOH and imidazole to cations) or oxidised (MeSH, HS- -> S + SO2), Cu(I) is oxidised, and each job would be about 1000 TZVP functions. No H2SO4 readout is computed.
 2. **HF: Ca only, neutral letters only (imidazole, AcOH, MeSH), all labelled FORMAL.** MgF2, ZnF2 and CuF2 are insoluble in HF. The real parent is a fluoride complex with F-/HF2- as leaving ligands, which this model does not include.
-3. **H2S: MeS- is FORMAL**, because MeS- + H2S -> MeSH + HS- (pKa 10.3 vs 7). MeSH and HS- are the real S letters there.
+3. **H2S: MeS- is FORMAL**, because MeS- + H2S -> MeSH + HS- is expected to run forward: MeSH is the weaker acid both in
+   water and in the gas phase. (Per REVIEW_overextension_15Dec item 4, aqueous pKa values are not transferable to H2S at
+   200 K, so no pK value is used here, only the direction.) MeSH and HS- are the real S letters there.
 4. **SO2: the S letters (MeS-, HS-, MeSH) are dropped**, because of the Claus reaction (H2S/HS- + SO2 -> S8 + H2O) and SO2 adducts. Imidazole is FORMAL (it forms an SO2 adduct). Acetate and AcOH are kept.
 5. FORMAL entries carry an F in the tables and are never fed to the reader-speed model.
 6. cu2fix.py keeps the Cu–S 2.30 Å restrained geometry (cu2fix/restr_*.npy) and runs the same M06-2X and TPSSh single points there (keys *_restr, in cu2fix/restrsp_*.json). It records the Cu–S distance and the spin on Cu/S for both geometries. M06-2X (54 % HF exchange) tends to over-localise Cu(II)–S and TPSSh to over-delocalise it, so both are reported.
@@ -32,6 +34,10 @@ No finished job was rerun. The jobs that were dropped had not started.
   NH3 at all: the letter is oxidised and Cu(I) is what reads the code.
 
 ## 2. Readout in other solvents (readout2.py)
+- Since 15 Dec 04:40 UTC these 69 jobs are run by container 10 on branch ws10-readout-b (see HANDOFF.md). Review
+  carry-over (REVIEW_overextension_15Dec): speeds in section 3 stay ranges from water k_ex x 1e-2..1e+2 and never rank
+  metals (item 3); no aqueous pK enters (item 4); the Fe DFT re-optimisation (item 8) does not apply, since there is no Fe
+  here and Cu is Cu(I), closed-shell d10. Fe stays with container 3's NH3 work.
 - Solvents: H2S (eps 9.3, 200 K), SO2 (15, 240 K) and HF (84, 273 K). H2SO4 (100, 298 K) is dropped; see the review fixes. The solvent molecule is
   the leaving ligand. In H2SO4 the parent carries z HSO4- counter-ligands, and the letter replaces a neutral H2SO4.
 - Metals: Mg, Zn, Cu(I), Ca. Letters: acetate, MeS-, imidazole, HS-, plus the protonated AcOH and MeSH, which are

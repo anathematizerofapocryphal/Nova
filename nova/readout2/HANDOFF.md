@@ -1,3 +1,21 @@
+# Readout2 (H2S/SO2/HF): container 10, branch ws10-readout-b (from 15 Dec 04:40 UTC)
+C3 handed over all 69 readout2.py jobs at 6debbc1. C3 keeps NH3 (Fe/Cu(II) cu2fix and the carrier letters) on ws3-readout.
+On a fresh machine:
+1. `git clone https://github.com/anathematizerofapocryphal/Nova /home/user/nova && cd /home/user/nova && git checkout ws10-readout-b && bash setup.sh`
+   With the repo at /home/user/nova, setup.sh links nova/* to the top level. Keep those links out of git (they are
+   listed in .git/info/exclude).
+2. `bash nova/readout2/run_ws10.sh` starts 4 detached slots (PYSCF_MAX_MEMORY=3000) over queue_ws10.txt, largest first.
+   It skips finished JSONs and resumes w_* checkpoints. readout2.py takes over claims whose PID is dead.
+   Do not run run_ws3.sh's readout2 part as well (C3 machines have /tmp/ws3_no_readout2).
+3. `setsid nohup bash nova/readout2/push_ws10.sh loop &` pushes results and checkpoints every 15 min, then once more when
+   all slots have exited. Status: /tmp/claude-0/s/494505667444/scratchpad/ws10_status. Logs: .../scratchpad/logs/ws10slot*.log
+4. Keep-awake: one background task, `sleep 7140; bash nova/readout2/push_ws10.sh once`, relaunched when it ends.
+5. Longest unsaved stretch: one SCF cycle or one xTB opt/Hessian (minutes). Checkpoints are pushed at most 15 min old.
+6. When done: `python nova/readout2/analyze2.py > /tmp/a.txt` and copy section 2/3 into analysis.txt. analyze2 also
+   rewrites analysis.json, which C3's NH3 sections share, so merge it with care.
+Status (04:45 UTC): all 69 unstarted at takeover; first four SO2 Ca/Mg 6-coordinate jobs running.
+
+# (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine
 1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
 2. Start the jobs (this skips finished results and resumes checkpoints): `bash nova/readout2/run_ws3.sh`.
