@@ -16,3 +16,16 @@
 - 04:36: proton/*.json is gitignored and force-added by push_ckpt.sh, so each new result no longer triggers the stop hook (fewer wake-ups).
 - 15 Dec 05:20: all queues done; RESULTS.md filled. Calibration failed -> relative scheme (DNA/PhNO2 + H0); H2SO4 judged unreliable. IM2/PP3 barriers running in tsopt/ (detached, auto-retry). Mg/H2SO4 species rerun (disk-full failure). Incident: my /tmp cleanup removed /tmp; venv rebuilt with setup.sh, /tmp/code-sign restored from /root/.claude/environment-manager. Never use find /tmp -name "tmp*" without -mindepth 1.
 - 15 Dec 15:15: tsopt/hesshelp.py (3rd DFT process) fills the TS jobs' finite-difference Hessian rows from the end; relaunch it detached with the tsrun jobs after a restart.
+
+## PAUSED 15 Dec 22:25 UTC (budget cut; resume after Sun 20 Dec 12:00 UTC)
+State: tasks 1, 2 (energies) and carbamate are done and in RESULTS.md. Still open: DFT barriers IM2/PP3 (finite-difference
+Hessian of the TS guess about 60-75% done, checkpoints in tsopt/work_tsopt/*/fdh_guess/*.npy, pushed). Detached workers
+were left running and stop when the container is reclaimed.
+Resume (fresh container):
+1. git clone ... && cd Nova && git checkout ws4-switch && bash setup.sh   (venv + xtb in the scratchpad path)
+2. cd nova/switch2; E='. /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate; export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited'
+3. cd tsopt; for n in IM2_MeNH2_shuttle PP3_MeNH2_shuttle; do (setsid nohup bash -c "$E; until python tsrun.py $n; do sleep 60; done" >> ../logs/ts_$n.log 2>&1 &); done
+   (setsid nohup bash -c "$E; python hesshelp.py" >> ../logs/hesshelp.log 2>&1 &); cd ..; (setsid nohup ./push_ckpt.sh >> logs/push.log 2>&1 &)
+4. One keep-awake (sleep 7140 + commit/push). When tsopt/ts/*.json both exist: add the barriers to RESULTS.md section 3,
+   finalise the recommendation, write the 10-line summary, then report "Container 4: all done".
+Note: the "Container 4 keeper" scheduled task (trig_01EnWsTQa7922bWWFbceiPPY) still fires every 3 h; I left it alone.
