@@ -86,8 +86,9 @@ def run_piece(wd, st):
                        f"[ -f xtbopt.xyz ] && mv xtbopt.xyz start.xyz", shell=True, cwd=wd, env=env)
     subprocess.run(cmd, shell=True, cwd=wd, env=env)
     fr = frames(os.path.join(wd, "xtb.trj"))
-    if not fr:
-        raise RuntimeError("no trajectory: " + open(os.path.join(wd, "piece.out")).read()[-400:])
+    if len(fr) < 15:      # a 1-ps piece dumps 20 frames; fewer means xtb stopped early
+        os.replace(os.path.join(wd, "piece.out"), os.path.join(wd, f"piece_fail_{st['ps_done'] + 1:02d}.out"))
+        raise RuntimeError(f"piece stopped early ({len(fr)} frames); see piece_fail_*.out")
     k = st["ps_done"] + 1
     os.replace(os.path.join(wd, "xtb.trj"), os.path.join(wd, f"traj_{k:02d}.xyz"))
     sy, _ = rxyz(os.path.join(wd, "start.xyz")); wxyz(os.path.join(wd, "last.xyz"), sy, fr[-1])
