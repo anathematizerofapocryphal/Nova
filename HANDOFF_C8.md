@@ -68,3 +68,8 @@ principle" for the backbone, not a prediction for a nova solvent.
 - 18:20 UTC: 23/64 done. Aminoborane L=12 acetonitrile complete (8/8, all 450 ps, no failures): CLEAR- in all three
   weightings. Signal E -0.04, G +0.01, U +0.03. Same caveats as acetone. No chain breakage in acetonitrile, which backs
   the call not to restrain the backbone (it has only happened in CH2Cl2 so far).
+- 22:15 UTC 15 Dec: STOPPED on the user's request (the account hit its cloud-container limit). 29/64 L=12 runs done:
+  aminoborane acetone 8/8 (CLEAR-), acetonitrile 8/8 (CLEAR-), CH2Cl2 7/8 (apsbbbpbbspa_r0 missing, no verdict),
+  hexane 6/8. thiazyl_phos not started. Everything in ck/ is pushed; the pieces that were mid-MD at the stop get redone.
+  To resume: steps 1-3 above (run12_c8.py + pusher8.sh). pipe2.py already includes ws1-fold ecf4497 and 61d37a2.
+  Then a retry pass, then L=20 once Container 1 pushes len_L20.txt.
