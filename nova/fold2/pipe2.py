@@ -23,6 +23,7 @@ CK = os.path.join(HERE, "ck"); RES = os.path.join(HERE, "res2")
 HART = 2625.4996; NREP = 2; NSEQ = int(os.environ.get("F2NSEQ", "4"))
 BIAS = [(1.5, 1.3), (0.75, 1.3), (0.375, 1.3), (1.5, 0.78), (0.75, 0.78), (0.375, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2 (halved 15 Dec 03:10: MD overheated)
 PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
+NOPT = 120                                         # snapshots optimised per piece (ctrl.py lowers it)
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
 
@@ -125,7 +126,7 @@ def run(t):
         ens = os.path.join(bd, "opt.xyz")
         with open(ens, "w") as o:        # xtb GFN-FF/ALPB optimisation of every snapshot (fixed GFN-FF topology)
             fr = frames(os.path.join(bd, "snap.xyz"))
-            for x in fr[::-(-len(fr) // 120)]:   # at most 120 evenly spaced snapshots (~10 min at ~5 s each)
+            for x in fr[::-(-len(fr) // NOPT)]:   # at most 120 evenly spaced snapshots (~10 min at ~5 s each)
                 open(os.path.join(bd, "s.xyz"), "w").write("\n".join(x) + "\n")
                 if os.path.exists(os.path.join(bd, "xtbopt.xyz")): os.remove(os.path.join(bd, "xtbopt.xyz"))
                 sh([XTB, "s.xyz", "--gfnff", "--alpb", solv, "--opt"], bd, "opt.log")
