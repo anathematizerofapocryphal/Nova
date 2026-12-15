@@ -2,9 +2,15 @@
 weighted Jaccard as in foldscreen/ens.py). Signal = mean same-seq replicate sim - mean different-seq sim."""
 import json, glob, math, itertools, collections, sys
 T = float(sys.argv[1]) if len(sys.argv) > 1 else 240.0
+MODE = "E"   # E: Boltzmann on GFN-FF energy; G: on E + G_RRHO(240 K) (top-20 only, pipe2); U: unweighted
 def freq(lo):
-    w = [math.exp(-e / (0.0083145 * T)) for e, _ in lo]; Z = sum(w); f = collections.Counter()
-    for wi, (e, c) in zip(w, lo):
+    if MODE == "U": w = [1.0] * len(lo)
+    elif MODE == "G":
+        lo = [x for x in lo if len(x) > 2 and x[2] is not None]
+        g0 = min(x[0] + x[2] for x in lo); w = [math.exp(-(x[0] + x[2] - g0) / (0.0083145 * T)) for x in lo]
+    else: w = [math.exp(-x[0] / (0.0083145 * T)) for x in lo]
+    Z = sum(w); f = collections.Counter()
+    for wi, (e, c, *_) in zip(w, lo):
         for p in c: f[tuple(p)] += wi / Z
     return f
 def sim(a, b):
@@ -25,6 +31,10 @@ def table(path="res"):
         rows.append((key, len(D), sum(map(len, D.values())), mean(rep), mean(dif), s, v))
     return rows
 if __name__ == "__main__":
-    print(f"{'family':16s} {'L':>3s} {'solvent':13s} nseq nrun  same  diff  signal  verdict")
-    for key, ns, nr, a, d, s, v in table():
+    path = sys.argv[2] if len(sys.argv) > 2 else "res2"
+    for MODE in ("E", "G", "U"):
+      if MODE == "G" and path == "res": continue
+      print(f"weighting {MODE} ({path})")
+      print(f"{'family':16s} {'L':>3s} {'solvent':13s} nseq nrun  same  diff  signal  verdict")
+      for key, ns, nr, a, d, s, v in table(path):
         print(f"{key[0]:16s} {key[1]:3d} {key[2]:13s} {ns:4d} {nr:4d}  {a:.2f}  {d:.2f}  {s:+.2f}   {v}")
