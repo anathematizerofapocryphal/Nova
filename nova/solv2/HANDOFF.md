@@ -12,3 +12,6 @@
    `./ckpt_push.sh` (pushes checkpoints every 25 min), the other a status watcher. Relaunch each when it ends.
 4. Limits: <= 3 DFT processes, PYSCF_MAX_MEMORY=3000 (already set in launch.sh).
 Done already: the full solvolysis/insertion table (analyze.py -> solv2.json, RESULTS.md).
+
+## Budget mode (15 Dec 04:30)
+Checkpoint pushes run in a detached loop: `setsid nohup ./ckpt_loop.sh > logs/ckpt_loop.log 2>&1 < /dev/null &` (relaunch after a container restart). One Claude keep-awake only: `sleep 7140; git add/commit/push`.
