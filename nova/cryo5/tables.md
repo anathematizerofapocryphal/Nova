@@ -24,7 +24,8 @@ Proportional alternative: E_coh(exp) = 1.082 * E_int, rms 6.6 kJ/mol on the same
 | PE | 38 | 14.7 | 14.6 | 16.5 (15.8-17.1) |
 | PDMS | 73 | 14.7 | 15.2 | 15.0 (14.9-15.6) |
 | PMMA | 123 | 16.8 | 17.6 | 19.0 (18.6-19.4) |
-rms error: linear 1.7, proportional 1.4 MPa^0.5 -> using **proportional** (3 of 4 polymers done).
+| nylon6 | 215 | 19.1 | 20.2 | 25.0 (22.0-28.0) |
+rms error: linear 3.3, proportional 2.7 MPa^0.5 -> using **proportional** (4 of 4 polymers done).
 
 ## Solvents (CoolProp saturated liquid; S8 estimated)
 | solvent | T K | rho g/cm3 | V_m cm3/mol | delta MPa^0.5 |
@@ -73,6 +74,7 @@ Each cell: x at the high..low l12 of that solvent, amorphous / crystalline. delt
 | tet_mixPA_BN_one | 431 | 447 | 22.4 | 21.2 / 22.4 | 0.97 | -59.1..-36.4 / -69.5..-46.8 | -20.5..-15.3 / -26.9..-21.7 | -11.2..-0.6 / -19.2..-8.6 | -9.6..-5.2 / -12.3..-7.9 | -16.7..-15.3 / -18.5..-17.1 | -15.4..-14.3 / -16.6..-15.5 | -17.0..-16.3 / -17.8..-17.1 | -11.3..-0.6 / -11.3..-0.6 |
 | tet_phosphazene | 495 | 487 | 19.6 | 18.5 / 19.6 | 1.02 | -43.9..-22.2 / -54.3..-32.7 | -12.4..-7.4 / -18.8..-13.8 | -8.2..2.0 / -16.2..-6.1 | -5.7..-1.5 / -8.3..-4.1 | -14.7..-13.3 / -16.5..-15.1 | -12.3..-11.2 / -13.4..-12.4 | -12.7..-12.1 / -13.5..-12.8 | -12.5..-2.3 / -12.5..-2.3 |
 | tet_phosphoramidate | 623 | 552 | 24.1 | 22.7 / 24.1 | 1.13 | -89.5..-59.3 / -99.0..-69.8 | -33.9..-27.0 / -40.3..-33.4 | -18.8..-4.7 / -26.8..-12.7 | -16.3..-10.4 / -18.9..-13.1 | -24.0..-22.1 / -25.8..-23.9 | -22.9..-21.5 / -24.0..-22.6 | -25.7..-24.7 / -26.4..-25.5 | -14.4..-0.2 / -14.4..-0.2 |
+| tet_thiazyl_phos | 804 | 721 | 18.6 | 17.6 / 18.6 | 1.12 | -56.5..-26.0 / -66.9..-36.5 | -14.6..-7.6 / -21.0..-14.0 | -11.5..2.7 / -19.5..-5.3 | -6.7..-0.8 / -9.4..-3.5 | -20.6..-18.7 / -22.4..-20.4 | -16.4..-15.0 / -17.6..-16.2 | -16.5..-15.5 / -17.2..-16.3 | -18.9..-4.6 / -18.9..-4.6 |
 
 Flory-Huggins variant (amorphous solute), log10 x:
 | solute | N2 77K | CH4 111K | C2H6 94K | C2H6 184K | CO2 220K | CO2 250K | CO2 280K | S8 400K |
@@ -88,6 +90,7 @@ Flory-Huggins variant (amorphous solute), log10 x:
 | tet_mixPA_BN_one | -43.7 | -14.3 | -3.1 | -5.3 | -12.4 | -11.7 | -14.2 | -5.5 |
 | tet_phosphazene | -28.5 | -5.9 | 0.0 | -1.1 | -10.0 | -8.2 | -9.6 | -6.9 |
 | tet_phosphoramidate | -69.1 | -25.7 | -8.1 | -10.4 | -18.3 | -18.0 | -21.9 | -6.6 |
+| tet_thiazyl_phos | -34.0 | -4.6 | 0.7 | 0.3 | -13.1 | -9.9 | -11.3 | -10.7 |
 
 ## SMD (B3LYP/def2-SVP, GFN2 gas geometry) solvation free energy gas->solvent, kJ/mol (1 M -> 1 M)
 N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic (CDS) terms were fitted at 298 K, so at 77-111 K they are extrapolated by about 200 K, and S8 (n 1.87, surface tension 86 mN/m) lies outside the SMD training set.
@@ -105,18 +108,24 @@ N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic
 | tet_phosphazene.partial | - | - | - | - | - | - | - | - |
 | tet_phosphoramidate.partial | - | - | - | - | - | - | - | - |
 
+## Explicit-solvent GFN-FF MD (8-mer, 400 ps, droplet in a soft spherical wall; stats over last 300 ps)
+| backbone | seq | solvent | T | seeds | Rg A (sd) | Rg start->end | nonlocal contacts | solvent CN/heavy atom | frac heavy atoms w/o solvent | COM offset/R | max bond A |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| aminoborane | aaaaaaaa | N2 | 77 | 1 | 4.4 (0.1) | 4.3->4.5 | 9.4 | 16.3 | 0.00 | 0.05 | 1.69 |
+| phosphoramidate | aaaaaaaa | N2 | 77 | 1 | 6.2 (0.1) | 6.3->6.1 | 3.7 | 15.6 | 0.00 | 0.04 | 1.96 |
+
 ## Density (Bains criterion) and sedimentation Peclet number for a 1 um cell (r = 0.5 um)
 Pe = (4pi/3) * drho * g * r^4 / kT (viscosity cancels); cell = 30 vol% nova 4-mer polymer in the solvent.
-Polymer density from calibrated V_m of the 4-mers: 1.13, 0.89, 1.02, 0.97 g/cm3 (mean 1.00)
+Polymer density from calibrated V_m of the 4-mers: 1.13, 0.89, 1.02, 1.12, 0.97 g/cm3 (mean 1.02)
 | solvent | rho solvent | rho polymer / rho solvent | Pe Earth (g 9.81) | Pe Titan (g 1.35) |
 |---|---|---|---|---|
-| N2 77K | 0.81 | 1.24 | 0.14 | 0.02 |
-| CH4 111K | 0.42 | 2.36 | 0.29 | 0.04 |
-| C2H6 94K | 0.65 | 1.55 | 0.21 | 0.03 |
-| C2H6 184K | 0.54 | 1.84 | 0.14 | 0.02 |
-| CO2 220K | 1.17 | 0.86 | -0.04 | -0.01 |
-| CO2 250K | 1.05 | 0.96 | -0.01 | -0.00 |
-| CO2 280K | 0.88 | 1.13 | 0.02 | 0.00 |
-| NH3 240K | 0.68 | 1.47 | 0.07 | 0.01 |
-| S8 400K | 1.79 | 0.56 | -0.11 | -0.02 |
-| LiKNO3 420K | 1.90 | 0.53 | -0.12 | -0.02 |
+| N2 77K | 0.81 | 1.27 | 0.16 | 0.02 |
+| CH4 111K | 0.42 | 2.42 | 0.30 | 0.04 |
+| C2H6 94K | 0.65 | 1.58 | 0.22 | 0.03 |
+| C2H6 184K | 0.54 | 1.88 | 0.15 | 0.02 |
+| CO2 220K | 1.17 | 0.88 | -0.04 | -0.00 |
+| CO2 250K | 1.05 | 0.98 | -0.00 | -0.00 |
+| CO2 280K | 0.88 | 1.16 | 0.03 | 0.00 |
+| NH3 240K | 0.68 | 1.50 | 0.08 | 0.01 |
+| S8 400K | 1.79 | 0.57 | -0.11 | -0.01 |
+| LiKNO3 420K | 1.90 | 0.54 | -0.12 | -0.02 |
