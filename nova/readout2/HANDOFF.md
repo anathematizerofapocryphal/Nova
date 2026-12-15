@@ -13,7 +13,15 @@ On a fresh machine:
 5. Longest unsaved stretch: one SCF cycle or one xTB opt/Hessian (minutes). Checkpoints are pushed at most 15 min old.
 6. When done: `python nova/readout2/analyze2.py > /tmp/a.txt` and copy section 2/3 into analysis.txt. analyze2 also
    rewrites analysis.json, which C3's NH3 sections share, so merge it with care.
-Status (04:45 UTC): all 69 unstarted at takeover; first four SO2 Ca/Mg 6-coordinate jobs running.
+Status (08:45 UTC): all 69 done, pushed, no SCF failures. Many GFN2 geometries are broken: see RESULTS.md 2b and
+analysis_ws10.txt (analyze2 output; the json copy is analysis_ws10.json, so the shared analysis.json is untouched).
+Decisions (C10, with reasons):
+- Added the VOID integrity rule to analyze2.py rather than silently dropping rows, so the failure is visible and
+  nobody uses the -3500 kJ/mol SO2 numbers.
+- Did not start the DFT re-optimisation fix: it is ~40-60 core-h of new method work under a tight budget. I asked the
+  coordinator instead.
+- Stopped the keep-awake: nothing is running and everything is pushed, so losing this machine costs only a 10-min
+  re-setup (step 1), while each 2-h wake-up costs tokens.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine

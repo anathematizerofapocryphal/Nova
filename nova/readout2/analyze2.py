@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); R_ = 8.314462618e-3; F = 96.4
 SOLV = {"H2S": (9.3, 200.0, 28.0), "SO2": (15.0, 240.0, 23.0), "HF": (84.0, 273.0, 50.0)}   # H2SO4 dropped (REVIEW_14Dec)
 METALS = ["Mg", "Zn", "Cu", "Ca"]; LETTERS = ["acetate", "MeS-", "imidazole", "HS-", "AcOH", "MeSH"]
 ANIONS = ["acetate", "MeS-", "HS-"]; K = 2
+CN0 = {"Mg": 6, "Zn": 4, "Cu": 2, "Ca": 6}   # nominal CN of the readout2 parents (inorganic/readout METALS)
 
 
 def G(d, name):
@@ -17,6 +18,11 @@ def G(d, name):
     if not os.path.exists(fn): return None
     j = json.load(open(fn))
     if (j.get("donor_M_dist") or 0) > 3.0: return "UNBOUND"
+    if j.get("solvent") and j["name"].startswith("C:"):      # C10 15 Dec: structural integrity of the GFN2 geometry
+        M = j["name"].split(":")[2]; Xa = np.array(j["X"]); s = j["syms"]
+        if abs((j.get("cn_now") or 0) - CN0[M]) > 1: return "VOID"   # ligands lost or solvent fragments piled on
+        if j["solvent"] == "SO2" and any(sum(1 for k, b in enumerate(s) if b == "O" and np.linalg.norm(Xa[k] - Xa[i]) < 1.7)
+                                         != 2 for i, a in enumerate(s) if a == "S"): return "VOID"   # SO2 scrambled
     flag = j.get("conv") is False or j.get("nimag", 0) > 0
     return j["G"], flag
 
@@ -86,7 +92,8 @@ for sv, (eps, T, cS) in SOLV.items():
         for L in LETTERS:
             gC, gL = G(D2, f"C:{sv}:{M}:{L}"), G(D2, f"L:{sv}:{L}")
             if L not in PLAN[sv][1] or M not in PLAN[sv][0]: row.append(f"{'n/a':>14s}"); continue
-            if gC == "UNBOUND": row.append(f"{'UNBOUND':>14s}"); continue
+            if gC in ("UNBOUND", "VOID"): row.append(f"{gC:>14s}"); continue
+            if gP == "VOID": row.append(f"{'VOID(parent)':>14s}"); continue
             if None in (gC, gL, gS, gP) or "UNBOUND" in (gL, gS, gP): row.append(f"{'-':>14s}"); continue
             bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = ("*" if (gC[1] or gP[1]) else "") + ("F" if (sv, L) in FORMAL else "")
             cc = None
@@ -103,6 +110,7 @@ for sv, (eps, T, cS) in SOLV.items():
             if (sv, L) not in FORMAL: dGs[(sv, M, L)] = v      # FORMAL letters are shown, never fed to the reader model
     w = T / 240.0
     out("F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped")
+    out("VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG")
     out(f"window at {T:.0f} K (240 K window scaled by T/240): right letter {-50*w:.0f}..{-21*w:.0f}, ddG >= {18*w:.0f}")
 res["solv"] = {"|".join(k): v for k, v in dGs.items()}
 # ---- 3. processive reader per solvent (soft metal reads S letter, hard metal reads O letter)

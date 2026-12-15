@@ -1,0 +1,64 @@
+## 1. Cu(I)/Cu(II) redox switch in NH3 (240 K)
+dG_bind(M,L) = G[M(NH3)n-1 L] + G[NH3] - G[M(NH3)n] - G[L]; ddG_redox = dG_bind(Cu+,L) - dG_bind(Cu2+,L) = shift of the Cu2+/Cu+ couple: dE = -ddG/F
+letter      dG Cu(II)  dG Cu(I)  ddG_redox    dE/V  flags
+acetate    (pending)
+MeS-       UNBOUND (donor-M > 3.0 A in GFN2 geometry; see cu2fix)
+imidazole  (pending)
+HS-        (pending)
+MeNH2      (pending)
+CN-        (pending)
+Cl-        (pending)
+H2O        (pending)
+
+## 1b. Cu(II)-S letters re-optimised with DFT (Cu-S restrained 2.30 A, then free); 240 K, kJ/mol
+letter Cu-S/A  dG M06 dG TPSSh  spin Cu/S (M06)  <S2>  stable  | sink: Cu2+ + L -> Cu+ + 1/2 RSSR + 2 NH3: M06 / TPSSh
+MeS-   (pending)
+HS-    (pending)
+Fe:HS- (pending)
+
+## 2. H2S  (eps 9.3, 200 K)   dG(S -> letter), kJ/mol; anions: bare PCM / cluster-continuum (k=2)
+M           acetate           MeS-      imidazole            HS-           AcOH           MeSH   best  ddG(2nd)
+Mg   -240.9/-243.3*           VOID         -99.3*           VOID         -56.9*         -20.3*    acetate  144.0
+Zn   -192.6/-194.9* -199.9/-175.8*F         -85.7* -185.3/-195.1*         -19.0*         -11.7*        HS-    0.2
+Cu    -83.8/ -86.1* -129.7/-105.6*F         -49.5*    3.7/  -6.1*           9.4*         -10.3*       MeS-   19.5
+Ca             VOID           VOID           VOID           VOID           VOID           VOID   
+F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped
+VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG
+window at 200 K (240 K window scaled by T/240): right letter -42..-18, ddG >= 15
+
+## 2. SO2  (eps 15.0, 240 K)   dG(S -> letter), kJ/mol; anions: bare PCM / cluster-continuum (k=2)
+M           acetate           MeS-      imidazole            HS-           AcOH           MeSH   best  ddG(2nd)
+Mg             VOID            n/a           VOID            n/a           VOID            n/a   
+Zn          UNBOUND            n/a           VOID            n/a           VOID            n/a   
+Cu    -86.1/  44.0*            n/a         -98.0F            n/a         -36.4*            n/a   imidazole   61.6
+Ca          UNBOUND            n/a           VOID            n/a        UNBOUND            n/a   
+F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped
+VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG
+window at 240 K (240 K window scaled by T/240): right letter -50..-21, ddG >= 18
+
+## 2. HF  (eps 84.0, 273 K)   dG(S -> letter), kJ/mol; anions: bare PCM / cluster-continuum (k=2)
+M           acetate           MeS-      imidazole            HS-           AcOH           MeSH   best  ddG(2nd)
+Mg              n/a            n/a            n/a            n/a            n/a            n/a   
+Zn              n/a            n/a            n/a            n/a            n/a            n/a   
+Cu              n/a            n/a            n/a            n/a            n/a            n/a   
+Ca              n/a            n/a         -59.5F            n/a          -5.5F         -23.8F   imidazole   35.7
+F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped
+VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG
+window at 273 K (240 K window scaled by T/240): right letter -57..-24, ddG >= 20
+
+## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein)
+k_ex = WATER exchange rates (Helm & Merbach 2005), Arrhenius-scaled; Cu(I) assumed 1e8. Mechanisms change with solvent:
+times and errors are shown only as ranges for k_ex x 1e-2 .. x 1e+2; do NOT rank metals by speed. No measured NH3/MeCN anchor used yet.
+H2S    Cu/Mg  MeSH /AcOH     err/letter  7.2e-03.. 2.5e-01  time/100-mer 8.29e+04 yr .. 8.29e+08 yr
+H2S    Cu/Zn  MeSH /AcOH     err/letter  6.2e-03.. 6.3e-03  time/100-mer 4.41 d .. 4.41 d
+H2S    Zn/Mg  MeSH /AcOH     err/letter  5.0e-01.. 7.4e-01  time/100-mer 8.29e+04 yr .. 8.29e+08 yr
+H2S    Cu/Zn  HS-  /acetate  err/letter  7.5e-01.. 7.5e-01  time/100-mer 1.35e+37 yr .. 1.35e+41 yr
+
+## 4. NH3 carrier letters (240 K): dG(NH3 -> L), kJ/mol; Me3N/Me3P are controls; UNBOUND = donor-M > 3 A (reads as 'none')
+M           Me2S      MeOtBu      Me2NEt cyclopentyl        Me3N        Me3P   order (4 letters)            min ddG  spread  (RT units)
+Mg             -           -           -           -           -           -   
+Zn             -           -           -           -           -           -   
+Cu             -           -           -           -           -           -   
+Ca             -           -           -           -           -           -   
+Al             -           -           -           -           -           -   
+Na             -           -           -           -           -           -   

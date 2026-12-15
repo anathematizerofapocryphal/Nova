@@ -48,6 +48,23 @@ No finished job was rerun. The jobs that were dropped had not started.
   shown as bare/cc. RT ln[S] for the released solvent is omitted, as in the NH3 table.
 - Window: the NH3 ideal window (dG(right) −50..−21, ddG ≥ 18 kJ/mol at 240 K) is scaled by T/240.
 
+## 2b. Readout2 outcome (container 10, 15 Dec 08:40 UTC): many GFN2 geometries are broken
+All 69 jobs finished with DFT converged everywhere, but the GFN2 geometries fail the integrity check that analyze2.py
+now applies (VOID = metal CN more than 1 away from nominal, or an SO2 that no longer has exactly 2 O). VOID gets no dG.
+- **SO2, Mg/Zn/Ca: all VOID or UNBOUND.** GFN2 scrambles SO2 around a dication: O atoms move between S atoms
+  (sulfite/sulfate-like fragments), with M–O at 1.5–1.8 Å and apparent CN of 7–12. The resulting "dG" values ran to
+  −3500 kJ/mol. Only Cu(I) in SO2 survives, and its acetate entry still disagrees by 130 kJ/mol between bare and
+  cluster-continuum, so the K:SO2 clusters are suspect too.
+- **H2S, Ca: all VOID.** Ca(H2S)6 is a 10th-order saddle point, and in every Ca letter complex 5 of the 6 H2S leave
+  (CN 1). Mg–HS- and Mg–MeS- show the same loss (CN 1). The parent and the complex then differ in how many solvent
+  molecules are bound, so the number is not a substitution energy.
+- **Usable** (with * where one or two small imaginary modes remain): H2S for Zn, Cu and Mg (acetate, imidazole, AcOH,
+  MeSH), SO2 for Cu, and HF for Ca (all FORMAL).
+- Reader-speed rows (section 3) exist only for H2S, and their spans (days to 1e41 yr) mostly show that bare anions in
+  eps 9.3 stick far beyond the window. Do not read anything into them beyond that.
+- Proposed fix (awaiting coordinator): DFT re-optimisation like cu2fix (M06-2X/def2-SVP + PCM, geomeTRIC), starting
+  SO2 from an η1-O geometry, for the VOID parents and complexes. That is about 20 species and roughly 40–60 core-h.
+
 ## 3. Reader speed and error per solvent
 translation/processive.py is used with the solvent molarity in place of [NH3] and the water-exchange k_ex values
 (Arrhenius-scaled). The pairs are soft Cu or Zn for the S letter and hard Mg, Ca or Zn for the O letter.
