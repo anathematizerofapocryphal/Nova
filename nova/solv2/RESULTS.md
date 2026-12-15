@@ -66,6 +66,8 @@ Not computed. dG_prot = 2.303RT(H0 − pK_BH+), H0 = −12.0 (100% H2SO4), −15
 JACS 1977, 99, 6983); Me3P=NH ≥ 12 (no aqueous value; P1 phosphazene bases have pKa(MeCN) ~24–27, Schwesinger et al.,
 Liebigs Ann. 1996, 1055), so it is a lower bound. Protonating the amine leaving group makes every N-link solvolysis in
 these acids strongly downhill thermodynamically (about −130 kJ/mol in H2SO4), so survival there is a question of kinetics.
+Caveat (review 15 Dec): amines are not Hammett bases, so the H0 scale does not strictly apply to them. The margin
+(pK_BH+ − H0 > 20 units) is so large that "fully protonated" is safe; the exact kJ/mol values are approximate.
 
 ## Link protonation in H2SO4
 - First run (absolute scheme L·H2SO4 + (H2SO4)2 -> LH+·H2SO4 + HSO4−·H2SO4): DISCARDED. Calibration failed: water
