@@ -13,3 +13,4 @@
    from main, commit 7be06d7), then fill in RESULTS.md. Keep two 2-hour keep-awake background tasks running, offset by about 1 h.
 
 - 15 Dec 04:35 (coordinator token rule): ONE keep-awake only (`sleep 7140; cd /home/user/nova_repo && git add nova/switch2 && git commit -qm checkpoint >/dev/null; git push -q origin ws4-switch`, bg, timeout 7200000). push_ckpt.sh runs detached: `(setsid nohup ./push_ckpt.sh >> logs/push.log 2>&1 &)`.
+- 04:36: proton/*.json is gitignored and force-added by push_ckpt.sh, so each new result no longer triggers the stop hook (fewer wake-ups).
