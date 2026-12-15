@@ -16,6 +16,40 @@ from exchange import B, V, H2KJ, R
 PAIRS = {"quin_x_quin-BMe3": ("quin-BMe3", "quin", "B", 1.68, 1.676, 111.7),
          "NEt3_x_NEt3-GaMe3": ("NEt3-GaMe3", "NEt3", "Ga", 2.15, 1.676, 111.7),
          "NMe3_x_NMe3-BMe3": ("NMe3-BMe3", "NMe3", "B", 1.68, 1.433, 77.0)}   # estimate only, profile from exchange.py
+DON = {"NMe3": "N", "PMe3": "P", "SMe2": "S", "MeCN": "N", "OMe2": "O", "NEt3": "N", "quin": "N", "py": "N", "2pic": "N",
+       "26lut": "N", "PEt3": "P", "THF": "O", "THT": "S", "OEt2": "O", "SEt2": "S", "dmap": "N"}
+DEND = {("B", "N"): 1.68, ("B", "P"): 1.98, ("B", "O"): 1.65, ("B", "S"): 1.95, ("Al", "N"): 2.05, ("Al", "P"): 2.50,
+        ("Al", "O"): 1.95, ("Al", "S"): 2.50, ("Ga", "N"): 2.15, ("Ga", "P"): 2.50, ("Ga", "O"): 2.10, ("Ga", "S"): 2.50}
+CEPS = {"N2_77": (77.0, 1.433), "CH4_94": (94.0, 1.70), "C2H6_94": (94.0, 1.94), "CH4_111": (111.7, 1.676), "C2H6_184": (184.0, 1.77)}
+
+
+def make_pair(add, cond):
+    """Generic identity exchange L + A-L at a solvent condition: name '<L>_x_<add>@<cond>'."""
+    b, a = add.split("-", 1); el = "B" if a.startswith("B") else a[:2]; T, eps = CEPS[cond]
+    name = f"{b}_x_{add}@{cond}"; PAIRS[name] = (add, b, el, DEND[(el, DON[b])], eps, T); return name
+
+
+def build(add, nuc, el):
+    """exchange.build generalised to O/S donors: donor = nearest atom of the base's donor element."""
+    A = V.rx(add); L = V.rx(nuc); de = DON[nuc]
+    sa = [s for s, _ in A]; XA = np.array([x for _, x in A]); sl = [s for s, _ in L]; XL = np.array([x for _, x in L])
+    ia = sa.index(el); idn = min((i for i, s in enumerate(sa) if s == de), key=lambda i: np.linalg.norm(XA[i] - XA[ia]))
+    u = (XA[ia] - XA[idn]) / np.linalg.norm(XA[ia] - XA[idn])
+    heavy_nb = lambda i: sum(1 for j in range(len(sl)) if j != i and sl[j] != "H" and np.linalg.norm(XL[j] - XL[i]) < 1.9)
+    d = min((i for i, s in enumerate(sl) if s == de), key=heavy_nb)
+    nb = [j for j in range(len(sl)) if j != d and np.linalg.norm(XL[j] - XL[d]) < 2.0]
+    lp = -sum((XL[j] - XL[d]) / np.linalg.norm(XL[j] - XL[d]) for j in nb)
+    Rm = E.rot(lp, -u); best = None
+    K = np.array([[0, -u[2], u[1]], [u[2], 0, -u[0]], [-u[1], u[0], 0]])
+    for t in np.linspace(0, 2 * np.pi, 24, endpoint=False):
+        Rt = np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
+        Xt = (XL - XL[d]) @ Rm.T @ Rt.T + XA[ia] + 3.4 * u
+        m = np.linalg.norm(XA[:, None] - Xt[None], axis=2).min()
+        if best is None or m > best[0]:
+            best = (m, Xt)
+    return sa + sl, np.vstack([XA, best[1]]), ia, len(sa) + d, idn
+
+
 CONDT = {"N2_77": 77, "CH4_94": 94, "C2H6_94": 94, "CH4_111": 111.7, "C2H6_184": 184, "gas298": 298.15}
 
 
@@ -41,7 +75,7 @@ def run(name):
     if not os.path.exists(prof):
         part = prof + ".part"
         if not os.path.exists(os.path.join(wd, "xtbscan.log")):
-            syms, X, ia, idp, idn = E.build(add, nuc, el)
+            syms, X, ia, idp, idn = build(add, nuc, el)
             B.write_xyz(os.path.join(wd, "c0.xyz"), syms, X)
             open(os.path.join(wd, "scan.inp"), "w").write(
                 f"$constrain\n force constant=1.0\n distance: {ia+1}, {idp+1}, 3.4\n$scan\n 1: 3.4, {dend}, 18\n$end\n$opt\n engine=lbfgs\n$end\n")
@@ -98,8 +132,12 @@ def run(name):
 
 
 if __name__ == "__main__":
-    for n in (sys.argv[1:] or list(PAIRS)):
+    # python exchange_bulky.py [name ...]  or  python exchange_bulky.py --pair <adduct> <cond>
+    names = [make_pair(sys.argv[2], sys.argv[3])] if sys.argv[1:2] == ["--pair"] else (sys.argv[1:] or list(PAIRS))
+    bad = False
+    for n in names:
         try:
             r = run(n); print(n, r.get("mechanism"), r.get("dG_act_est_1M"), flush=True)
         except Exception as e:
-            import traceback; traceback.print_exc(); print("FAIL", n, repr(e), flush=True)
+            import traceback; traceback.print_exc(); print("FAIL", n, repr(e), flush=True); bad = True
+    sys.exit(1 if bad else 0)

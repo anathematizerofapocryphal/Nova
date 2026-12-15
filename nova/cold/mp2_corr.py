@@ -34,7 +34,8 @@ def pairs():
 
 
 if __name__ == "__main__":
-    for k in pairs():
+    bad = False
+    for k in (sys.argv[1:] or pairs()):     # python mp2_corr.py [pair ...]; exit 1 if any failed
         out = os.path.join(OUT, k + ".json"); lock = os.path.join(OUT, "claim_" + k)
         if os.path.exists(out):
             continue
@@ -54,6 +55,7 @@ if __name__ == "__main__":
             json.dump(dict(pair=k, dE_mp2_cp=mp2, bsse=bsse, dE_b3=b3, corr=mp2 - b3, n_acid_atoms=len(ia)), open(out, "w"), indent=1)
             print("done", k, round(mp2 - b3, 1), flush=True)
         except Exception as e:
-            print("FAIL", k, repr(e), flush=True)
+            print("FAIL", k, repr(e), flush=True); bad = True
         finally:
             os.rmdir(lock)
+    sys.exit(1 if bad else 0)

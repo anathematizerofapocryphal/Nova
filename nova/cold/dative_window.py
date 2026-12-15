@@ -111,7 +111,7 @@ if __name__ == "__main__":
         print(f"{k:15s} {h:8.1f} " + " ".join(f"{g:6.1f} {t:>4s}" for g, t in zip(row, tags)) + ("  imag!" if D[k]["nimag"] else "") + ("  +mp2" if corr(k) else "") + "  (bulky)")
     print("\nIN = above floor_slow and below ceil_perm; in* = only above floor_fast (needs fast ligation); perm = permanent")
     for c in SOLV:
-        AC = list(Dv.ACID) + ["BEt3"]; BS = list(Dv.BASE) + ["NEt3", "quin", "py", "2pic", "26lut", "PEt3"]
+        AC = sorted({k.split("-", 1)[1] for k in D if "-" in k}); BS = sorted({k.split("-", 1)[0] for k in D if "-" in k})
         M = {(a, b): dG_diss(D, a, b, c) for a in AC for b in BS if f"{b}-{a}" in D}
         res["letters"][c] = {n: letter_sets(M, list(Dv.ACID), list(Dv.BASE), W[c]["ddG_min"], n)[:5] for n in (2, 3)}
         print(f"\n{SOLV[c]}: complementary reader/letter sets with margin >= {W[c]['ddG_min']:.1f}")

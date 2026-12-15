@@ -41,7 +41,7 @@ def split(adduct, acid_el):
     """Indices of the acid fragment: the connected component of the B/Al/Ga atom once the dative bond is cut.
     (The first version took only one bond shell, which split ethyl groups in BEt3 adducts.)"""
     X = np.array([x for _, x in adduct]); s = [a for a, _ in adduct]
-    rc = {"H": 0.32, "B": 0.85, "C": 0.75, "N": 0.71, "O": 0.63, "F": 0.64, "Al": 1.26, "P": 1.11, "S": 1.03, "Ga": 1.24}
+    rc = {"H": 0.32, "B": 0.85, "C": 0.75, "N": 0.71, "O": 0.63, "F": 0.64, "Al": 1.26, "P": 1.11, "S": 1.03, "Ga": 1.24, "Cl": 0.99}
     c = next(i for i, a in enumerate(s) if a == acid_el)
     def bonded(i, j):
         if i == c and s[j] in ("N", "P", "O", "S"): return False
