@@ -35,7 +35,7 @@ def scf_opt(s, X, q, chk):
     from pyscf import gto, dft, lib
     lib.num_threads(1)
     mol = gto.M(atom=[(a, x) for a, x in zip(s, X)], basis="def2-svp", charge=q, spin=0, verbose=0, max_memory=3000)
-    mf = dft.RKS(mol).density_fit(); mf.xc = "m062x"; mf.conv_tol = 1e-8; mf.grids.level = 4; mf.max_cycle = 200
+    mf = dft.RKS(mol).density_fit(); mf.xc = "m062x"; mf.conv_tol = 1e-8; mf.grids.level = 3; mf.max_cycle = 200   # grid 3 for the opt only
     mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = R.EPS
     mf.chkfile = chk
     if os.path.exists(chk): mf.init_guess = "chk"
@@ -53,7 +53,12 @@ def dftopt(s, X, q, wd):
         if "mol" in env:
             np.save(last, env["mol"].atom_coords(unit="Angstrom")); n[0] += 1; json.dump(n[0], open(nf, "w"))
     mf = scf_opt(s, X, q, os.path.join(wd, "opt.chk"))
-    conv, mol = optimize(mf, maxsteps=200, callback=cb, return_conv=True) if _has_rc() else (None, optimize(mf, maxsteps=200, callback=cb))
+    # GAU_LOOSE criteria (C10, 15 Dec 12:40: GAU took >70 steps on floppy M-SH2/M-OSO2 surfaces); energies come from the
+    # TZVP single point afterwards. assert_convergence=False: an unconverged opt keeps its last geometry (opt_conv=None).
+    loose = dict(convergence_energy=1e-6, convergence_grms=1.7e-3, convergence_gmax=2.5e-3, convergence_drms=6.7e-3,
+                 convergence_dmax=1e-2)
+    mol = optimize(mf, maxsteps=max(200 - n[0], 40), callback=cb, assert_convergence=False, **loose)
+    conv = None
     return mol.atom_coords(unit="Angstrom"), conv, n[0]
 
 

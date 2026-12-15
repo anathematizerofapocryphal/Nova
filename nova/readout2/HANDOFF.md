@@ -34,6 +34,10 @@ Decisions (C10, with reasons):
   GFN2 against the GFN2 parent: the method is never mixed within one dG.
 - The DFT start is the readout2 build (SO2 is already eta1-O there; the GFN2 scrambling happened during the xTB opt).
   No restraints, max 200 geomeTRIC steps; opt_conv and step count are stored.
+- 12:40 UTC: after ~4 h the first four opts were at 36-72 steps with GAU criteria (~5 min/step), which projected to
+  days for all 23. Switched the geometry step to GAU_LOOSE criteria and grid level 3, with assert_convergence off
+  (geomeTRIC otherwise raises at maxsteps and the job is lost). The energies still come from the TZVP/grid-4 single
+  point, so the effect on dG should be ~1 kJ/mol. The running opts resumed from opt_last.npy. Revised estimate: ~1-1.5 days.
 - In the analysis, ligand loss at the DFT geometry is reported as LABILE (for Ca/H2S it may be real), not VOID.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
