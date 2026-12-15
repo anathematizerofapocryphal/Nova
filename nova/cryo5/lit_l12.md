@@ -1,0 +1,28 @@
+# Literature search: kij / l12 and solubility or cloud-point data (new values only)
+
+Result: no measured Peng-Robinson kij, SRK kij, or regular-solution l12 values were found in fetched pages. The rows below are the numbers actually read from fetched pages or search snippets. Most are temperatures, pressure limits, or data-point counts from ThermoML records, not interaction parameters or solubilities.
+
+| pair or system | quantity | value | T / conditions | source (authors, year, journal, DOI or URL) | how read (full text table / abstract / snippet) |
+|---|---|---|---|---|---|
+| CH4-C2H6 | critical-line ξ, η (extended corresponding states, best fit) | ξ = 0.97, η = 1.13 | critical line | Eaton, Stecki, Wielopolski, Hanley, 1981, J. Res. Natl. Bur. Stand. 86(5); PMC6753000 | WebFetch summary of PMC6753000 (model-extracted, not verified in table) |
+| CH4-C2H6 | critical-line ξ, η (classical corresponding states, ω_α = ω_o) | ξ = 0.97, η = 1.07 | critical line | Eaton et al., 1981, J. Res. Natl. Bur. Stand. 86(5); PMC6753000 | WebFetch summary of PMC6753000 (Figure 6 caption) |
+| CH4-C2H6 | VLE isotherm temperatures in the cited paper | 250 K, 199.92 K, 144.26 K | VLE comparison; deviations only plotted, not tabulated | Eaton et al., 1981, J. Res. Natl. Bur. Stand. 86(5); PMC6753000 | WebFetch summary of PMC6753000 (text) |
+| CH4-C2H6 | measured binary VLE: temperature range, max pressure, point counts (8 pure CH4 vapor-pressure points; 68 liquid-composition points; 68 gas-phase points) | 126.01 K to 140.01 K; 0.64 MPa max; 8, 68, 68 points | 126.01 to 140.01 K | Han, Zhang, Gao, Xu, Zhang, Chen, 2012, J. Chem. Eng. Data 57(11) 3242-3246; DOI 10.1021/je300843n | ThermoML record (trc.nist.gov); Wilson parameter values not shown on page |
+| CH4-CF4 | measured isothermal VLE temperatures | 159.61, 161.58, 169.38, 173.90, 178.93 K | 159.61 to 178.93 K | Zhu, Gong, Zhang, Wu, 2007, J. Chem. Eng. Data 52(2) 463-467; DOI 10.1021/je0604030 | ThermoML record (trc.nist.gov); abstract says Peng-Robinson with Panagiotopoulos-Reid mixing rule, fitted values not shown |
+| CH4-CF4 | point counts: pure CH4 vapor pressure 5; pure CF4 vapor pressure 5; gas-phase CH4 mole fraction 45; liquid-phase data 45 | counts only | 159.61 to 178.93 K | Zhu et al., 2007, J. Chem. Eng. Data 52(2) 463-467; DOI 10.1021/je0604030 | ThermoML record (trc.nist.gov) |
+| CF4-C6F14 and CF4-C8F18 | isothermal high-pressure VLE temperature range; upper pressure; point counts (5, 8, 9, 12, 24, 27 across entries) | 283.15 K to 303.15 K; up to 11 MPa | 283.15 to 303.15 K (VLE); vapour pressure 283.15 to 323.15 K | Hassanalizadeh, Nelson, Naidoo, Mohammadi, Negadi, Ramjugernath, 2019, Fluid Phase Equilibria 485, 145-152 | ThermoML record (trc.nist.gov); PR-Wong-Sandler and NRTL fitted, parameter values not shown on page |
+| CO2-C6F14 | isothermal VLE temperature range; max pressure; point counts | 273 K to 333 K; up to 8.5 MPa; 84 points per dataset (vapour pressure and gas-phase CO2 mole fraction) | 273 to 333 K | Gornati, Di Bona, Chiesa, 2019, Fluid Phase Equilibria 498, 94-103; DOI 10.1016/j.fluid.2019.06.024 | ThermoML record (trc.nist.gov) and abstract; individual mole fractions not shown |
+| PDMS (trimethylsilyl end-capped) in CO2 | cloud-point pressure for highest-Mw sample | about 23 MPa (PDMS Mw 9430; 1 to 4 wt%; Mw range 237 to 9430) | 23 °C and 40 °C | Unidentified 2016 study (J. Supercrit. Fluids, per snippet); not verified | search snippet only; full table not read |
+| PDMS-CO2 copolymers | cloud-point pressure, poly(propene glycol) (PPG) vs. poly(dimethylsiloxane-alt-propene glycol) (PSPG) | 24.6 MPa (PPG); 16.5 MPa (PSPG) | 30 °C, 0.6 wt% | RSC Advances 2017, DOI 10.1039/C7RA01587A | search snippet only; full text not read |
+| hydroxy-terminated PDMS (PDMS(OH)) in CO2 | temperature range of demixing-pressure study | 313.2 K to 333.2 K | 313.2 to 333.2 K | 2014 study, J. Supercrit. Fluids (per snippet; full citation not confirmed) | search snippet only; no pressure values shown |
+| PTFE | Hildebrand solubility parameter (reported in cal^1/2 cm^-3/2) | 6.2 | ambient (Wikipedia table) | Hildebrand solubility parameter, Wikipedia table (secondary; original source not identified) | search snippet of Wikipedia table; MPa^1/2 value not given in source (not converted here) |
+
+Notes:
+- No kij, SRK kij, or l12 values were found for any priority pair (N2-CH4, N2-C2H6, CH4-C2H6, CH4-CF4, N2-CF4, CO2-CF4, C2H6-C2F6, CH4-C2F6, CO2-C2F6, CO2/CH4 with C6F14 or C8F18, CO2-acetone, CO2-DME, CO2-acetonitrile, CO2-phosphates, CO2-HMDSO, CO2-TMS, CH4-neopentane, N2-neopentane).
+- Hassanalizadeh et al. 2019 and Gornati et al. 2019 pages list point counts only; their numeric data (ThermoML XML/JSON) was not fetched.
+- Brown (Colorado School of Mines) thesis on N2-C2H6 VLE at 220, 260, 270 K with a PR interaction-parameter section: PDF at repository.mines.edu returned HTTP 403. Not read.
+- Dias et al. (CO2 + perfluoro-n-octane, 293.15 to 353.15 K, to 100 bar, HAL/Aveiro): HAL page returned an access-denied page. Not read.
+- Polymer Hildebrand values for PFPE, poly[bis(trifluoroethoxy)phosphazene], and polysilanes: not found. A perfluoroalkane value of about 12 MPa^1/2 from an unidentified patent was seen in snippet text and is not included.
+- Second-virial B12 table for CH4/CF4 (RSC Chem. Commun. supplement, 2002): fetch returned HTTP 404. Not read.
+- Cloud-point and VLE papers on PTFE, PFPE, PVAc, PMA, and poly(ether-carbonate) in CO2 were not found in fetched sources.
+- Numbers from snippets or abstracts (rows marked "search snippet only" or "WebFetch summary") should be checked against the full paper before calibration.
