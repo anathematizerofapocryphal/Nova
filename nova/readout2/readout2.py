@@ -145,8 +145,16 @@ if __name__ == "__main__":
     for j in J:
         fn = os.path.join(OUT, j.replace(":", "_") + ".json")
         if os.path.exists(fn): continue
-        try: os.mkdir(os.path.join(OUT, "claim_" + j.replace(":", "_")))
-        except FileExistsError: continue
+        cl = os.path.join(OUT, "claim_" + j.replace(":", "_"))
+        try: os.mkdir(cl)
+        except FileExistsError:                              # C10 (15 Dec): take over claims of dead slots
+            try: pid = int(open(os.path.join(cl, "pid")).read()); os.kill(pid, 0); continue
+            except ProcessLookupError: pass                  # owner gone: its checkpoints resume below
+            except Exception: continue                       # no pid yet (claim being made) or not ours to judge
+            try: os.rename(cl, cl + f".stale{os.getpid()}"); os.mkdir(cl)
+            except OSError: continue                         # another slot won the takeover
+            shutil.rmtree(cl + f".stale{os.getpid()}", ignore_errors=True)
+        open(os.path.join(cl, "pid"), "w").write(str(os.getpid()))
         try: species(j)
         except Exception as ex: print(f"{j}: FAILED {ex!r}", flush=True)
     print("ALLDONE", flush=True)
