@@ -38,18 +38,21 @@ def energies(atoms, ghost=(), b3=True):
 
 
 def split(adduct, acid_el):
-    """Indices of the acid fragment: the B/Al/Ga atom plus everything bonded to it except the donor atom."""
+    """Indices of the acid fragment: the connected component of the B/Al/Ga atom once the dative bond is cut.
+    (The first version took only one bond shell, which split ethyl groups in BEt3 adducts.)"""
     X = np.array([x for _, x in adduct]); s = [a for a, _ in adduct]
+    rc = {"H": 0.32, "B": 0.85, "C": 0.75, "N": 0.71, "O": 0.63, "F": 0.64, "Al": 1.26, "P": 1.11, "S": 1.03, "Ga": 1.24}
     c = next(i for i, a in enumerate(s) if a == acid_el)
-    acid = {c}
-    for i in range(len(s)):
-        if i != c and np.linalg.norm(X[i] - X[c]) < (1.75 if acid_el == "B" else 2.15) and s[i] not in ("N", "P", "O", "S"):
-            acid.add(i)
-    for i in list(acid):
-        if i != c:
-            for j in range(len(s)):
-                if s[j] == "H" and np.linalg.norm(X[j] - X[i]) < 1.2:
-                    acid.add(j)
+    def bonded(i, j):
+        if i == c and s[j] in ("N", "P", "O", "S"): return False
+        if j == c and s[i] in ("N", "P", "O", "S"): return False
+        return np.linalg.norm(X[i] - X[j]) < 1.2 * (rc[s[i]] + rc[s[j]])
+    acid, todo = {c}, [c]
+    while todo:
+        i = todo.pop()
+        for j in range(len(s)):
+            if j not in acid and bonded(i, j):
+                acid.add(j); todo.append(j)
     return sorted(acid)
 
 
