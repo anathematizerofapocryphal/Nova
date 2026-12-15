@@ -31,6 +31,7 @@ NH3DEP = [("acetate", "AcOH"), ("F-", "HF"), ("MePO2O-", "MePO2OH"), ("MeSO2-", 
 CAL = {"H2SO4": [("PhNO2", "PhNO2H+", -11.38), ("DNA", "DNAH+", -4.53), ("AcOH", "AcOH2+", -6.1), ("imidazole", "imidH+", 6.95)],
        "HF": [("PhNO2", "PhNO2H+", -11.38), ("DNA", "DNAH+", -4.53), ("AcOH", "AcOH2+", -6.1), ("imidazole", "imidH+", 6.95)],
        "H2S": [("py", "pyH+", 5.23), ("PhNH2", "PhNH3+", 4.60), ("imidazole", "imidH+", 6.95)]}
+RELREF = {"HF": ["DNA", "PhNO2"], "H2SO4": ["DNA", "PhNO2"]}
 H0 = {"H2SO4": -11.9, "HF": -15.1, "H2S": None}
 PAIRS = [("acetate", "AcOH"), ("MeS-", "MeSH"), ("HS-", "H2S"), ("imidazole", "imidH+")]
 BOUND = [("Cu", "MeS-"), ("Cu", "HS-"), ("Cu", "imidazole"), ("Mg", "acetate"), ("Mg", "imidazole")]
@@ -229,6 +230,16 @@ def report():
             res[f"{ph} pK release {M}-{L}"] = p = pK(d)
             if ref is not None and d is not None: res[f"{ph} rel release {M}-{L} by imidH+"] = d - ref
             if p is not None and H0[ph] is not None: res[f"{ph} dG release at neat H0 {M}-{L}"] = -ln10 * T * (p - H0[ph])
+        # relative scheme (calibration failed, residuals 20-125 kJ/mol, not constant): proton donor = an intact weak
+        # reference base BH+ with known pK; the neat medium's real acidity (H0, i.e. its real lyonium activity, not 1 M)
+        # enters as dG = dG_rel - RT ln10 (pK_ref - H0)
+        for R in RELREF.get(ph, []):
+            dR = next((d for B_, pk, d in cal if B_ == R), None); pkR = dict((b, pk) for b, _, pk in CAL[ph])[R]
+            if dR is None or mv.get(f"{ph}:{R}") or mv.get(f"{ph}:{dict((b, bh) for b, bh, _ in CAL[ph])[R]}"): continue
+            for M, L in BOUND:
+                d = res.get(f"{ph} release {M}-{L}")
+                if d is None: continue
+                res[f"{ph} relH0 release {M}-{L} via {R}"] = d - dR - ln10 * T * (pkR - H0[ph])
     for k, v in res.items(): print(f"{k:40s} {'pending' if v is None else f'{v:8.1f}'}")
     print("proton moved in cluster:", " ".join(k for k, v in mv.items() if v))
     res["proton_moved_in_cluster"] = sorted(k for k, v in mv.items() if v)

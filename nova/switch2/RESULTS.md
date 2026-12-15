@@ -1,4 +1,4 @@
-# WS4 (switch2): acid switch in acid side-phases, and energy currency in NH3. Status: RUNNING (14 Dec)
+# WS4 (switch2): acid switch in acid side-phases, and energy currency in NH3. Status: results in; ts_opt barriers + Mg/H2SO4 rerun RUNNING (15 Dec)
 
 Numbers are filled in from `acidswitch.json`, `energy.json` and `carbamate.json` (`python <script>.py report`).
 Nothing below is final until the calibration section is filled in.
@@ -55,10 +55,80 @@ Nothing below is final until the calibration section is filled in.
   protonated. Any switch there would have to work by protonating the metal-bound letter, which is what the release
   dG and pK entries test.
 
+## 1. Calibration check (lyonium scheme), 15 Dec
+Fit dG_calc = -RT ln10 pK + c over known pK_BH+ bases. Residuals (kJ/mol):
+| phase | bases (pK) | residuals | verdict |
+|---|---|---|---|
+| HF | PhNO2 (-11.38), DNA (-4.53), AcOH (-6.1), imidazole (6.95) | +19, +5, +37, -61 | fails (>15, not constant) |
+| H2SO4 | same | +105, -125, -102, +123 | fails badly |
+| H2S | py (5.23), PhNH2 (4.60), imidazole (6.95) | -2, +21, -19 | fails (>15) |
+The absolute lyonium scheme (LyH+(S)3 at 1 M) is not usable, so I switched to the relative scheme, as asked.
+Part of the cause: the proton moved inside the cluster for every free letter in HF and H2SO4, and for AcOH/imidazole
+in H2SO4 (`proton_moved_in_cluster` in acidswitch.json). Those letters are already levelled (fully protonated) in
+these media, so their "free letter" dG says nothing beyond "HL dominates".
+
+**Relative scheme used:** donor = an intact weak reference base BH+ (DNA = 2,4-dinitroaniline, PhNO2; clusters did
+not proton-transfer). The real acidity of the neat medium (its real lyonium activity, via H0, not 1 M LyH+) enters as
+dG = dG_rel - RT ln10 (pK_ref - H0). Two references give the spread. H2S: relative to imidH+ only (review 15 Dec).
+
+## 2. Phase x letter table (kJ/mol)
+Free letters: levelled (HL) in HF and H2SO4 by direct observation (proton transferred inside the cluster).
+H2S, relative to imidH+ (L + imidH+ -> HL + imidazole): acetate -45.5, MeS- -65.9, HS- -49.6 (all protonated by
+imidazolium).
+
+Release of a metal-bound letter by protonation, [M L] + H+ -> M + HL:
+| bound letter | HF, neat (H0 -15.1), via DNA / PhNO2 | H2SO4 (H0 -11.9) | H2S, by imidH+ (relative) |
+|---|---|---|---|
+| Cu(I)-MeS- | -60 / -74 | unreliable* | +47 |
+| Cu(I)-HS- | -128 / -143 | unreliable* | -58 |
+| Cu(I)-imidazole | -48 / -62 | unreliable* | +63 |
+| Mg-acetate | -76 / -91 | rerun running | +172 |
+| Mg-imidazole | -79 / -94 | rerun running | +107 |
+*H2SO4: the two references disagree by 230 kJ/mol and every value is +200 to +600 kJ/mol. The method fails here
+(sulfate/bisulfate chemistry inside the Cu clusters); no conclusion for H2SO4. Mg/H2SO4: the M(H2SO4)6 product
+failed on a full disk (Dec 14 23:42), rerun started 15 Dec ~05:40.
+dG_dep-type uncertainty: about +-10 kJ/mol on the HF values (the DNA/PhNO2 spread is 15 kJ/mol and constant).
+
+**Answer to the task-1 question (|dG| < 20 kJ/mol):** no letter switches in *neat* HF: protonation strips every
+bound letter (-48 to -143). Since dG shifts by RT ln10 = 5.2 kJ/mol per H0 unit at 273 K, a fluoride-buffered HF at
+H0 of about -5 to -7 brings Cu(I)-imidazole and Cu(I)-MeS- release to within +-20 kJ/mol. In H2S, imidazolium only releases
+Cu-HS- (-58), and the rest needs a donor about 12-45 pK units stronger, so there is no switch with an imidazolium
+buffer. H2SO4: not determinable with this method.
+
+## 3. Energy currency in liquid NH3 (B3LYP-D3BJ/TZVP + PCM, 240 K, 1 M), dG kJ/mol
+| rank | step | dG |
+|---|---|---|
+| in window | IM2 N-sulfonyl imidazole + MeNH2 (imidazole leaves) | **-50.4** |
+| in window | CU1 Cu(II)->Cu(I) with thiol -> disulfide (per Cu) | -38 (-76.7 per 2 Cu) |
+| in window | PP3 phosphoryl imidazolide + MeNH2 | **-29.5** |
+| in window | SS1 pyridyl disulfide exchange | -26.4 +-10 (LG deprot. term not usable: pyS- species broke, -1198) |
+| near | IM4 sulfamoyl fluoride aminolysis | -22.0 +-10 |
+| near | PP4 acyl phosphonate aminolysis | -18.0 +-10 |
+| too strong | IM1 O-phosphoryl imidate | -76.8 |
+| too strong | CU2 Cu(II)->Cu(I) + H-phosphinate -> P-N (2 Cu) | -147.4 |
+| too weak | BN1/BN3/BN4 B-N dehydrocoupling | -15.2 / -5.2 / -10.1 |
+| too weak / uphill | PP1 +7.8, PP2 -12.8, IM3 +1.5, SS2 +10.6, SS3 -2.6, BN5 +49.1, BN6 +26.9, SN1 +53.6 | |
+LG deprotonation correction (+-10) changes no ranking except SS1, where it could not be computed.
+Kinetic stability: DFT TS (copy of acn/ts_opt.py from main 7be06d7, NH3-shuttle, MeNH2 nucleophile) for IM2 and PP3,
+running in tsopt/ (results -> tsopt/ts/*.json).
+
+## 4. Liquid-CO2 carbamate switch (eps 1.6, 240 K; CO2 as pure liquid), dG kJ/mol
+| reaction | in CO2 | in NH3 |
+|---|---|---|
+| C1 MeNH2 + CO2 -> MeNHCOOH | -3.6 | -3.5 |
+| C2 2 MeNH2 + CO2 -> MeNH3+.MeNHCOO- | -29.5 | -18.0 |
+| C3 Me2NH + CO2 -> Me2NCOOH | -2.4 | -1.6 |
+| C4 imidazole N-carboxylation | +50.7 | +61.4 |
+| C5 phosphoramidate N-carboxylation | +27.5 | +33.1 |
+| C6 sulfamide N-carboxylation | +41.8 | +50.8 |
+| C7 MeSH S-carboxylation | +47.8 | +50.4 |
+Amine -> carbamic acid (C1, C3) lies within +-5 kJ/mol: a reversible CO2 switch on amine letters. The ion pair (C2) locks it in.
+
+## Recommendation (provisional until the barriers finish)
+- Switch: amine/carbamic acid in liquid CO2 (|dG| < 5, reversible), or Cu(I)-imidazole/thiolate in fluoride-buffered HF
+  (H0 about -6). Neat HF, H2S/imidazolium and H2SO4 do not give a |dG| < 20 protonation switch.
+- Currency: N-sulfonyl imidazole (IM2, -50) first and phosphoryl imidazolide (PP3, -30) second, if the barriers show
+  they are kinetically stable.
+
 ## Pending
-- Calibration fit
-- Phase x letter pK table
-- Release dG at neat H0
-- Energy-currency ranking (DFT queued after acidswitch)
-- ts_opt barriers for the 2 best currencies
-- Carbamate table
+- ts_opt barriers IM2, PP3; Mg release in H2SO4 (rerun)
