@@ -1,9 +1,9 @@
 """WS1 fold control, checkpointed sampler (replaces one-shot CREST runs, 15 Dec).
 Per task (family, L, solvent, sequence, replicate), every stage saves before the next starts (< ~15 min each):
   init : RDKit embed + UFF, GFN-FF/ALPB optimisation with xtb (topology checked; new embedding on failure)
-  md_k : GFN-FF/ALPB metadynamics piece k with xtb (300 K, 1.5 fs, SHAKE X-H, H mass 4), continuing from piece k-1
+  md_k : GFN-FF/ALPB metadynamics piece k with xtb (300 K, 1.0 fs, no SHAKE (GFN-FF gives xtb no bonds to constrain), H mass 4), continuing from piece k-1
          (geometry + velocities via mdrestart). Bias (kpush, alpha) cycles through 6 CREST-like settings.
-  opt_k: snapshots of piece k (every 250 fs) optimised one by one with xtb --opt (GFN-FF/ALPB), reduced with CREGEN
+  opt_k: up to 120 evenly spaced snapshots of piece k optimised one by one with xtb --opt (GFN-FF/ALPB), reduced with CREGEN
          (ewin 10 kcal/mol); piece trajectory then deleted.
   final: CREGEN over all opt_k (ewin 10 kcal/mol) -> contacts per conformer -> res2/<tag>.json
 Checkpoints (small: cur.xyz, mdrestart, opt_k.xyz.gz, state) live in ck/<tag>/ inside the repo and are pushed.
@@ -22,7 +22,7 @@ WORK = os.environ.get("F2WORK", "/tmp/claude-0/s/896897913777/scratchpad/f2work2
 CK = os.path.join(HERE, "ck"); RES = os.path.join(HERE, "res2")
 HART = 2625.4996; NREP = 2; NSEQ = int(os.environ.get("F2NSEQ", "4"))
 BIAS = [(3.0, 1.3), (1.5, 1.3), (0.75, 1.3), (3.0, 0.78), (1.5, 0.78), (0.75, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2
-PIECE_PS = {12: 75.0, 20: 37.5, 30: 25.0}       # keeps one piece under ~12 min on one core
+PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
 
@@ -76,35 +76,42 @@ def run(t):
         else:
             return tg, "init-fail"
     # ---- MD pieces and their optimisation batches
-    tot = total_ps(L); pps = PIECE_PS.get(L, 25.0); npc = int(round(tot / pps)); st["npieces"] = npc; save()
-    while st["opt"] < npc:
+    tot = total_ps(L); pps = PIECE_PS.get(L, 25.0); st.setdefault("pps", [75.0] * st["md"]); save()
+    while True:
         k = st["opt"] + 1
         trj = os.path.join(wd, f"piece_{k}.trj")
-        if st["md"] < k or not os.path.exists(trj):          # (re)run piece k from the saved start of piece k
-            f, a = BIAS[(k - 1) % len(BIAS)]
-            shutil.copy(os.path.join(ck, "cur.xyz"), os.path.join(wd, "cur.xyz"))
-            rs = os.path.join(ck, "mdrestart")
-            if os.path.exists(rs): shutil.copy(rs, os.path.join(wd, "mdrestart"))
-            open(os.path.join(wd, "md.inp"), "w").write(
-                f"$md\n time={pps}\n temp=300.0\n step=1.5\n shake=1\n hmass=4\n dump=250.0\n"
-                f" restart={'true' if os.path.exists(rs) else 'false'}\n"
-                f"$metadyn\n save=10\n kpush={f * 1e-3 * nat:.4f}\n alp={a}\n$end\n")
-            for x in ("xtb.trj",): 
-                if os.path.exists(os.path.join(wd, x)): os.remove(os.path.join(wd, x))
-            sh([XTB, "cur.xyz", "--gfnff", "--alpb", solv, "--input", "md.inp", "--metadyn"], wd, f"md_{k}.log")
-            src = os.path.join(wd, "xtb.trj")
-            if not os.path.exists(src) or not os.path.exists(os.path.join(wd, "mdrestart")): return tg, f"md-fail {k}"
-            fr = frames(src)
+        if st["md"] >= k and not os.path.exists(trj):   # trajectory lost (work dir wiped): redo that piece
+            st["md"] = k - 1; st["pps"] = st["pps"][:k - 1]; save()
+        if st["md"] < k:
+            if sum(st["pps"]) >= tot: break
+            ok = False
+            for tr in range(3):                          # incomplete piece (xtb thermostat abort): retry
+                f, a = BIAS[(k - 1) % len(BIAS)]
+                for x in ("xtb.trj", "gfnff_topo", "gfnff_charges", "gfnff_adjacency", "mdrestart"):
+                    if os.path.exists(os.path.join(wd, x)): os.remove(os.path.join(wd, x))  # reused topology segfaults --metadyn
+                shutil.copy(os.path.join(ck, "cur.xyz"), os.path.join(wd, "cur.xyz"))
+                rs = os.path.join(ck, "mdrestart"); rst = os.path.exists(rs) and tr == 0
+                if rst: shutil.copy(rs, os.path.join(wd, "mdrestart"))
+                open(os.path.join(wd, "md.inp"), "w").write(
+                    f"$md\n time={pps}\n temp=300.0\n step=1.0\n shake=0\n hmass=4\n dump=250.0\n"
+                    f" restart={'true' if rst else 'false'}\n"
+                    f"$metadyn\n save=10\n kpush={f * 1e-3 * nat:.4f}\n alp={a}\n$end\n")
+                sh([XTB, "cur.xyz", "--gfnff", "--alpb", solv, "--input", "md.inp", "--metadyn"], wd, f"md_{k}.log")
+                src = os.path.join(wd, "xtb.trj")
+                fr = frames(src) if os.path.exists(src) else []
+                if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(wd, "mdrestart")): ok = True; break
+            if not ok: return tg, f"md-fail {k}"
             open(trj, "w").write("\n".join("\n".join(x) for x in fr) + "\n")
             open(os.path.join(ck, "cur.xyz.tmp"), "w").write("\n".join(fr[-1]) + "\n")
             os.replace(os.path.join(ck, "cur.xyz.tmp"), os.path.join(ck, "cur.xyz"))
             shutil.copy(os.path.join(wd, "mdrestart"), rs)
-            st["md"] = k; save()
+            st["md"] = k; st["pps"].append(pps); save()
         bd = os.path.join(wd, f"opt_{k}"); shutil.rmtree(bd, ignore_errors=True); os.makedirs(bd)
         shutil.copy(trj, os.path.join(bd, "snap.xyz"))
         ens = os.path.join(bd, "opt.xyz")
         with open(ens, "w") as o:        # xtb GFN-FF/ALPB optimisation of every snapshot (fixed GFN-FF topology)
-            for x in frames(os.path.join(bd, "snap.xyz")):
+            fr = frames(os.path.join(bd, "snap.xyz"))
+            for x in fr[::-(-len(fr) // 120)]:   # at most 120 evenly spaced snapshots (~10 min at ~5 s each)
                 open(os.path.join(bd, "s.xyz"), "w").write("\n".join(x) + "\n")
                 if os.path.exists(os.path.join(bd, "xtbopt.xyz")): os.remove(os.path.join(bd, "xtbopt.xyz"))
                 sh([XTB, "s.xyz", "--gfnff", "--alpb", solv, "--opt"], bd, "opt.log")
@@ -119,7 +126,7 @@ def run(t):
     # ---- final ensemble
     fd = os.path.join(wd, "final"); shutil.rmtree(fd, ignore_errors=True); os.makedirs(fd)
     with open(os.path.join(fd, "all.xyz"), "w") as o:
-        for k in range(1, npc + 1): o.write(gzip.open(os.path.join(ck, f"opt_{k}.xyz.gz"), "rt").read())
+        for k in range(1, st["opt"] + 1): o.write(gzip.open(os.path.join(ck, f"opt_{k}.xyz.gz"), "rt").read())
     red = cregen(os.path.join(fd, "all.xyz"), fd)
     ens = [(float(x[1].split()[0]), np.array([[float(v) for v in l.split()[1:4]] for l in x[2:]])) for x in frames(red)]
     e0 = min(e for e, _ in ens); nres = max(r for r, _ in bb) + 1
@@ -136,7 +143,7 @@ def run(t):
         grr.append(float(g[-1].split()[-3]) if g else None)
     for i, gi in enumerate(grr): low[i].append(None if gi is None else gi * HART)
     json.dump({"fam": fam, "L": L, "solv": solv, "seq": q, "rep": rep, "smiles": smi, "method": "pipe2",
-               "total_ps": tot, "npieces": npc, "nconf": len(ens), "state": st, "low": low}, open(out, "w"))
+               "total_ps": sum(st["pps"]), "npieces": len(st["pps"]), "nconf": len(ens), "state": st, "low": low}, open(out, "w"))
     shutil.rmtree(wd, ignore_errors=True)
     return tg, f"ok n={len(ens)}"
 

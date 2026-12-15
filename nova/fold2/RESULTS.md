@@ -1,6 +1,25 @@
 # WS1 fold control (nova/fold2): do the letters determine the fold?
 
-Status 14 Dec 17:30 UTC: running. No condition finished yet (first L=12 runs take 2–3 h each with re-iterations).
+Status 15 Dec 01:10 UTC: sampler replaced by the checkpointed pipe2.py (see below); CREST results (res/, 3 runs) kept
+only as a reference. New results go to res2/.
+
+## 15 Dec: why CREST was replaced, and what pipe2 does
+- Container resets (15:31, ~18:00, 23:56 on 14 Dec) erased every unsaved 4–6 h CREST run; one finished CREST run
+  only kept 2 conformers. Project rule (user, 15 Dec): each unsaved stretch may have ≤10% chance of loss (≤~18 min).
+- pipe2.py splits each search into saved stages: init (embed + GFN-FF/ALPB opt, topology check) → metadynamics pieces
+  of 50 ps (xtb GFN-FF/ALPB, 300 K, dt 1.0 fs, H mass 4, no SHAKE; bias kpush = f·1e-3·Nat Eh with f ∈ {3, 1.5,
+  0.75}, alpha ∈ {1.3, 0.78} cycled; each piece continues from the previous geometry and velocities) → after each
+  piece, ≤120 evenly spaced snapshots optimised with xtb GFN-FF/ALPB and reduced with CREGEN (10 kcal/mol window)
+  → final CREGEN over all pieces, contacts, and GFN-FF Hessian RRHO free energies at 240 K for the 20 lowest
+  conformers. Total MTD time 450 ps per run at L=12 (as CREST --squick --len x0.3), each stage ≤ ~12 min.
+- Checkpoints (ck/<run>/: state.json, cur.xyz, mdrestart, opt_k.xyz.gz) are pushed every 30 min by pusher.sh.
+- Saved from the killed CREST runs (harvest.py): their complete 75-ps CREST MTD trajectories became finished pieces
+  of 4 runs (6, 5, 5 and 2 pieces). Their bias settings are CREST's own; noted in state.json.
+- Fixes found while building it: the static CREST binary needs OPENBLAS_CORETYPE=Haswell on AVX-512 hosts; xtb
+  --metadyn segfaults if a gfnff_topo from an optimisation is present; with GFN-FF xtb SHAKE finds no bonds and
+  dt 1.5 fs sometimes aborts ("thermostating problem"), so dt 1.0 fs is used and short pieces are retried.
+- REVIEW_overextension_15Dec item 5: analyze.py reports the signal with three weightings: Boltzmann on GFN-FF energy
+  (E), on E + G_RRHO(240 K) (G, top-20 conformers), and unweighted (U). A verdict should hold in all three.
 
 ## Method
 - Molecules: `build(fam, seq)` from foldscreen.py, RDKit ETKDG (random coords) + UFF pre-opt; a new embedding is

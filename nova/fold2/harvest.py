@@ -19,6 +19,6 @@ for d in sys.argv[1:]:
     for k, fr in enumerate(got, 1):
         open(os.path.join(wd, f"piece_{k}.trj"), "w").write("\n".join("\n".join(x) for x in fr) + "\n")
     open(os.path.join(ck, "cur.xyz"), "w").write("\n".join(got[-1][-1]) + "\n")
-    json.dump({"md": len(got), "opt": 0, "init_tries": "crest", "harvested_crest_mtd": len(got)},
+    json.dump({"md": len(got), "opt": 0, "init_tries": "crest", "pps": [75.0] * len(got), "harvested_crest_mtd": len(got)},
               open(os.path.join(ck, "state.json"), "w"))
     print(tg, "harvested", len(got), "pieces")
