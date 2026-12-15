@@ -88,3 +88,17 @@ principle" for the backbone, not a prediction for a nova solvent.
   five-family decision can only be x0.3, whatever the remaining results.
 - Rough load: ~34 L=12 runs (~20 h on 4 cores), then 64 L=20 runs (estimated ~100 h; not measured). That's more than
   the ~85 h until the reset, so no extra jobs were added.
+
+## 16 Dec ~23:20 UTC (15 Dec): positive control failed, so the old-sampler queue is STOPPED
+- Container 1's mPE control (ws1-fold 75f07d0, RESULTS.md) found at most 2 of 6 helix contacts, the replicates disagree,
+  and every replicate broke (detached atoms). So every L=12 CLEAR- so far, mine included, means "not detectable with this
+  sampler", NOT "no sequence control". q8.sh is stopped; L=20 is not run. ~/WAKE was not written for this.
+- Running now: diag8.py (4 cores, ~2-3.5 h). Four variants on the same intact mPE start: baseline, kpush capped at
+  100 atoms, dt 0.5 fs, no bias. It writes diag8.json, then ~/WAKE.
+  Why test first: the coordinator blames kpush scaling with atom count. But xtb's bias acts on an atom-averaged RMSD, so
+  N-scaling should give about the same force per atom at any size. That's my reading, unverified, so I'm testing it
+  rather than assuming.
+- Next (after diag8): put the winning change plus a per-frame integrity check (cut the trajectory at the first frame
+  failing topo_ok, continue from the last intact frame) into pipe2 behind flags that default to the old behaviour.
+  Then rerun the mPE control, then re-screen L=12 with the fixed sampler into separate dirs (res3/, ck3/). L=20 only
+  if the control folds.
