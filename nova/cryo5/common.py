@@ -32,11 +32,25 @@ POLY = {
 }
 
 
+# apolar backbones for a cold-liquid cell (coordinator request 15 Dec): methyl-capped 4-mers, one cold-liquid letter
+# per residue in the order CH2SMe, CH2CN, 2-furyl, isobutyl
+_R = ["CSC", "CC#N", "c1ccco1", "CC(C)C"]
+APOLAR = {
+    "A1_siloxane": "C" + "".join(f"[Si](C)({r})O" for r in _R) + "C",
+    "A2_carbosilane": "C" + "".join(f"[Si](C)({r})C" for r in _R) + "C",
+    "A3_silane": "C" + "".join(f"[Si](C)({r})" for r in _R) + "C",
+    "A4_vinyl": "C" + "".join(f"CC({r})" for r in _R) + "C",
+    "A5_phosphazene_nBu": "C" + "".join(f"P(CCCC)({r})=N" for r in _R) + "C",
+    "A6_phosphinoborane": "C" + "".join(f"[P+](C)({r})[BH2-]" for r in _R) + "C",
+}
+
+
 def solute_smiles(name):
     """names: calibrant key, letter key, 'mono:<fam>' (seq 'a'), 'tet:<fam>' (seq 'apbs'), 'oct:<fam>:<seq>'"""
     if name in CALIB: return CALIB[name][0]
     if name in LETTERS: return LETTERS[name]
     if name.startswith("poly:"): return POLY[name[5:]][0]
+    if name.startswith("apo:"): return APOLAR[name[4:]]
     kind, fam = name.split(":")[:2]
     seq = {"mono": "a", "tet": "apbs"}.get(kind) or name.split(":")[2]
     return build(fam, seq)[2]

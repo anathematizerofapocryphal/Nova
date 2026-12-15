@@ -1,6 +1,6 @@
 """Workstream 5 analysis -> tables.md. Usage: python analyze.py"""
 import os, json, glob, numpy as np
-from common import CALIB, POLY, SMD, SOLV_MD, RES, NA
+from common import CALIB, POLY, APOLAR, SMD, SOLV_MD, RES, NA
 R = 8.314462618
 OUT = []
 def p(s=""): OUT.append(s)
@@ -62,7 +62,7 @@ def cp_solv(f, T):
     rho = CP.PropsSI("D", "T", T, "Q", 0, f); M = CP.PropsSI("M", f)
     h = (CP.PropsSI("H", "T", T, "Q", 1, f) - CP.PropsSI("H", "T", T, "Q", 0, f)) * M
     V = M / rho * 1e6; return dict(rho=rho / 1000, V=V, delta=np.sqrt((h - R * T) / V))
-SOLV = {"N2 77K": ("Nitrogen", 77), "CH4 111K": ("Methane", 111), "C2H6 94K": ("Ethane", 94), "C2H6 184K": ("Ethane", 184),
+SOLV = {"N2 77K": ("Nitrogen", 77), "CH4 94K": ("Methane", 94), "CH4 111K": ("Methane", 111), "C2H6 94K": ("Ethane", 94), "C2H6 184K": ("Ethane", 184),
         "CO2 220K": ("CO2", 220), "CO2 250K": ("CO2", 250), "CO2 280K": ("CO2", 280), "NH3 240K": ("Ammonia", 240)}
 S = {k: dict(cp_solv(*v), T=v[1]) for k, v in SOLV.items()}
 # liquid S8 at 400 K: rho 1.79, dHvap(S8) ~97 kJ/mol (estimate, +/-10) -> delta ~25.6
@@ -94,7 +94,7 @@ lo, hi = 0.0, 0.16
 # CO2 point overstates l12 for hydrocarbon-like solutes by ~0.15. l12 is a pair property: alkyl solutes in liquid
 # CO2 take the CO2-alkane value ~0.16. N2 and S8 stay unpinned.
 L12USE = {"N2 77K": (0.02, 0.16, "unpinned (CO2 point not representative; N2-alkane poorly miscible)"),
-          "CH4 111K": (0.0, 0.04, "pinned ~0.02 (alkyl/aromatic data)"), "C2H6 94K": (-0.01, 0.04, "pinned ~0.02"),
+          "CH4 111K": (0.0, 0.04, "pinned ~0.02 (alkyl/aromatic data)"), "CH4 94K": (0.0, 0.04, "pinned ~0.02"), "C2H6 94K": (-0.01, 0.04, "pinned ~0.02"),
           "C2H6 184K": (-0.01, 0.04, "pinned ~0.02 (94 K data)"), "CO2 220K": (0.156, 0.172, "pinned ~0.16 (CO2-hydrocarbon)"),
           "CO2 250K": (0.156, 0.172, "pinned ~0.16"), "CO2 280K": (0.156, 0.172, "pinned ~0.16"),
           "NH3 240K": (0.0, 0.0, "l12 = 0, H-bonding not captured"), "S8 400K": (lo, hi, "unpinned")}
@@ -110,7 +110,7 @@ def lnx(sol, sv, lna=0.0, fh=False, l12=None):
     return lnphi + np.log(s["V"] / sol["Vm"])
 
 ST = [k for k in S if not k.startswith("NH3")]   # regular solution can't handle H-bonding: no NH3 column (review item 11)
-SOLS = [k for k in coh if not k[4:] in CALIB and not k.startswith("coh_poly_")]
+SOLS = [k for k in coh if not k[4:] in CALIB and not k.startswith(("coh_poly_", "coh_apo_"))]
 p(); p("## Estimated mole-fraction solubility, log10 x (regular solution + per-solvent l12; amorphous solute a=1 / "
        "crystalline a from Walden rule with Tm=350 K; l12 range per solvent as listed above)")
 p("The crystalline numbers are ILLUSTRATIVE only: Tm = 350 K is assumed for every solute, not measured. "
@@ -137,6 +137,27 @@ p("| solute | " + " | ".join(ST) + " |"); p("|---" * (1 + len(ST)) + "|")
 for k in SOLS:
     name = k[4:]
     if (name, ST[0]) in tab: p(f"| {name} | " + " | ".join(f"{max(tab[(name, sv)][2], -99):.1f}" for sv in ST) + " |")
+
+# ---------------- 3b. apolar backbones for a cold-liquid cell ----------------
+apo = [(k, coh["coh_apo_" + k]) for k in APOLAR if coh.get("coh_apo_" + k, {}).get("Ecoh_mean")]
+if apo:
+    bias = np.mean([POLY[k][1] - delta_of(d, "proportional") for k, d in poly if k in ("PE", "PDMS")]) if poly else 0.0
+    CS = {"CH4 111K": (0.02, 0.02), "CH4 94K": (0.02, 0.02), "C2H6 94K": (0.02, 0.02), "C2H6 184K": (0.02, 0.02),
+          "N2 77K": (0.02, 0.10), "CO2 250K": (0.16, 0.16)}
+    chi = lambda dd, sv, l: S[sv]["V"] * ((S[sv]["delta"] - dd) ** 2 + 2 * l * S[sv]["delta"] * dd) / (R * S[sv]["T"])
+    p(); p("## Apolar backbones (methyl-capped 4-mers, residues R = CH2SMe, CH2CN, 2-furyl, isobutyl)")
+    p(f"delta from the proportional fit plus the apolar-polymer bias {bias:+.1f} MPa^0.5 (mean of PE and PDMS; the "
+      "polar polymers read 1.4-4.8 low, so a polar link would be underestimated). Flory-Huggins chi = V1[(d1-d2)^2 + "
+      "2 l12 d1 d2]/RT with l12 0.02 (CH4, C2H6), 0.16 (CO2), 0.02-0.10 (N2); no entropic 0.34 term. Pass: chi < 0.5 "
+      "(**bold**). Uncertainty on delta is about +-1.5, i.e. chi +-0.3 to 0.6 in these solvents.")
+    p("| backbone | E_int | delta | " + " | ".join(CS) + " |"); p("|---" * (3 + len(CS)) + "|")
+    for k, d in apo:
+        dd = delta_of(d, "proportional") + bias; cells = []
+        for sv, (l0, l1) in CS.items():
+            c0, c1 = chi(dd, sv, l0), chi(dd, sv, l1)
+            t = f"{c0:.2f}" if l0 == l1 else f"{c0:.2f}-{c1:.2f}"
+            cells.append(f"**{t}**" if c1 < 0.5 else t)
+        p(f"| {k} | {d['Ecoh_mean']:.0f} | {dd:.1f} | " + " | ".join(cells) + " |")
 
 # ---------------- 4. SMD ----------------
 smd = ld("smd_*.json")

@@ -254,7 +254,7 @@ def task_rx(fam, solv, wd):
 def tasks():
     sol = list(CALIB) + [k for k in LETTERS if k != "L_p_acetonitrile"] + \
           [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
-    T = [f"coh:poly:{p}" for p in POLY] + [f"coh:{s}" for s in sol]   # polymers first: they decide the delta extrapolation
+    T = [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]   # polymers first: they decide the delta extrapolation
     MDS = [(f, q, s) for s in SOLV_MD for f in ("phosphoramidate", "aminoborane") for q in ("aaaaaaaa", "apbsapbs")]
     T += [f"md:{f}:{q}:{s}:0" for f, q, s in MDS]
     smd = list(LETTERS) + [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
