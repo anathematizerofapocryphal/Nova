@@ -21,7 +21,7 @@ CREST = os.environ.get("CREST", "/tmp/claude-0/s/896897913777/scratchpad/crest/c
 WORK = os.environ.get("F2WORK", "/tmp/claude-0/s/896897913777/scratchpad/f2work2")
 CK = os.path.join(HERE, "ck"); RES = os.path.join(HERE, "res2")
 HART = 2625.4996; NREP = 2; NSEQ = int(os.environ.get("F2NSEQ", "4"))
-BIAS = [(3.0, 1.3), (1.5, 1.3), (0.75, 1.3), (3.0, 0.78), (1.5, 0.78), (0.75, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2
+BIAS = [(1.5, 1.3), (0.75, 1.3), (0.375, 1.3), (1.5, 0.78), (0.75, 0.78), (0.375, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2 (halved 15 Dec 03:10: MD overheated)
 PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
@@ -101,6 +101,8 @@ def run(t):
                 src = os.path.join(md, "xtb.trj")
                 fr = frames(src) if os.path.exists(src) else []
                 if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(md, "mdrestart")): ok = True; break
+                if len(fr) >= 24:     # "MD is unstable" abort after >= 6 ps: keep the trajectory minus its last 1 ps
+                    fr = fr[:-4]; ok = "partial"; break
             if not ok:
                 if k == 1 and st.get("init_skip", 0) < 12:   # start geometry blows up in MD: new embedding
                     os.remove(os.path.join(ck, "cur.xyz")); st["init_skip"] = st.get("init_tries", 1)
@@ -109,8 +111,10 @@ def run(t):
             open(trj, "w").write("\n".join("\n".join(x) for x in fr) + "\n")
             open(os.path.join(ck, "cur.xyz.tmp"), "w").write("\n".join(fr[-1]) + "\n")
             os.replace(os.path.join(ck, "cur.xyz.tmp"), os.path.join(ck, "cur.xyz"))
-            shutil.copy(os.path.join(md, "mdrestart"), rs); shutil.rmtree(md, ignore_errors=True)
-            st["md"] = k; st["pps"].append(pps); save()
+            if ok is True: shutil.copy(os.path.join(md, "mdrestart"), rs)
+            elif os.path.exists(rs): os.remove(rs)            # partial piece: next piece starts with fresh velocities
+            shutil.rmtree(md, ignore_errors=True)
+            st["md"] = k; st["pps"].append(pps if ok is True else len(fr) * 0.25); save()
         bd = os.path.join(wd, f"opt_{k}"); shutil.rmtree(bd, ignore_errors=True); os.makedirs(bd)
         shutil.copy(trj, os.path.join(bd, "snap.xyz"))
         ens = os.path.join(bd, "opt.xyz")
