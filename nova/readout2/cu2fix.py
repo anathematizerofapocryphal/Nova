@@ -106,7 +106,7 @@ def job(name):
         Xr = None
         if donor is not None and R.LIGANDS[lig][0].count("S"):
             if not os.path.exists(rx):
-                np.save(rx, dftopt(syms, X, q, upe, f"$set\ndistance 1 {donor+1} 2.30\n", wd, "r"))
+                np.save(rx, dftopt(syms, X, q, upe, f"$set\ndistance 1 {donor+1} {2.45 if M == 'Fe' else 2.30}\n", wd, "r"))   # Fe(II) hs-S 2.45
             X = Xr = np.load(rx)
             # single points at the restrained geometry too (keys *_restr), in case the free opt lets Cu-S leave
             rs = os.path.join(OUT, "restrsp_" + name.replace(":", "_") + ".json")
@@ -136,7 +136,8 @@ def job(name):
     print(f"{name}: done {time.time()-t0:.0f}s", flush=True)
 
 
-JOBS = ["L:NH3", "L:MeS-", "L:HS-", "L:MeSSMe", "L:HSSH", "C:Cu:NH3", "C:Cu2:NH3", "C:Cu2:HS-", "C:Cu2:MeS-"]
+JOBS = ["L:NH3", "L:MeS-", "L:HS-", "L:MeSSMe", "L:HSSH", "C:Cu:NH3", "C:Cu2:NH3", "C:Cu2:HS-", "C:Cu2:MeS-",
+        "C:Fe:NH3", "C:Fe:HS-"]   # Fe(II) quintet: same DFT re-opt + spin check (REVIEW_overextension #8)
 if __name__ == "__main__":
     for j in (sys.argv[1:] or JOBS):
         try: job(j)

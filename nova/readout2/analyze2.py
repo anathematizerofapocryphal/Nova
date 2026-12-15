@@ -49,8 +49,9 @@ def J(n):
 out("\n## 1b. Cu(II)-S letters re-optimised with DFT (Cu-S restrained 2.30 A, then free); 240 K, kJ/mol")
 out(f"{'letter':6s} {'Cu-S/A':>6s} {'dG M06':>7s} {'dG TPSSh':>8s}  spin Cu/S (M06)  <S2>  stable  | sink: Cu2+ + L -> Cu+ + 1/2 RSSR + 2 NH3: M06 / TPSSh")
 fix = {}
-for L, ss in (("MeS-", "MeSSMe"), ("HS-", "HSSH")):
-    c, p0, n, l, c1, d = J(f"C:Cu2:{L}"), J("C:Cu2:NH3"), J("L:NH3"), J(f"L:{L}"), J("C:Cu:NH3"), J(f"L:{ss}")
+for M2, L, ss in (("Cu2", "MeS-", "MeSSMe"), ("Cu2", "HS-", "HSSH"), ("Fe", "HS-", None)):
+    c, p0, n, l, c1, d = J(f"C:{M2}:{L}"), J(f"C:{M2}:NH3"), J("L:NH3"), J(f"L:{L}"), J("C:Cu:NH3") if ss else None, J(f"L:{ss}") if ss else None
+    L = L if M2 == "Cu2" else "Fe:" + L
     row = f"{L:6s} "
     if None in (p0, n, l): out(row + "(pending)"); continue
     if c:
@@ -105,7 +106,9 @@ for sv, (eps, T, cS) in SOLV.items():
     out(f"window at {T:.0f} K (240 K window scaled by T/240): right letter {-50*w:.0f}..{-21*w:.0f}, ddG >= {18*w:.0f}")
 res["solv"] = {"|".join(k): v for k, v in dGs.items()}
 # ---- 3. processive reader per solvent (soft metal reads S letter, hard metal reads O letter)
-out("\n## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein; k_ex = water values)")
+out("\n## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein)")
+out("k_ex = WATER exchange rates (Helm & Merbach 2005), Arrhenius-scaled; Cu(I) assumed 1e8. Mechanisms change with solvent:")
+out("times and errors are shown only as ranges for k_ex x 1e-2 .. x 1e+2; do NOT rank metals by speed. No measured NH3/MeCN anchor used yet.")
 proc = {}
 for sv, (eps, T, cS) in SOLV.items():
     P.NH3 = cS
@@ -113,11 +116,12 @@ for sv, (eps, T, cS) in SOLV.items():
         dG = {(M, L): v for (s, M, L), v in dGs.items() if s == sv}
         for pair in itertools.product(["Cu", "Zn"], ["Mg", "Ca", "Zn"]):
             if pair[0] == pair[1]: continue
-            r = P.run(pair, dG, T, 1e-3, 0.0, Ls)
-            if r is None: continue
-            perr, tstep, _ = r; proc[f"{sv}|{pair[0]}/{pair[1]}|{Ls[0]}/{Ls[1]}"] = (perr, tstep)
-            out(f"{sv:6s} {pair[0]}/{pair[1]:3s} {Ls[0]:5s}/{Ls[1]:8s} err/letter {perr:9.2e}  "
-                f"time/100-mer {P.fmt_t(100*tstep)}")
+            rr = [P.run(pair, dG, T, 1e-3, sh, Ls) for sh in (-2.0, 0.0, 2.0)]
+            if None in rr: continue
+            e = sorted(r[0] for r in rr); t = sorted(100 * r[1] for r in rr)
+            proc[f"{sv}|{pair[0]}/{pair[1]}|{Ls[0]}/{Ls[1]}"] = dict(err=[e[0], e[-1]], t100=[t[0], t[-1]])
+            out(f"{sv:6s} {pair[0]}/{pair[1]:3s} {Ls[0]:5s}/{Ls[1]:8s} err/letter {e[0]:8.1e}..{e[-1]:8.1e}  "
+                f"time/100-mer {P.fmt_t(t[0])} .. {P.fmt_t(t[-1])}")
 res["processive"] = proc
 # ---- 4. NH3 carrier-letter set (cellmodels screen round 2): readout discrimination per metal, 240 K
 NEWL = ["Me2S", "MeOtBu", "Me2NEt", "cyclopentyl", "Me3N", "Me3P"]; RT240 = R_ * 240.0

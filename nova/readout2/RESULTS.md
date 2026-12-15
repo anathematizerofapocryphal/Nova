@@ -55,6 +55,18 @@ translation/processive.py is used with the solvent molarity in place of [NH3] an
 - Report: analysis.txt section 4 gives dG per metal, the letter order, the smallest ddG between adjacent letters, and
   the spread, in kJ/mol and in RT units.
 
+## Over-extension review (REVIEW_overextension_15Dec.md, items 3, 5, 8)
+- (3) Reader speeds use WATER exchange rates (Helm & Merbach 2005), Arrhenius-scaled, with Cu(I) assumed at 1e8 s-1.
+  Exchange mechanisms change with the solvent, so analysis section 3 gives error and time only as ranges
+  (k_ex x 1e-2 .. x 1e+2) and does not rank metals by speed. A quick search found no measured NH3/MeCN exchange rates
+  for Ni2+/Co2+/Mn2+ (Merbach group) to anchor the scaling. That stays an open dependency; Helm & Merbach,
+  Chem. Rev. 2005 is the place to look.
+- (5) The ALPB stand-in solvents used for geometries, ALPB(water) for HF and ALPB(CH2Cl2) for H2S, are 298 K
+  parameterisations, not the real solvents at 273/200 K. Only the DFT PCM step uses the real eps.
+- (8) Fe(II)–HS- (and the Fe(NH3)6 parent) get the cu2fix treatment: a UKS quintet DFT re-optimisation with Fe–S
+  restrained at 2.45 Å, then released, plus a spin and stability check and M06-2X/TPSSh single points. The GFN2 Fe
+  numbers in the NH3 table must not be used until this is done.
+
 ## Caveats
 GFN2 geometries for open-shell or redox-active centres are unreliable (see the Cu(II) case). A single
 conformer is used per species. PCM eps values for SO2 and H2SO4 are approximate. k_ex in other solvents is unknown,

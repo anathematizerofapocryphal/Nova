@@ -10,6 +10,6 @@ Q="cd $N/inorganic && python readout_all.py >> $S/logs/slot\$1.log 2>&1; cd $N/r
 for i in $SLOTS; do
   if pgrep -f "ws3slo[t]$i $i" >/dev/null; then echo "slot $i running"; continue; fi
   PRE=""; [ $i = 3 ] && PRE="cd $N/readout2 && python cu2fix.py >> $S/logs/slot3.log 2>&1;"
-  setsid nohup bash -c "$ENV; $PRE $Q" ws3slot$i $i > /dev/null 2>&1 < /dev/null &
+  setsid nohup bash -c "$ENV; $PRE $Q" ws3slot$i $i > /dev/null 2>&1 < /dev/null 9>&- &
 done
 sleep 2; pgrep -fa ws3slot | cut -c1-40
