@@ -41,19 +41,20 @@ dG_diss is in kJ/mol at 1 M. Windows from copycycle.req (L 3760, 1e5-yr climate)
 | solvent | floor_slow-ceil_perm | floor_fast | pairs inside (strict) | notable near misses |
 |---|---|---|---|---|
 | N2 77 K | 37.8-43.5 | 17.2 | OMe2-BF3 41.5, SMe2-AlMe3 43.0, SMe2-GaMe3 43.5, MeCN-GaMe3 38.8, OMe2-GaMe3 39.1 | NMe3-BMe3 55.8 (too strong) |
-| CH4/C2H6 94 K | 46.3-53.3 | 21.2 | PMe3-BF3 51.4 (CH4); py-BMe3 47.5, quin-BMe3 47.7*, PEt3-BMe3 48.9*, py-BEt3 47.3* | |
-| CH4 111 K | 55.1-63.5 | 25.4 | NEt3-GaMe3 55.4* | NMe3-BMe3 50.4, MeCN-AlMe3 53.8 |
+| CH4/C2H6 94 K | 46.3-53.3 | 21.2 | PMe3-BF3 51.4 (CH4); py-BMe3 47.5, PEt3-BMe3 50.7, py-BEt3 47.3* | quin-BMe3 66.7 (too strong), 26lut-AlMe3 44.4 |
+| CH4 111 K | 55.1-63.5 | 25.4 | quin-BMe3 63.1, NEt3-GaMe3 55.4* | NMe3-BMe3 50.4, MeCN-AlMe3 53.8 |
 | C2H6 184 K | 91.6-105.3 | 42.5 | none | NMe3-BF3 91.0, SMe2-BH3 82.4 |
 
-\* = B3LYP only so far (MP2 still running). These values will probably rise by 0-20 kJ/mol, more for the crowded amines.
+\* = B3LYP only (MP2 rerun in chain5: the BEt3 pairs hit a fragment-split bug, the Et-Ga pairs ran out of memory). For the bulky pairs that now have MP2, the correction ran from +2 (PEt3) to +19 kJ/mol (quinuclidine), so starred values are lower bounds.
 
 What this says:
 - BH3 adducts of N, P and S donors are permanent at every temperature here (89-153 kJ/mol). BH3 is only usable as a link at 184 K.
 - BMe3 is the natural tuning family. Brown's F-strain effect works in the computation too: going from NMe3 to NEt3 drops gas dH by 25 kJ/mol (B3LYP vs B3LYP; MP2 for NEt3 is pending), and 2,6-lutidine gives no adduct at all. That reproduces his "no complex" findings for both.
 - A third check against experiment: py-BMe3 comes out at 62.3 kJ/mol against Brown's 71.1 (-9 kJ/mol).
+- A fourth: quin-BMe3 comes out at 84.5 kJ/mol. Brown and Sujishi (1948) measured about 83 kJ/mol (20 kcal/mol). I'm quoting that from memory, so it should be checked against the paper. Across four Brown adducts the corrected composite is within -9 to +1 kJ/mol.
 - Bulk therefore tunes a link continuously across the 94-111 K windows (py, quin and PEt3 on BMe3).
 - At 77 K the in-window links are the weak Ga/Al/BF3 pairs with ether, thioether or nitrile donors.
-- Steric tuning is shown for BMe3. For Al/Ga, bulk lowers dH less (NEt3 vs NMe3, B3LYP vs B3LYP: -16 kJ/mol on Al, -11 on Ga), but the bulky Al/Ga values are B3LYP-only for now.
+- Steric tuning is shown for BMe3. For Al/Ga, bulk lowers dH less (NEt3 vs NMe3, B3LYP vs B3LYP: -16 kJ/mol on Al, -11 on Ga), MP2-corrected: NEt3-AlMe3 still binds strongly (75 kJ/mol at 94 K), and 26lut-AlMe3 drops to 44 at 94 K (above the fast floor only) and 47 at 77 K (just over the N2 ceiling). It still has a GFN2 imaginary mode.
 
 Caveats:
 - AlMe3 and GaMe3 are taken as monomers. Real AlMe3 dimerises (about 40 kJ/mol per Al), so free-acid links would be weaker by roughly that much unless bulk prevents dimers. That is one more reason to use bulky Al.
