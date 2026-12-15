@@ -41,3 +41,5 @@
 ## Pre-repo results (GFN2): see nova/sulfur/NOTES.md
 
 - 10:43: pushes failed 09:35-10:31 because the P1 coh ckpt held 110 MB gfnff_topo files. Squashed the unpushed commits and added gfnff_topo to nova/sulfur/.gitignore; the push works again. The keep-awake hit the 2 h limit at ~10:40 and was not restarted; the detached jobs (queue3 S8 MD) keep running.
+
+- 21:56: the container had died at ~10:44, after the keep-awake lapsed. The tools in /tmp survived. Removed the stale claim_* dirs and started queue4.sh (MD resume, 4 workers; about 33 ps-jobs left, roughly 2.5 h). The delta for P1/P2 had already finished: P1 22.9, chi 0.30 (passes); P2 17.9, chi 2.56 (fails). The S8 self-check reads 29.5 against 25.6 exp.
