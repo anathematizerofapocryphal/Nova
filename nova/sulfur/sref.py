@@ -31,6 +31,12 @@ MOLS.update({  # round 2: S8 letter set, backbone links, S-S / P-S homolysis (ra
  "S8chain": ("[S]SSSSSS[S]", 2),
  "Me2P(S)SMe": "CSP(C)(C)=S", "Me2P(S).": ("CP(C)=S".replace("P(C)=S", "[P](C)=S"), 1),
  "Me2BSMe": "CSB(C)C", "Me2B.": ("C[B]C", 1),
+ # round 3 (coordinator 04:42): ionic amine route, amine + S8 -> ammonium polysulfide (cluster + ALPB continuum)
+ "MeNH2": "CN", "Me3N+S8-": "C[N+](C)(C)SSSSSSS[S-]",
+ "[Me2NH2+][Me2NS8-]": "C[NH2+]C.CN(C)SSSSSSS[S-]",
+ "[MeNH3+][MeNHS8-]": "C[NH3+].CNSSSSSSS[S-]",
+ "Me2NH.[Me2NH2+][Me2NS8-]": "CNC.C[NH2+]C.CN(C)SSSSSSS[S-]",
+ "Me2NS8H": "CN(C)SSSSSSSS",
 })
 MOLS = {k: v for k, v in MOLS.items() if v}
 RXNS = {  # name: (reactants{mol:coef}, products{mol:coef}); S8 in units of molecules
@@ -57,7 +63,16 @@ RXNS = {  # name: (reactants{mol:coef}, products{mol:coef}); S8 in units of mole
  "S8 ring opening (triplet chain)":       ({"S8":1}, {"S8chain":1}),
  "homolysis Me2P(S)-SMe":                 ({"Me2P(S)SMe":1}, {"Me2P(S).":1, "MeS.":1}),
  "homolysis Me2B-SMe":                    ({"Me2BSMe":1}, {"Me2B.":1, "MeS.":1}),
+ # round 3: ionic amine route
+ "Me3N + S8 -> Me3N+-S8- (zwitterion)":     ({"Me3N":1, "S8":1}, {"Me3N+S8-":1}),
+ "Me2NH + S8 -> Me2N-S8-H (neutral)":       ({"Me2NH":1, "S8":1}, {"Me2NS8H":1}),
+ "2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-]":     ({"Me2NH":2, "S8":1}, {"[Me2NH2+][Me2NS8-]":1}),
+ "3 Me2NH + S8 -> Me2NH.[Me2NH2+][Me2N-S8-]": ({"Me2NH":3, "S8":1}, {"Me2NH.[Me2NH2+][Me2NS8-]":1}),
+ "2 MeNH2 + S8 -> [MeNH3+][MeNH-S8-]":      ({"MeNH2":2, "S8":1}, {"[MeNH3+][MeNHS8-]":1}),
 }
+# standard state: 1 mol/L for every species (solution convention), from xtb's 1 atm: dG += dn*RT*ln(RT/p0 in L/mol)
+def ss_corr(lhs, rhs, T):
+    dn = sum(rhs.values()) - sum(lhs.values()); return dn * 8.314e-3 * T * __import__("math").log(0.0820574 * T)
 def embed(smi, n=12):
     m = Chem.AddHs(Chem.MolFromSmiles(smi))
     cids = list(AllChem.EmbedMultipleConfs(m, numConfs=n, randomSeed=7))
@@ -101,8 +116,8 @@ if __name__ == "__main__":
     G = {}; flags = {}
     for k, s in MOLS.items():
         G[k], flags[k] = run(k, s); print(f"{k:16s} G={G[k]:.6f} Eh imag={flags[k]}", flush=True)
-    out = {"T": T, "method": "GFN2-xTB ohess vtight, ALPB(CS2) proxy for liquid S8", "G_Eh": G, "imag_flag": flags, "dG_kJmol": {}}
+    out = {"T": T, "method": "GFN2-xTB ohess vtight, ALPB(CS2) proxy for liquid S8; 1 M standard state", "G_Eh": G, "imag_flag": flags, "dG_kJmol": {}}
     for r, (lhs, rhs) in RXNS.items():
-        dg = (sum(c*G[m] for m, c in rhs.items()) - sum(c*G[m] for m, c in lhs.items())) * HART
+        dg = (sum(c*G[m] for m, c in rhs.items()) - sum(c*G[m] for m, c in lhs.items())) * HART + ss_corr(lhs, rhs, T)
         out["dG_kJmol"][r] = round(dg, 1); print(f"{r:32s} dG({T:.0f}K) = {dg:7.1f} kJ/mol")
     json.dump(out, open(os.path.join(ROOT, f"sref_{int(T)}K.json"), "w"), indent=1)

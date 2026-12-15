@@ -42,7 +42,7 @@ def table(T):
     rows = {}
     for r, (lhs, rhs) in sref.RXNS.items():
         if all(m in G for m in list(lhs) + list(rhs)):
-            rows[r] = round((sum(c * G[m] for m, c in rhs.items()) - sum(c * G[m] for m, c in lhs.items())) * HART, 1)
+            rows[r] = round((sum(c * G[m] for m, c in rhs.items()) - sum(c * G[m] for m, c in lhs.items())) * HART + sref.ss_corr(lhs, rhs, T), 1)
     return rows
 if __name__ == "__main__":
     order = sorted(sref.MOLS, key=lambda k: len(open(os.path.join(xtbdata(k, 400)[0], "xtbopt.xyz")).read()))

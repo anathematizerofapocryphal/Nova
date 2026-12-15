@@ -17,6 +17,11 @@
      c5/analyze_s.py produces delta_srich.md (proportional fit; it reproduces C5's 18.9-24.1 for the old backbones).
    - dft.py with 2 threads: B3LYP-D3BJ/def2-TZVP single points on every sref species. This gives dft_rxn.json.
 3. summarize.py produces SUMMARY.md, then push.
+4. queue2.sh (round 3, coordinator 04:42): the ionic amine route, amine + S8 -> ammonium polysulfide (zwitterion
+   Me3N+-S8-, the [R2NH2+][R2N-S8-] ion pair, and the ion pair solvated by one more amine), all as GFN2 clusters
+   in ALPB. It waits for queue.sh, then reruns dft.py, which picks up only the new species. Has its own push loop.
+   Resume: `nohup bash queue2.sh >> queue.log 2>&1 &` (queue.sh first if it has not finished).
+   All reaction dG now use a 1 M standard state, which matters for associations (about -11.6 kJ/mol per lost molecule at 400 K).
 
 ## Decisions (made without asking, with reasons)
 - Pushing to ws9-sulfur only. This follows the user's instruction to take the coordinator's brief, together with
@@ -29,6 +34,7 @@
   cases. Homolysis free energies bound the radical exchange barrier for S-rich backbones from above.
 - No SMD in S8 (outside SMD's range, REVIEW item 2). ALPB(CS2) is used only for small solvation shifts in
   reaction energies.
+- Task 1 dropped: C0 finishes the melt runs itself (message 04:42).
 - Not yet done: explicit S8-cluster reactive MD (melt0.py framework). That waits until cores are free and is only
   a screen (barriers below about 60-70 kJ/mol).
 
