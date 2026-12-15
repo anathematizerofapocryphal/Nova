@@ -1,0 +1,12 @@
+# WS3 handoff: how to resume on a fresh machine
+1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
+2. Start the jobs (this skips finished results and resumes checkpoints): `bash nova/readout2/run_ws3.sh`.
+   It runs 3 DFT slots with PYSCF_MAX_MEMORY=3000:
+   - slots 1 and 2: inorganic/readout_all.py (the NH3 Fe/Cu(II) jobs, then the carrier letters), then readout2.py (other solvents);
+   - slot 3: cu2fix.py first, then the same queue.
+3. Keep-awake: run `bash nova/readout2/keep_ws3.sh 115` as a 2-hour background task, two of them staggered by about 1 h.
+   Relaunch each one when it ends. Every 30 min it restarts dead slots and pushes results plus checkpoints.
+4. Checkpoints live in the w_* work dirs, which are force-added to git: SCF *.chk, stage.json / sp_*.json (finished
+   SCFs), o.xtbopt.xyz and hess.out (xTB stages), and *_last.npy (geomeTRIC geometry, saved every step).
+5. Analysis: `python nova/readout2/analyze2.py > nova/readout2/analysis.txt`. Methods and caveats: RESULTS.md.
+Longest unsaved stretch: one SCF cycle, or one xTB Hessian (a few minutes each).
