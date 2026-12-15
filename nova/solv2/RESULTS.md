@@ -114,3 +114,8 @@ fails, link protonation in H2SO4 will be reported as "not computable", with lite
 - Single-point DFT (prot2.py dft): each SCF saves a chkfile every cycle and each finished energy goes to JSON.
 - Main solvolysis queue: finished. The xTB steps are short (< 15 min) and skipped when done.
 - Restarts so far did not wipe the local disk, so checkpoints stay local. Results are pushed at every check.
+
+## HF barriers (interim, 15 Dec 12:00; B3LYP-D3BJ/def2-SVP+PCM TS, final FD Hessian check)
+- HF_PAO_shuttle (P-O-C fluorolysis, HF-shuttle): a true TS (1 imaginary mode, -505 cm-1). dG_act = -7.6 kJ/mol vs separated reactants at 1 M, so no kinetic protection: P-O-C does not survive liquid HF. The negative value means the TS lies below the separated reactants because the pre-complex is strongly bound. An intrinsic barrier from the complex has not been computed.
+- HF_PA1_shuttle (P-N fluorolysis): not a valid TS. The optimiser ended on a minimum (0 imaginary modes < -50 cm-1), so the dG_act = 198 kJ/mol it printed has no meaning. This barrier is unresolved; a rerun from a new guess is pending.
+- HF_BN_shuttle (B-N): running.
