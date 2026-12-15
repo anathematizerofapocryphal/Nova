@@ -125,3 +125,34 @@ Acid switch (container 4): anionic letters (acetate, thiolate, HS-, imidazole) a
   protonated, in HF/H2SO4, and neat H2S has no protonating agent.
 Consequence: an S8-based nova needs an S-rich backbone (e.g. polysulfide-type), not these alkyl-substituted ones,
   even though S8 has the best letter set (0.2 RT).
+
+## Solubility correction l12 pinned with measured data (15 Dec ~01:00 UTC)
+Data used (verified):
+- benzene, naphthalene and biphenyl in liquid C2H6 at 94 K: NASA JPL Titan report 2013, task 331 (Malaska & Hodyss);
+- solid CO2 in N2 (77 K), CH4 (111 K) and C2H6 (184 K) at the normal boiling points (OSTI etde 6626667).
+Regular solution with real dHfus/Tm. Fitted l12:
+- aromatics in C2H6: 0.037, -0.011 and 0.023, mean about 0.02;
+- CO2 in C2H6: 0.172; CO2 in CH4: 0.156; CO2 in N2: 0.020.
+So CO2 overstates l12 for hydrocarbon-like solutes by about 0.15. Container 5's CH4 value (0.157) is a CO2 artefact,
+and l12 of about 0.02 (0-0.04) suits alkyl-substituted backbones in CH4/C2H6. l12 is a pair property, so liquid CO2 as
+solvent for alkyl solutes takes the CO2-alkane value of about 0.16. N2 stays unpinned: the CO2 point is not
+representative, and N2 + alkanes is known to be poorly miscible.
+chi with these values (l12 low/mid/high):
+- CH4 111 K: 0.0-0.75, mid 0.33-0.40, so long chains probably dissolve.
+- C2H6 184 K: mid 0.34-0.53, borderline.
+- C2H6 94 K (Titan): 1.0-3.4, insoluble. Ethane's delta rises to 19.1 when cold.
+- CO2 250 K: 1.5-1.7, insoluble.
+- N2 77 K: 0.4-2.5, unknown, probably poor.
+
+## Caution: the backbone delta values are an over-extended estimate
+Container 5's E_coh fit (0.362 E_int + 23.5) was made on small liquids with E_coh 25-51 kJ/mol. It is applied to
+4-mers at E_int 135-295, 3-6 times beyond the fitted range, and its intercept makes the 4-mer delta values (12.9-15.1)
+hexane-like. Polar backbones (P=O, N-H, B-N) should sit higher: typical polar polymers are 19-23. With a proportional
+extrapolation (E_coh ~ E_int) the 4-mer delta values become about 18-23.
+Every chi verdict above depends on this:
+- the S8 chi drops from 5-7 to about 0.3-1.4;
+- the cryo verdicts get worse.
+So "S8 is hopeless" is RETRACTED: it is unresolved. The real constraint for S8 is chemistry (amines and P(III) react
+with S8; container 5's reactive MD tests this), and the narrow liquid window (388-432 K before S8 polymerises).
+Fix: validate the delta method on polymers with known delta (PE ~16.5, PDMS ~15, PMMA ~19, nylon-6 ~22-28), or use
+group contribution per repeat unit.
