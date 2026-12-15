@@ -14,6 +14,9 @@ SRICH = {
     "S3_thiophosphonate": "C" + "".join(f"P(=S)({r})S" for r in R) + "C",
     "S4_thioborane":      "C" + "".join(f"B({r})S" for r in R) + "C",
     "S5_thiazyl":         "C" + "".join(f"S({r})=N" for r in R) + "C",
+    # fair comparison: the existing backbones with the same S8 letters (C5's tet_* 4-mers carry a/p/b/s letters)
+    "P1_phosphoramidate_S8let": "C" + "".join(f"COP(=O)({r})N" for r in R) + "C",
+    "P2_phosphazene_S8let":     "C" + "".join(f"N=P(C)({r})" for r in R) + "C",
 }
 _orig = run.solute_smiles
 def smi(name): return SRICH[name[4:]] if name.startswith("srx:") else _orig(name)

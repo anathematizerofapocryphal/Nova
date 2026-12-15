@@ -69,3 +69,6 @@ Full table: SUMMARY.md. ΔG in kJ/mol at 400 / 500 K.
   insoluble as long chains). Only phosphoramidate (25.6, χ ≈ 0) matches S8. Self-check of the protocol on S8 itself
   is running. The ionic amine-route clusters were badly sampled (the proton reverted or rearranged) and are being
   redone with MD-based sampling, then explicit-S8 reactive MD (queue3).
+- Caveat on the δ comparison: C5's tet_* 4-mers carry the a/p/b/s letters (imidazole raises δ), while the S-rich
+  4-mers carry the S8 letter set. The two are now being run with the same S8 letters
+  (P1_phosphoramidate_S8let, P2_phosphazene_S8let) to get a like-for-like comparison.
