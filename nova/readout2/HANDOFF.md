@@ -20,3 +20,7 @@ Update 15 Dec 18:06: without any keep-awake the container is reclaimed within mi
 State: still running in NH3 are C:Fe:H2O, C:Fe:MeNH2, C:Fe:imidazole (readout_all) and cu2fix C:Cu2:NH3; after these come the remaining Cu2 NH3 jobs, the rest of cu2fix (Cu2/Fe HS-, MeS-) and the carrier letters. All checkpoints are pushed on ws3-readout. Other-solvent jobs belong to container 10 (marker /tmp/ws3_no_readout2 keeps readout2.py off here).
 Keep-awake stopped; the 3-hourly keeper routine (trig_01TBEoo9jAS3ABgkkSEBkDCa) is disabled.
 Resume: cd /home/user/nova_repo && git pull origin ws3-readout && git pull origin main; touch /tmp/ws3_no_readout2; bash nova/readout2/run_ws3.sh; re-enable the keeper routine; one keep_ws3.sh 85 background run per keeper turn.
+
+## RESUMED 15 Dec ~22:40 UTC (user approved keep-awake loop until Sun 20 Dec 12:00 UTC)
+Detached supervisor nova/readout2/super_ws3.sh: every 30 min restarts dead slots (resume = one retry), pushes results and checkpoints, writes ~/WAKE on disk >90%, empty queue or 3 stalled cycles. A Haiku subagent keeps the container awake (~11 h per launch) and stops early if ~/WAKE exists. Keeper routine stays disabled.
+Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &
