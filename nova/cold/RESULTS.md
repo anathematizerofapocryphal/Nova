@@ -41,11 +41,11 @@ dG_diss is in kJ/mol at 1 M. Windows from copycycle.req (L 3760, 1e5-yr climate)
 | solvent | floor_slow-ceil_perm | floor_fast | pairs inside (strict) | notable near misses |
 |---|---|---|---|---|
 | N2 77 K | 37.8-43.5 | 17.2 | OMe2-BF3 41.5, SMe2-AlMe3 43.0, SMe2-GaMe3 43.5, MeCN-GaMe3 38.8, OMe2-GaMe3 39.1 | NMe3-BMe3 55.8 (too strong) |
-| CH4/C2H6 94 K | 46.3-53.3 | 21.2 | PMe3-BF3 51.4 (CH4); py-BMe3 47.5, PEt3-BMe3 50.7, py-BEt3 47.3* | quin-BMe3 66.7 (too strong), 26lut-AlMe3 44.4 |
-| CH4 111 K | 55.1-63.5 | 25.4 | quin-BMe3 63.1, NEt3-GaMe3 55.4* | NMe3-BMe3 50.4, MeCN-AlMe3 53.8 |
+| CH4/C2H6 94 K | 46.3-53.3 | 21.2 | PMe3-BF3 51.4 (CH4); py-BMe3 47.5, PEt3-BMe3 50.7 | quin-BMe3 66.7 (too strong), 26lut-AlMe3 44.4, NMe3-BEt3 43.7 (just under) |
+| CH4 111 K | 55.1-63.5 | 25.4 | quin-BMe3 63.1, PEt3-GaMe3 61.9, NEt3-GaMe3 57.5, PMe3-BEt3 56.8, py-BEt3 55.3 | NMe3-BMe3 50.4, MeCN-AlMe3 53.8 |
 | C2H6 184 K | 91.6-105.3 | 42.5 | none | NMe3-BF3 91.0, SMe2-BH3 82.4 |
 
-\* = B3LYP only (MP2 rerun in chain5: the BEt3 pairs hit a fragment-split bug, the Et-Ga pairs ran out of memory). For the bulky pairs that now have MP2, the correction ran from +2 (PEt3) to +19 kJ/mol (quinuclidine), so starred values are lower bounds.
+All rows are MP2-corrected (chain5 finished the last 5 pairs). Bulky groups added on BEt3 and GaMe3 open up the CH4 111 K window, which the base set nearly missed. Five links now sit inside it, spread over 55-62 kJ/mol.
 
 What this says:
 - BH3 adducts of N, P and S donors are permanent at every temperature here (89-153 kJ/mol). BH3 is only usable as a link at 184 K.
@@ -70,3 +70,16 @@ The rule: each reader acid must prefer its own letter base over every other lett
   - C2H6 184 K: {BH3:SMe2 82.4, AlMe3:MeCN 46.5}, margin 18.3, just over 17.8.
 - The single-acid "spread" asked for (one reader, several bases) is large: 40-91 kJ/mol. A spread is not enough for copying, though. A copier needs complementarity, meaning each reader prefers its own letter, so the table above uses the stricter test.
 - With only 2 letters, the error formula's factor 3 becomes 1, which lowers ddG_min by RT ln 3 (0.7 kJ/mol at 77 K). That doesn't change any of these verdicts.
+
+## 4. Exchange barriers (preliminary, first pair)
+
+NMe3 + Me3B-NMe3, back-side approach. A GFN2 constrained scan drives the new B-N distance from 3.4 to 1.68 Å, followed by B3LYP-D3/def2-SVP/PCM(N2) single points. Energies are relative to the separated reactants:
+
+| new B-N (Å) | 3.40 | 3.10 | 2.90 | 2.79 | 2.49 | 2.08 | 1.78 |
+|---|---|---|---|---|---|---|---|
+| old B-N (Å) | 1.78 | 1.85 | 1.96 | 3.61 | 3.79 | 3.97 | 4.09 |
+| dE (kJ/mol) | -7.2 | 11.1 | 26.4 | 18.7 | 9.6 | -7.3 | -17.3 |
+
+- The old bond stretches only slightly (1.78 → 1.96 Å) and then breaks in one step as the new N reaches about 2.85 Å. Both amines are never bound at once, so this is a concerted interchange with dissociative character, not an associative SN2-like path. That fits a four-coordinate boron that has no room for a fifth donor.
+- The electronic hump is about +26 kJ/mol over the separated partners, or +34 over the encounter complex. At B3LYP/SVP the same bond is bound by roughly 50-55 kJ/mol, so exchange beats full dissociation by about 20 kJ/mol here.
+- Caveats: this is a driven scan, so the real saddle lies between frames 5 and 6 and the hump is an upper bound. The scan isn't symmetric either (the end complex is 10 kJ/mol lower than the start), which shows the path isn't fully relaxed. B3LYP underbinds this pair by about 20 kJ/mol, and no MP2 correction is applied to the TS yet. The proper TS optimisation and free energy at 77 K are running now (exchange.py, then the NMe3/AlMe3 and PMe3/BMe3 pairs).
