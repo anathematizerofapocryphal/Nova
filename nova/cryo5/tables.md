@@ -94,6 +94,13 @@ Flory-Huggins variant (amorphous solute), log10 x:
 | tet_phosphoramidate | -69.1 | -25.6 | -25.7 | -8.1 | -10.4 | -18.3 | -18.0 | -21.9 | -6.6 |
 | tet_thiazyl_phos | -34.0 | -3.2 | -4.6 | 0.7 | 0.3 | -13.1 | -9.9 | -11.3 | -10.7 |
 
+## Apolar backbones (methyl-capped 4-mers, residues R = CH2SMe, CH2CN, 2-furyl, isobutyl)
+delta from the proportional fit plus the apolar-polymer bias +0.8 MPa^0.5 (mean of PE and PDMS; the polar polymers read 1.4-4.8 low, so a polar link would be underestimated). Flory-Huggins chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT with l12 0.02 (CH4, C2H6), 0.16 (CO2), 0.02-0.10 (N2); no entropic 0.34 term. Pass: chi < 0.5 (**bold**). Uncertainty on delta is about +-1.5, i.e. chi +-0.3 to 0.6 in these solvents.
+| backbone | E_int | delta | CH4 111K | CH4 94K | C2H6 94K | C2H6 184K | N2 77K | CO2 250K |
+|---|---|---|---|---|---|---|---|---|
+| A3_silane | 113 | 17.0 | 0.80 | 0.69 | 1.04 | **0.47** | 1.84-3.60 | 1.78 |
+| A4_vinyl | 108 | 17.7 | 0.99 | 0.85 | 0.93 | 0.57 | 2.23-4.05 | 1.88 |
+
 ## SMD (B3LYP/def2-SVP, GFN2 gas geometry) solvation free energy gas->solvent, kJ/mol (1 M -> 1 M)
 N2 (77 K), CH4 (111 K) and S8 columns are QUALITATIVE: the SMD non-electrostatic (CDS) terms were fitted at 298 K, so at 77-111 K they are extrapolated by about 200 K, and S8 (n 1.87, surface tension 86 mN/m) lies outside the SMD training set.
 | solute | N2_77K | CH4_111K | C2H6_184K | CO2_250K | S8_400K | NH3_240K | dG(NH3->CH4) | dG(NH3->N2) |
