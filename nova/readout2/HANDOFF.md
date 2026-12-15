@@ -48,6 +48,16 @@ Decisions (C10, with reasons):
   To resume on a fresh machine, run after step 1:
   `git fetch origin ws10-ckpt && git checkout FETCH_HEAD -- nova/readout2/out_dft && git rm -rq --cached nova/readout2/out_dft/w_*`
 - In the analysis, ligand loss at the DFT geometry is reported as LABILE (for Ca/H2S it may be real), not VOID.
+- ~20:10 UTC the container restarted (disk survived, all processes died). At that point 6/7 were done and only
+  C:H2S:Mg:MeS- was left (106 steps). I relaunched it as one slot with 4 threads (`NSLOT=1 OMP=4 bash run_reopt2.sh`;
+  run_reopt2.sh now takes OMP, default 1) and restarted the pusher loop. The dead claim was taken over as designed.
+- analyze2.py section 2c: each DFT complex is paired with its DFT parent. Free S, free L and the clusters keep their
+  readout2 GFN2 geometries; all species get the same TZVP+PCM single point. DFT values fill only the GFN2-VOID cells
+  that section 3 reads, so no cell mixes a DFT complex with a GFN2 parent. Across a row they do mix: in H2S/Mg the
+  DFT parent is 23.4 kJ/mol below the GFN2 parent, so the HS-/MeS- values sit ~23 kJ/mol less negative than
+  acetate/imidazole on the same row. That is noted, not corrected. The output JSON goes to analysis_ws10.json via
+  ANALYSIS_JSON, so C3's analysis.json is untouched. The SO2/Zn parent has one imaginary mode in the GFN2 Hessian at
+  the DFT geometry (method mismatch); its rows carry *.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine

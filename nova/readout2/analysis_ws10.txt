@@ -46,13 +46,27 @@ F = FORMAL (species not present in this solvent; shown for comparison only), * =
 VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG
 window at 273 K (240 K window scaled by T/240): right letter -57..-24, ddG >= 20
 
+## 2c. DFT re-opt (M06-2X/def2-SVP+PCM geometry, GFN2 RRHO at that geometry, same TZVP+PCM single point)
+complex and parent both DFT-optimised; free molecules/clusters from readout2 (GFN2 geometry). kJ/mol, bare / cluster-continuum
+SO2  Zn  parent DFT *; G(DFT parent) - G(GFN2 parent) = VOID kJ/mol
+     acetate     -216.5 /   -86.4 *
+     imidazole   -121.3 *F
+     AcOH         -56.5 *
+H2S  Mg  parent DFT; G(DFT parent) - G(GFN2 parent) = -23.4 kJ/mol
+     HS-         -162.6 /  -172.4 
+     MeS-       pending
+LABILE = DFT also loses the ligand (CN off nominal by >1 or donor-M > 3 A): a real result, not a broken geometry
+VOID-untested (dropped 15 Dec, no DFT): SO2 Ca, SO2 Mg, H2S Ca. * = imaginary mode in the GFN2 Hessian at the DFT geometry
+
 ## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein)
 k_ex = WATER exchange rates (Helm & Merbach 2005), Arrhenius-scaled; Cu(I) assumed 1e8. Mechanisms change with solvent:
 times and errors are shown only as ranges for k_ex x 1e-2 .. x 1e+2; do NOT rank metals by speed. No measured NH3/MeCN anchor used yet.
 H2S    Cu/Mg  MeSH /AcOH     err/letter  7.2e-03.. 2.5e-01  time/100-mer 8.29e+04 yr .. 8.29e+08 yr
 H2S    Cu/Zn  MeSH /AcOH     err/letter  6.2e-03.. 6.3e-03  time/100-mer 4.41 d .. 4.41 d
 H2S    Zn/Mg  MeSH /AcOH     err/letter  5.0e-01.. 7.4e-01  time/100-mer 8.29e+04 yr .. 8.29e+08 yr
+H2S    Cu/Mg  HS-  /acetate  err/letter  7.5e-01.. 7.5e-01  time/100-mer 4e+53 yr .. 4e+57 yr
 H2S    Cu/Zn  HS-  /acetate  err/letter  7.5e-01.. 7.5e-01  time/100-mer 1.35e+37 yr .. 1.35e+41 yr
+H2S    Zn/Mg  HS-  /acetate  err/letter  5.0e-01.. 5.0e-01  time/100-mer 4e+53 yr .. 4e+57 yr
 
 ## 4. NH3 carrier letters (240 K): dG(NH3 -> L), kJ/mol; Me3N/Me3P are controls; UNBOUND = donor-M > 3 A (reads as 'none')
 M           Me2S      MeOtBu      Me2NEt cyclopentyl        Me3N        Me3P   order (4 letters)            min ddG  spread  (RT units)

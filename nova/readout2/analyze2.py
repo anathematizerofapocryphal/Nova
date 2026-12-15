@@ -17,10 +17,11 @@ def G(d, name):
     fn = os.path.join(d, name.replace(":", "_") + ".json")
     if not os.path.exists(fn): return None
     j = json.load(open(fn))
-    if (j.get("donor_M_dist") or 0) > 3.0: return "UNBOUND"
+    dft = (j.get("method") or "").startswith("DFT")         # out_dft/ (reopt2): ligand loss there is chemistry, not a broken geometry
+    if (j.get("donor_M_dist") or 0) > 3.0: return "LABILE" if dft else "UNBOUND"
     if j.get("solvent") and j["name"].startswith("C:"):      # C10 15 Dec: structural integrity of the GFN2 geometry
         M = j["name"].split(":")[2]; Xa = np.array(j["X"]); s = j["syms"]
-        if abs((j.get("cn_now") or 0) - CN0[M]) > 1: return "VOID"   # ligands lost or solvent fragments piled on
+        if abs((j.get("cn_now") or 0) - CN0[M]) > 1: return "LABILE" if dft else "VOID"   # ligands lost or solvent piled on
         if j["solvent"] == "SO2" and any(sum(1 for k, b in enumerate(s) if b == "O" and np.linalg.norm(Xa[k] - Xa[i]) < 1.7)
                                          != 2 for i, a in enumerate(s) if a == "S"): return "VOID"   # SO2 scrambled
     flag = j.get("conv") is False or j.get("nimag", 0) > 0
@@ -112,6 +113,31 @@ for sv, (eps, T, cS) in SOLV.items():
     out("F = FORMAL (species not present in this solvent; shown for comparison only), * = unconverged/imaginary, n/a = dropped")
     out("VOID = GFN2 geometry broken (metal CN off nominal by >1: ligands lost or solvent piled on; or SO2 scrambled); no dG")
     out(f"window at {T:.0f} K (240 K window scaled by T/240): right letter {-50*w:.0f}..{-21*w:.0f}, ddG >= {18*w:.0f}")
+# ---- 2c. C10: DFT re-opt (reopt2.py) of species whose GFN2 geometry was VOID. Each DFT complex is paired with its
+# DFT parent (same M06-2X/SVP+PCM geometry route); free S, L and the (S)k / L-(S)k clusters keep GFN2 geometries.
+DD = os.path.join(HERE, "out_dft"); dft_rows = {}
+out("\n## 2c. DFT re-opt (M06-2X/def2-SVP+PCM geometry, GFN2 RRHO at that geometry, same TZVP+PCM single point)")
+out("complex and parent both DFT-optimised; free molecules/clusters from readout2 (GFN2 geometry). kJ/mol, bare / cluster-continuum")
+for sv, M in (("SO2", "Zn"), ("H2S", "Mg")):
+    eps, T, cS = SOLV[sv]; RT = R_ * T; corr = RT * np.log(0.08206 * T) + RT * np.log(cS / K)
+    gP, gP0 = G(DD, f"C:{sv}:{M}:S"), G(D2, f"C:{sv}:{M}:S"); gS = G(D2, f"L:{sv}:{sv}"); gK0 = G(D2, f"K:{sv}:-")
+    if not isinstance(gP, tuple): out(f"{sv:4s} {M:3s} parent: {gP or 'pending'}"); continue
+    off = f"{gP[0] - gP0[0]:+.1f}" if isinstance(gP0, tuple) else str(gP0)
+    out(f"{sv:4s} {M:3s} parent DFT{' *' if gP[1] else ''}; G(DFT parent) - G(GFN2 parent) = {off} kJ/mol")
+    for L in {"SO2": ("acetate", "imidazole", "AcOH"), "H2S": ("HS-", "MeS-")}[sv]:   # the kept set (15 Dec cut)
+        gC, gL = G(DD, f"C:{sv}:{M}:{L}"), G(D2, f"L:{sv}:{L}")
+        if not isinstance(gC, tuple): out(f"     {L:10s} {gC or 'pending'}"); continue
+        bare = gC[0] + gS[0] - gP[0] - gL[0]; cc = None
+        if L in ANIONS:
+            gK = G(D2, f"K:{sv}:{L}")
+            if isinstance(gK, tuple) and isinstance(gK0, tuple): cc = gC[0] + gS[0] + gK0[0] + corr - gK[0] - gP[0]
+        fl = ("*" if (gC[1] or gP[1]) else "") + ("F" if (sv, L) in FORMAL else "")
+        v = cc if cc is not None else bare; dft_rows[f"{sv}|{M}|{L}"] = dict(bare=bare, cc=cc, flag=fl)
+        out(f"     {L:10s} {bare:7.1f}" + (f" / {cc:7.1f}" if cc is not None else "") + f" {fl}")
+        if (sv, L) not in FORMAL and (sv, M, L) not in dGs: dGs[(sv, M, L)] = v   # fills only GFN2-VOID cells
+out("LABILE = DFT also loses the ligand (CN off nominal by >1 or donor-M > 3 A): a real result, not a broken geometry")
+out("VOID-untested (dropped 15 Dec, no DFT): SO2 Ca, SO2 Mg, H2S Ca. * = imaginary mode in the GFN2 Hessian at the DFT geometry")
+res["dft"] = dft_rows
 res["solv"] = {"|".join(k): v for k, v in dGs.items()}
 # ---- 3. processive reader per solvent (soft metal reads S letter, hard metal reads O letter)
 out("\n## 3. Processive reader per solvent (10 mM letters, k_link 1e-3 /s, 100-letter protein)")
@@ -150,4 +176,4 @@ for M in ["Mg", "Zn", "Cu", "Ca", "Al", "Na"]:
         tail = f"{' < '.join(o):30s} {min(gaps):6.1f} {four[o[-1]] - four[o[0]]:7.1f}  ({min(gaps)/RT240:.1f}/{(four[o[-1]]-four[o[0]])/RT240:.1f})"
     out(f"{M:4s} " + " ".join(row) + "   " + tail); new[M] = v
 res["carrier_letters"] = new
-json.dump(res, open(os.path.join(HERE, "analysis.json"), "w"), indent=1)
+json.dump(res, open(os.path.join(HERE, os.environ.get("ANALYSIS_JSON", "analysis.json")), "w"), indent=1)   # C10 writes analysis_ws10.json

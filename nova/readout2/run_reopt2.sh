@@ -4,7 +4,7 @@
 # and resume from out_dft/w_* checkpoints.
 S=/tmp/claude-0/s/494505667444/scratchpad; D=/home/user/nova/readout2; L=$S/logs; mkdir -p $L
 NSLOT=${NSLOT:-4}
-ENV=". $S/venv/bin/activate; export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited"
+ENV=". $S/venv/bin/activate; export OMP_NUM_THREADS=${OMP:-1} MKL_NUM_THREADS=${OMP:-1} PYSCF_MAX_MEMORY=3000; ulimit -s unlimited"
 cd $D && [ -s queue_reopt2.txt ] || $S/venv/bin/python -c "import reopt2 as r; print('\n'.join(sorted(r.SO2+r.H2S, key=r.size)))" > queue_reopt2.txt 2>/dev/null
 for i in $(seq 1 $NSLOT); do
   if pgrep -f "ws10df[t] $i\$" >/dev/null; then echo "slot $i running"; continue; fi
