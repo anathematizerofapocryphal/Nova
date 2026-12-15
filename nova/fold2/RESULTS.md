@@ -45,3 +45,10 @@ only as a reference. New results go to res2/.
 
 ## Results
 (table from `python analyze.py` goes here as conditions finish)
+
+### Failed runs (counted as missing; no replacement sequences)
+Rule (same in container 8): a run whose MD or snapshot opts fail after ≥60% of its total time is finalised from the pieces it already has (`short` in the state). Earlier failures get one retry pass; if a run fails again, it counts as missing.
+- aminoborane L12 ch2cl2 apsbbbpbbspa_r0: md-fail at piece 5, after a retry. Missing.
+- aminoborane L12 ch2cl2 pbabapassppp_r1: opt-fail 13 (~375 ps sampled). The chain broke during MD, so every frame fails topo_ok. Missing until finalised under the opt-fail 60% rule (added 15 Dec 12:30).
+- aminoborane L12 ch2cl2 pbpsbpbbabaa_r0: opt-fail 10 (~300 ps sampled). Same cause, same status.
+Every conformer saved in the aminoborane checkpoints passes topo_ok (container 8 checked), so the finished results are clean.
