@@ -39,3 +39,15 @@ Read-out, with caveats:
 
 Files: sref.py (driver), sref_400K.json, sref_500K.json, calc_*K/ (xtb outputs).
 xtb lives in this session's scratchpad, not at the setup.sh path.
+
+## Round 2 (GFN2, 04:45 UTC; DFT check running): ΔG in kJ/mol at 400 / 500 K
+- S8 letter set is thermodynamically safe in S8: Me3N→Me3N⁺–S⁻ +120/+122, Me2S→Me2S=S +59/+60, MeSCN→MeSSCN +13/+15.
+  The ionic amine-catalysed ring opening is still not modelled.
+- Backbone links resist sulfurization: phosphazene 2 P=N → 2 P=S + MeN=S=NMe +47/+40, S into P–N +62/+64,
+  N–H → N–S–N + H2S +62/+69.
+- Homolysis, which estimates the radical-exchange barrier and is to be compared with G_dec ≥ 202 (400 K) / ≥ 253 (500 K):
+  MeS–SMe 215/202, MeSS–SSMe 107/91, MeSSS–SSSMe 102/86, S8 ring opening 145/141, Me2P(S)–SMe 208/192, Me2B–SMe 379/363.
+  The tri- and higher polysulfide links cleave about 100 kJ/mol too easily. Disulfides are borderline by themselves, but
+  in S8 they pick up sulfur (MeSSMe→MeSSSMe −3) and turn into weak polysulfides. So polysulfide backbones look like
+  they FAIL the decay window in S8, because sequence scrambles through S–S radical exchange. P–S is borderline;
+  B–S is strong against homolysis (other B–S exchange routes are untested).
