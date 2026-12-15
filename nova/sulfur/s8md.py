@@ -11,6 +11,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 XTB = "/tmp/claude-0/s/494505667444/scratchpad/tools/xtb-dist/bin/xtb"
 NPS = int(os.environ.get("MELT_PS", 5))
+# optional overrides (queue5): solutes, T, number of S8, job-name tag (after "@"), piece length (ps), seed, threads
+MD_T = int(os.environ.get("MD_T", 400)); MD_NS8 = int(os.environ.get("MD_NS8", 8)); MD_TAG = os.environ.get("MD_TAG", "")
+PIECE = float(os.environ.get("MD_PIECE", 1.0)); SEED = int(os.environ.get("MD_SEED", 7)); MD_THR = os.environ.get("MD_THREADS", "1")
 RCOV = dict(H=0.32, B=0.85, C=0.75, N=0.71, O=0.63, P=1.11, S=1.03, Cl=0.99, Al=1.26, Na=1.55, K=1.96)
 
 def unit(name, rng):
@@ -33,9 +36,9 @@ def unit(name, rng):
     q, _ = np.linalg.qr(rng.normal(size=(3, 3)))
     return sy, X @ q.T
 
-MELTS = {"S8": ("S8", 400, 8)}
-SOLS = ["PMe3", "Me2NH", "Me3N", "MeNH2", "H3B.NMe3", "phosphazene", "aminoborane", "phosphoramidate", "thiazyl_phos"]
-JOBS = [f"{m}__{s}" for m in MELTS for s in SOLS]
+MELTS = {"S8": ("S8", MD_T, MD_NS8)}
+SOLS = os.environ["MD_SOLS"].split(",") if os.environ.get("MD_SOLS") else ["PMe3", "Me2NH", "Me3N", "MeNH2", "H3B.NMe3", "phosphazene", "aminoborane", "phosphoramidate", "thiazyl_phos"]
+JOBS = [f"{m}__{s}{MD_TAG}" for m in MELTS for s in SOLS]
 
 def rxyz(p):
     L = open(p).read().split("\n"); n = int(L[0])
@@ -61,7 +64,7 @@ def bonds(sy, X, idx):
     return B
 
 def build(job, wd):
-    m, s = job.split("__"); uname, T, n = MELTS[m]; rng = np.random.default_rng(7)
+    m, s = job.split("__"); s = s.split("@")[0]; uname, T, n = MELTS[m]; rng = np.random.default_rng(SEED)
     sy, X = rxyz(os.path.join(HERE, f"sol_{s}.xyz")); X = X - X.mean(0); nsol = len(sy)
     R0 = np.max(np.linalg.norm(X, axis=1)) + 2.5
     for k in range(n):
@@ -77,26 +80,26 @@ def build(job, wd):
 
 def run_piece(wd, st):
     first = st["ps_done"] == 0
-    inp = (f"$md\n temp={st['T']}\n time=1.0\n dump=50.0\n step=1.0\n shake=0\n hmass=1\n"
+    inp = (f"$md\n temp={st['T']}\n time={PIECE}\n dump=50.0\n step=1.0\n shake=0\n hmass=1\n"
            f" restart={'false' if first else 'true'}\n$end\n$wall\n potential=logfermi\n sphere: auto, all\n$end\n")
     open(os.path.join(wd, "md.inp"), "w").write(inp)
     xyz = "start.xyz" if first else "last.xyz"
     if not first and not os.path.exists(os.path.join(wd, "last.xyz")):
         xyz = "start.xyz"
     cmd = f"ulimit -s unlimited; {XTB} {xyz} --gfn 2 --md --input md.inp --etemp 1000 --iterations 500 > piece.out 2>&1"
-    env = dict(os.environ, OMP_NUM_THREADS="1", OMP_STACKSIZE="2G")
+    env = dict(os.environ, OMP_NUM_THREADS=MD_THR, OMP_STACKSIZE="2G")
     if first:   # short GFN-FF pre-relaxation of the packed cluster
         subprocess.run(f"ulimit -s unlimited; {XTB} start.xyz --gfnff --opt crude --input md.inp > pre.out 2>&1; "
                        f"[ -f xtbopt.xyz ] && mv xtbopt.xyz start.xyz", shell=True, cwd=wd, env=env)
     subprocess.run(cmd, shell=True, cwd=wd, env=env)
     fr = frames(os.path.join(wd, "xtb.trj"))
-    if len(fr) < 15:      # a 1-ps piece dumps 20 frames; fewer means xtb stopped early
+    if len(fr) < 0.75 * PIECE / 0.05:      # a 1-ps piece dumps 20 frames; fewer means xtb stopped early
         os.replace(os.path.join(wd, "piece.out"), os.path.join(wd, f"piece_fail_{st['ps_done'] + 1:02d}.out"))
         raise RuntimeError(f"piece stopped early ({len(fr)} frames); see piece_fail_*.out")
-    k = st["ps_done"] + 1
+    k = len(glob.glob(os.path.join(wd, "traj_*.xyz"))) + 1
     os.replace(os.path.join(wd, "xtb.trj"), os.path.join(wd, f"traj_{k:02d}.xyz"))
     sy, _ = rxyz(os.path.join(wd, "start.xyz")); wxyz(os.path.join(wd, "last.xyz"), sy, fr[-1])
-    st["ps_done"] = k; json.dump(st, open(os.path.join(wd, "state.json"), "w"))
+    st["ps_done"] = round(st["ps_done"] + PIECE, 4); json.dump(st, open(os.path.join(wd, "state.json"), "w"))
 
 def analyse(job, wd):
     st = json.load(open(os.path.join(wd, "state.json"))); n = st["nsol"]
@@ -123,6 +126,7 @@ def claim(job):
     except FileExistsError:
         return False
 
+FAILED = []
 def main():
     for job in JOBS:
         if os.path.exists(os.path.join(HERE, "res_md", job + ".json")) or not claim(job):
@@ -132,15 +136,17 @@ def main():
             if not os.path.exists(os.path.join(wd, "state.json")):
                 build(job, wd)
             st = json.load(open(os.path.join(wd, "state.json")))
-            while st["ps_done"] < NPS:
+            while st["ps_done"] < NPS - 1e-6:
                 t = time.time(); run_piece(wd, st)
                 print(f"{time.strftime('%H:%M')} {job}: {st['ps_done']}/{NPS} ps ({time.time() - t:.0f} s)", flush=True)
             r = analyse(job, wd)
             print(f"DONE {job}: broken {r['bonds_broken']} formed {r['bonds_formed_to_solute']}", flush=True)
         except Exception as e:
             print(f"FAIL {job}: {e}", flush=True)
+            FAILED.append(job)
         finally:
             os.rmdir(os.path.join(HERE, "claim_" + job))
 
 if __name__ == "__main__":
     main()
+    if FAILED and "run" in sys.argv: sys.exit(1)   # runner mode: report failures

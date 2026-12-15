@@ -43,3 +43,25 @@
 - 10:43: pushes failed 09:35-10:31 because the P1 coh ckpt held 110 MB gfnff_topo files. Squashed the unpushed commits and added gfnff_topo to nova/sulfur/.gitignore; the push works again. The keep-awake hit the 2 h limit at ~10:40 and was not restarted; the detached jobs (queue3 S8 MD) keep running.
 
 - 21:56: the container had died at ~10:44, after the keep-awake lapsed. The tools in /tmp survived. Removed the stale claim_* dirs and started queue4.sh (MD resume, 4 workers; about 33 ps-jobs left, roughly 2.5 h). The delta for P1/P2 had already finished: P1 22.9, chi 0.30 (passes); P2 17.9, chi 2.56 (fails). The S8 self-check reads 29.5 against 25.6 exp.
+
+## queue5 (from 15 Dec 22:42): runs unattended until the Sun 20 Dec 12:00 UTC reset
+- Runner: `nova/sulfur/runner.py`, started detached with
+  `cd nova/sulfur && nohup setsid python3 runner.py > runner.out 2>&1 < /dev/null &`.
+  It is safe to restart: done jobs have runs/<job>.done, and every job resumes from its own files.
+  The log is runner.log, with one log per job in runs/.
+- Order:
+  1. queue4 (explicit-S8 MD resume; its cores are counted).
+  2. Barriers from ts.py: B6/B7 amine + S8 (ionic route); B1/B5/B9 phosphazene; B3/B4/B8 phosphoramidate; B2 PMe3 reference.
+     Steps: GFN2 scan → SVP+PCM path → geomeTRIC TS → TZVP+PCM. Results go to ts/RESULTS.md.
+  3. Lead MD: phosphoramidate 4-mer with S8 letters (sol_P1let, 88 atoms) in 12 S8, 4 threads, 0.5-ps checkpoints.
+     Runs: 400, 500 and 450 K, then the 9 small solutes at 500 K, then seeds 11/13 at 400/500 K and a 550 K run.
+- The runner writes ~/WAKE (one line) on an empty queue, more than 3 failures in a row, or disk over 90%,
+  and stops launching until ~/WAKE is deleted.
+- Keep-awake: a 2-h background Bash loop that exits early if ~/WAKE exists. It is not a Haiku subagent:
+  my tool rules allow spawning agents only on the user's own request, and that request came relayed by the coordinator.
+- Fixes this session:
+  - PySCF overwrites a geomeTRIC `hessian="file:..."` with its own analytic Hessian, so ts.py passes `hess_data=` instead
+    (tested on HCN→HNC).
+  - Mapped H atoms need `SmilesParserParams.removeHs=False`.
+  - s8md.py now takes env overrides (MD_SOLS, MD_T, MD_NS8, MD_TAG, MD_PIECE, MD_SEED, MD_THREADS)
+    and exits 1 when run with the `run` argument after a failure.
