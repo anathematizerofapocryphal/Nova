@@ -1,0 +1,59 @@
+Traceback (most recent call last):
+  File "/home/user/nova_repo/nova/cryo5/run.py", line 305, in _run
+    elif k == "md": d = task_md(a[0], a[1], a[2], int(a[3]), wd)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/nova_repo/nova/cryo5/run.py", line 209, in task_smd
+    s.conv_tol = 1e-8; s.max_cycle = 200; chk(s, f"smd_{sv}")
+                                                 ^^^^^^^^^^^^
+  File "<string>", line 2, in kernel
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/scf/hf.py", line 2127, in scf
+    kernel(self, self.conv_tol, self.conv_tol_grad,
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           dm0=dm0, callback=self.callback,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           conv_check=self.conv_check, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/scf/hf.py", line 133, in kernel
+    vhf = mf.get_veff(mol, dm)
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/solvent/_attach_solvent.py", line 85, in get_veff
+    vhf = super().get_veff(mol, dm, *args, **kwargs)
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/dft/rks.py", line 112, in get_veff
+    vj, vk = ks.get_jk(mol, _dm, hermi)
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/df_jk.py", line 175, in get_jk
+    vj, vk = self.with_df.get_jk(dm, hermi, with_j, with_dfk,
+             ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                self.direct_scf_tol, omega)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/df.py", line 263, in get_jk
+    return df_jk.get_jk(self, dm, hermi, with_j, with_k, direct_scf_tol)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/df_jk.py", line 362, in get_jk
+    for eri1 in dfobj.loop(blksize):
+                ~~~~~~~~~~^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/df.py", line 216, in loop
+    self.build()
+    ~~~~~~~~~~^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/df.py", line 194, in build
+    outcore.cholesky_eri_b(mol, cderi, dataname=self._dataname,
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           int3c=int3c, int2c=int2c, auxmol=auxmol,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           max_memory=max_memory, verbose=log)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf/df/outcore.py", line 217, in cholesky_eri_b
+    feri[label] = dat
+    ~~~~^^^^^^^
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/h5py/_hl/group.py", line 580, in __setitem__
+    ds = self.create_dataset(None, data=obj)
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/h5py/_hl/group.py", line 240, in create_dataset
+    dsid = dataset.make_new_dset(group, shape, dtype, data, name, **kwds)
+  File "/tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/h5py/_hl/dataset.py", line 192, in make_new_dset
+    dset_id.write(h5s.ALL, h5s.ALL, data)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5d.pyx", line 305, in h5py.h5d.DatasetID.write
+  File "h5py/_proxy.pyx", line 122, in h5py._proxy.dset_rw
+OSError: [Errno 28] Can't synchronously write data (file write failed: time = Tue Dec 15 18:12:10 2026
+, filename = '/tmp/tmpvvjvrul0', file descriptor = 20, errno = 28, error message = 'No space left on device', buf = 0x15350e06ba90, total write size = 648861440, bytes this sub-write = 648861440, offset = 3896508416)
