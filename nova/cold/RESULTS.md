@@ -49,11 +49,11 @@ dG_diss is in kJ/mol at 1 M. Windows from copycycle.req (L 3760, 1e5-yr climate)
 
 What this says:
 - BH3 adducts of N, P and S donors are permanent at every temperature here (89-153 kJ/mol). BH3 is only usable as a link at 184 K.
-- BMe3 is the natural tuning family. Brown's F-strain effect works in the computation too: going from NMe3 to NEt3 drops dG by about 47 kJ/mol, and 2,6-lutidine gives no adduct at all. That reproduces his "no complex" findings for both.
+- BMe3 is the natural tuning family. Brown's F-strain effect works in the computation too: going from NMe3 to NEt3 drops gas dH by 25 kJ/mol (B3LYP vs B3LYP; MP2 for NEt3 is pending), and 2,6-lutidine gives no adduct at all. That reproduces his "no complex" findings for both.
 - A third check against experiment: py-BMe3 comes out at 62.3 kJ/mol against Brown's 71.1 (-9 kJ/mol).
 - Bulk therefore tunes a link continuously across the 94-111 K windows (py, quin and PEt3 on BMe3).
 - At 77 K the in-window links are the weak Ga/Al/BF3 pairs with ether, thioether or nitrile donors.
-- Steric tuning is shown for BMe3. For Al/Ga, bulk lowers dG (NEt3 vs NMe3: about -19 kJ/mol on Al and -18 on Ga), but the bulky Al/Ga values are B3LYP-only for now.
+- Steric tuning is shown for BMe3. For Al/Ga, bulk lowers dH less (NEt3 vs NMe3, B3LYP vs B3LYP: -16 kJ/mol on Al, -11 on Ga), but the bulky Al/Ga values are B3LYP-only for now.
 
 Caveats:
 - AlMe3 and GaMe3 are taken as monomers. Real AlMe3 dimerises (about 40 kJ/mol per Al), so free-acid links would be weaker by roughly that much unless bulk prevents dimers. That is one more reason to use bulky Al.
