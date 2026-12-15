@@ -4,7 +4,11 @@
 cd /home/user/nova_repo
 for i in 1 2 3 4; do
   git add nova/solv2 >/dev/null 2>&1
-  git add -f nova/solv2/ts2/work_tsopt nova/solv2/work/prot2_svp >/dev/null 2>&1
+  # snapshot live checkpoints (untracked work dirs) into the tracked mirror nova/solv2/ckpt/
+  mkdir -p nova/solv2/ckpt/ts2_work_tsopt nova/solv2/ckpt/work_prot2_svp
+  cp -a nova/solv2/ts2/work_tsopt/. nova/solv2/ckpt/ts2_work_tsopt/ 2>/dev/null
+  cp -a nova/solv2/work/prot2_svp/. nova/solv2/ckpt/work_prot2_svp/ 2>/dev/null
+  git add -f nova/solv2/ckpt >/dev/null 2>&1
   find nova/solv2 -type f -size +50M -exec git reset -q -- {} + 2>/dev/null
   git commit -qm "ws2: checkpoint push $(date -u +%H:%M)
 

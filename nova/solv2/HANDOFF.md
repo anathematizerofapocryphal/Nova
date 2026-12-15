@@ -7,6 +7,7 @@
    - H2SO4 protonation calibration, step 3b (prot2_reopt.py opt|dft|report): SVP re-optimisation trajectories and
      chkfiles in work/prot2_svp/, results in prot2_svp/ and prot2_calib_svp.json. Go criterion: all pairwise |err|
      <= 15 kJ/mol, else report "not computable" (see RESULTS.md).
+   On a fresh machine first restore checkpoints: `cp -a ckpt/ts2_work_tsopt/. ts2/work_tsopt/; mkdir -p work/prot2_svp; cp -a ckpt/work_prot2_svp/. work/prot2_svp/`
 3. Keep-awake: two background tasks at all times, each with the 2 h maximum timeout, started about 1 h apart. One is
    `./ckpt_push.sh` (pushes checkpoints every 25 min), the other a status watcher. Relaunch each when it ends.
 4. Limits: <= 3 DFT processes, PYSCF_MAX_MEMORY=3000 (already set in launch.sh).
