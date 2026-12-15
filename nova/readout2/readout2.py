@@ -140,6 +140,7 @@ def jobs():
 
 
 if __name__ == "__main__":
+    if os.path.exists("/tmp/ws3_no_readout2"): sys.exit(0)  # other-solvent jobs handed to container 10
     J = jobs() if len(sys.argv) < 2 else sys.argv[1:]
     for j in J:
         fn = os.path.join(OUT, j.replace(":", "_") + ".json")
