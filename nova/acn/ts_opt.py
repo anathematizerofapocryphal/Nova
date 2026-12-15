@@ -52,19 +52,85 @@ def soft_scan(name, wd):
     return syms_r, Xr, k, scan, (nu, el, sh)
 
 
-def ts_dft(syms, X, wd):
+def _mf(syms, Xb):
     from pyscf import gto, dft, lib
-    from pyscf.geomopt.geometric_solver import optimize
     lib.num_threads(1)
-    mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(syms, X)], basis="def2-svp", charge=B.CHARGE, verbose=0)
+    mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(syms, Xb)], unit="Bohr", basis="def2-svp", charge=B.CHARGE, verbose=0)
     mf = dft.RKS(mol).density_fit(); mf.xc = "b3lyp"; mf.disp = "d3bj"; mf.conv_tol = 1e-9; mf.max_cycle = 300; mf.diis_space = 12; mf.level_shift = 0.1
     mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = B.EPS_NH3
+    return mf
+
+
+def fd_hess(syms, Xa, d, h=1.0e-3):
+    """Central-difference Cartesian Hessian (Hartree/Bohr^2), geomeTRIC's step. Every gradient is saved as it
+    finishes (about 2-5 min each), so a restart loses at most one gradient."""
+    import numpy as np
+    os.makedirs(d, exist_ok=True)
+    x0 = (np.asarray(Xa) / 0.52917721092).ravel(); n = x0.size
+    np.save(os.path.join(d, "x0.npy"), x0)
+    H = np.zeros((n, n))
+    for i in range(n):
+        g = []
+        for sgn, t in ((1, "p"), (-1, "m")):
+            f = os.path.join(d, f"{i:03d}{t}.npy")
+            if not os.path.exists(f):
+                x = x0.copy(); x[i] += sgn * h
+                mf = _mf(syms, x.reshape(-1, 3)); mf.kernel()
+                gr = mf.nuc_grad_method().kernel()
+                np.save(f[:-4] + ".tmp.npy", gr); os.replace(f[:-4] + ".tmp.npy", f)
+            g.append(np.load(f).ravel())
+        H[i] = (g[0] - g[1]) / (2 * h)
+        print(f"fd_hess {d}: row {i + 1}/{n}", flush=True)
+    return 0.5 * (H + H.T)
+
+
+def n_imag(syms, Xa, H):
+    """Imaginary modes (< -50 cm-1) after projecting out translations and rotations (pyscf thermo)."""
+    import numpy as np
+    from pyscf import gto
+    from pyscf.hessian import thermo
+    mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(syms, Xa)], basis="sto-3g", charge=B.CHARGE, spin=None, verbose=0)
+    n = len(syms)
+    f = np.asarray(thermo.harmonic_analysis(mol, H.reshape(n, 3, n, 3).transpose(0, 2, 1, 3))["freq_wavenumber"])
+    cm = np.where(np.abs(f.imag) > 1e-6, -np.abs(f.imag), f.real) if np.iscomplexobj(f) else f
+    return int((cm < -50).sum()), [round(float(v)) for v in sorted(cm)[:3]]
+
+
+def ts_dft(syms, X, wd):
+    """DFT TS search that checkpoints: saves the guess, every Hessian gradient and every optimisation step.
+    On restart it resumes from the last saved step, reusing the stored Hessian as the starting Hessian."""
+    import numpy as np
+    from pyscf.geomopt.geometric_solver import optimize
+    guess, last = os.path.join(wd, "ts_guess.xyz"), os.path.join(wd, "ts_last.xyz")
+    if os.path.exists(guess):
+        syms, X, _ = B.read_xyz(guess)
+    else:
+        B.write_xyz(guess, syms, X); syms, X, _ = B.read_xyz(guess)   # same rounded coords on every restart
+    H0 = fd_hess(syms, X, os.path.join(wd, "fdh_guess"))
+    start = X
+    if os.path.exists(last):
+        syms, start, _ = B.read_xyz(last); print("resuming TS search from", last, flush=True)
     log = os.path.join(wd, "geomeTRIC")
-    mol_ts = optimize(mf, transition=True, hessian="first+last", maxsteps=80, prefix=log)
+    mf = _mf(syms, np.asarray(start) / 0.52917721092)
+    hd = log + ".tmp/hessian"; os.makedirs(hd, exist_ok=True)       # seed geomeTRIC's own Hessian cache
+    for f in os.listdir(hd):
+        if f.startswith(("hessian", "coords")):
+            os.remove(os.path.join(hd, f))
+    np.savetxt(os.path.join(hd, "hessian.txt"), H0)
+    Xa = mf.mol.atom_coords(unit="Angstrom")
+    open(os.path.join(hd, "coords.xyz"), "w").write(f"{len(syms)}\n\n" + "".join(
+        f"{s} {x:.10f} {y:.10f} {z:.10f}\n" for s, (x, y, z) in zip(syms, Xa)))
+
+    def save_step(env):
+        m = env.get("mol")
+        if m is not None:
+            B.write_xyz(last + ".tmp", syms, m.atom_coords(unit="Angstrom")); os.replace(last + ".tmp", last)
+    mol_ts = optimize(mf, transition=True, hessian="first", maxsteps=80, prefix=log, callback=save_step)
     Xt = mol_ts.atom_coords(unit="Angstrom")
     syms_t = [mol_ts.atom_symbol(i) for i in range(mol_ts.natm)]
-    # count imaginary modes from geomeTRIC's final frequency output
-    txt = open(log + ".log").read() if os.path.exists(log + ".log") else ""
+    ni, low = n_imag(syms_t, Xt, fd_hess(syms_t, Xt, os.path.join(wd, "fdh_final")))   # replaces geomeTRIC's uncached "last"
+    txt = f"DFT final Hessian: {ni} imaginary modes; lowest {low}"
+    print(txt, flush=True); open(os.path.join(wd, "dft_nimag.txt"), "w").write(txt)
     return syms_t, Xt, txt
 
 
@@ -122,7 +188,8 @@ def run(name):
     G_ts = (ts["E_tz"] + ts["E_d3"] + ts["dG_pcm"] + Gt) * B.H2KJ + corr
     dG = G_ts - Gsep
     res = dict(name=name, dG_act=dG, xtb_scan_kcal=[(e - scan[0]) * 627.5095 for e in scan], ts_step=k,
-               xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)), sec=time.time() - t0,
+               xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)),
+               dft_imag=open(os.path.join(wd, "dft_nimag.txt")).read() if os.path.exists(os.path.join(wd, "dft_nimag.txt")) else None, sec=time.time() - t0,
                k_240K_per_s_at_1M=(1.380649e-23 * B.T / 6.62607015e-34) * math.exp(-dG / (B.R * B.T)))
     json.dump(res, open(out, "w"), indent=1)
     return f"{name}: dG_act = {dG:.0f} kJ/mol (1 M, 240 K) [{res['sec']:.0f}s]"
