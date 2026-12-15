@@ -13,3 +13,4 @@ Target: the decay barrier must be >= 103-118 kJ/mol in NH3 at 240 K (nova/cellmo
 - 04:12Z: PA1/SA1/BN2 shuttle resumed from ws0-ckpt (rows 13/75, 15/69, 14/84 of the guess Hessian). Each gradient takes about 2-5 min.
 - PN1 shuttle and all 4 NH4 jobs have not started. ws0-ckpt had no checkpoints for them.
 - Results: none yet. They will go in `nova/acn/ts/<name>.json`.
+- 04:15Z: a detached `runner.sh` (copy in nova/acn/ckpt/ws6_scripts/) starts queued jobs when the 13 GB budget allows. It counts 3.5 GB per job (5.6 GB for PN1), keeps at most 4 running, runs sync.sh (checkpoint push) every 25 min, and writes START/RESULT/CRASH lines to events.log in the scratchpad. With three jobs running, the fourth stays queued until one finishes. On a new container, fix the paths in the scripts first.
