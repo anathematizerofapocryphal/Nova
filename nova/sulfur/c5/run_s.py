@@ -8,6 +8,7 @@ from multiprocessing import Pool
 import run, common
 R = ["COC(C)(C)C", "CN(C)C", "CSC#N", "CC(C)C"]
 SRICH = {
+    "S0_S8ring":          "S1SSSSSSS1",   # self-check: the protocol on the solvent itself (estimated delta 25.6 at 400 K)
     "S1_disulfide":       "C" + "".join(f"C({r})SS" for r in R) + "C",
     "S2_tetrasulfide":    "C" + "".join(f"C({r})SSSS" for r in R) + "C",
     "S3_thiophosphonate": "C" + "".join(f"P(=S)({r})S" for r in R) + "C",

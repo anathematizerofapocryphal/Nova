@@ -51,3 +51,21 @@ xtb lives in this session's scratchpad, not at the setup.sh path.
   in S8 they pick up sulfur (MeSSMe→MeSSSMe −3) and turn into weak polysulfides. So polysulfide backbones look like
   they FAIL the decay window in S8, because sequence scrambles through S–S radical exchange. P–S is borderline;
   B–S is strong against homolysis (other B–S exchange routes are untested).
+
+## DFT check (B3LYP-D3BJ/def2-TZVP//GFN2 + GFN2 RRHO + ALPB(CS2); 1 M standard state), 08:45 UTC
+Full table: SUMMARY.md. ΔG in kJ/mol at 400 / 500 K.
+- GFN2 underbinds P=S by about 45 kJ/mol per bond. DFT: PMe3 −103, P(OMe)3 −107 (the GFN2 −10 was an artefact),
+  P(NMe2)3 −114. B–H → B–SH: −70 to −77. P(III) and B–H letters and links FAIL in S8.
+- **Phosphazene changes sign:** 2 Me3P=NMe + 3/8 S8 → 2 Me3P=S + MeN=S=NMe is −34/−39 by DFT, against +55/+49 by GFN2,
+  which is the P=S error again. P=N → P=S metathesis is downhill, so the phosphazene backbone is at risk. That needs a
+  barrier: if it is < 202 (400 K) the link fails.
+- Stable by DFT: S inserting into P–N +68; N–H → N–S–N + H2S +94 (amine) / +102 (phosphoramidate N–H); Me3N−S +92;
+  Me2S=S +49; MeSCN→MeSSCN +18. The S8 letter set and the phosphoramidate P–N link pass the thermodynamic test.
+- Homolysis vs the G_dec floor (202 at 400 K / 253 at 500 K): MeS–SMe 222/214, MeSS–SSMe 81/69, MeSSS–SSSMe 101/88,
+  Me2P(S)–SMe 235/223, Me2B–SMe 383/371; S8 ring opening 123/119.
+  Polysulfide (≥ S3) links fail by about 100 kJ/mol. Disulfide and P–S pass at 400 K but fail at 500 K. In S8, though,
+  disulfides take up S (−2 kJ/mol, so they equilibrate to longer chains), so disulfide backbones fail as well. B–S passes.
+- δ (C5 protocol, +1.5 polar bias correction): the S-rich 4-mers come out at 19.1–20.6, χ(S8) 1.1–1.8 (> 0.5, so
+  insoluble as long chains). Only phosphoramidate (25.6, χ ≈ 0) matches S8. Self-check of the protocol on S8 itself
+  is running. The ionic amine-route clusters were badly sampled (the proton reverted or rearranged) and are being
+  redone with MD-based sampling, then explicit-S8 reactive MD (queue3).
