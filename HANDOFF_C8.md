@@ -118,3 +118,17 @@ principle" for the backbone, not a prediction for a nova solvent.
   res3/, ck3/ (work dir f2work8), plus a retry pass (~35 h estimated). 3) ~/WAKE "queue empty": L=20 only if the control folded.
 - Resume after a restart: setup steps 1-2, then `cd nova/fold2 && rm -f ~/WAKE && setsid nohup ./q8.sh &`. Finished
   control replicates and screen runs are skipped; the rest resume from ck8/ and ck3/.
+
+## 16 Dec 08:45 UTC: positive control, fixed sampler: STILL NOT FOLDED; the model favours the helix, so sampling is the problem
+- ctrl8 (res_ctrl8/, ck8/): r1-r3 finished (450-470 ps). r0 failed twice (opt-fail 12), so it's missing. No broken
+  conformers anywhere (FRAME_CHECK works). Lowest-E i/i+6 helix contacts (of 6): r0 0, r1 3, r2 0, r3 2. Replicate
+  similarity 0.00-0.07, except r1-r3 0.36 (ctrl_an8.py = ctrl_an.py pointed at ck8/). => control FAILS again.
+- helix8.py: 12 helices built (ring i / ring i+6 held at 3.4-4.6 A in the embedding), optimised gas then ALPB(acetonitrile).
+  All 12 intact; 9 keep all 6 i/i+6 contacts. Best helix: 58.9 kJ/mol BELOW the lowest of 205 minima the sampler found
+  across all 4 replicates (about 1.8 ns of MTD in total). Four helices are lower than anything the sampler found.
+  => GFN-FF/ALPB favours the helix (electronic energy; no entropy term); the 450 ps MTD screen does not find it.
+  So the L=12 CLEAR- verdicts (old or re-screen) only mean "not found by this sampler". A CLEAR+ would still count.
+- helix8.py md: 50 ps unbiased MD from the best helix (stability check), result goes into helix8.json.
+- L=20 NOT run (the control did not fold). The fixed-sampler L=12 re-screen keeps running in the meantime, as the coordinator
+  asked, but its CLEAR- verdicts can't count as negatives. Asked the coordinator whether to switch the cores to a
+  better sampler instead (longer MTD, or seeding each run with compact/folded starts, then testing it on the mPE control).
