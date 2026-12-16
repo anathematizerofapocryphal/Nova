@@ -132,3 +132,22 @@ principle" for the backbone, not a prediction for a nova solvent.
 - L=20 NOT run (the control did not fold). The fixed-sampler L=12 re-screen keeps running in the meantime, as the coordinator
   asked, but its CLEAR- verdicts can't count as negatives. Asked the coordinator whether to switch the cores to a
   better sampler instead (longer MTD, or seeding each run with compact/folded starts, then testing it on the mPE control).
+
+## 16 Dec 08:55 UTC: switched to built-fold scoring (coordinator's plan); every CLEAR- is VOID
+- Every CLEAR- so far (aminoborane acetone and acetonitrile, and Container 1's) is VOID: the sampler can't find a fold the
+  model favours (helix8). Also noted in RESULTS.md (appended, dated).
+- The fixed-sampler L=12 re-screen is STOPPED (partial ck3/ kept; not used).
+- helix8 MD check: the 50 ps unbiased MD from the best helix stopped after ~3.5 ps (7 frames, all with 6/6 helix
+  contacts) -> inconclusive, not repeated.
+- RUNNING: fold8.py (setsid; log fold8.log; results fold8.json, fold8_summary.txt; ~/WAKE at the end). (1) mPE control:
+  8 built h6 helices vs the ck8/res_ctrl8 MTD minima; pass = dE < 0 and dG < 0 against every replicate. It stops and
+  writes ~/WAKE if the control fails. (2) aminoborane: 4 sequences x {h3,h4,h5,h6 helix-like, hp hairpin, ext extended}
+  x 6 embeddings x 4 solvents; best intact fold that keeps >= half its target contacts; RRHO 240 K; gaps dE, dG, dGe
+  (ensemble over the MTD top-20) against each old-sampler MTD replicate (ck/, res2/; not rerun). U weighting has no
+  meaning for a gap. Per-solvent verdict (ad hoc, mine): SEQ-DEP if the spread of per-sequence mean gaps is > 3x the
+  mean replicate difference and > 5 kJ/mol; UNIFORM if the spread is below the noise; otherwise ambiguous.
+- Caveats: compares minima plus harmonic RRHO only. The unfolded side's conformational entropy is only partly counted
+  (top-20 minima), which favours the folds. Built folds are crude (anchor distance bounds), so a missed better fold
+  makes the gap conservative. thiazyl_phos has NO MTD reference (never run), so it isn't scored yet.
+- Resume after a restart: `cd nova/fold2 && rm -f ~/WAKE && setsid nohup python fold8.py 4 >> fold8.log &`. Finished
+  optimisations are cached under the f2work8 scratch dir (lost with a new container; then it simply recomputes).

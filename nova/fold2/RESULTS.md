@@ -45,3 +45,11 @@ only as a reference. New results go to res2/.
 
 ## Results
 (table from `python analyze.py` goes here as conditions finish)
+
+## 16 Dec 08:50 UTC (container 8): every CLEAR- verdict so far is VOID
+The mPE positive control failed with the original sampler (container 1) and again with the frame-checked sampler
+(container 8, res_ctrl8/: lowest-E helix contacts 0/3/0/2 of 6, replicates dissimilar). But a built mPE helix optimised
+with the same GFN-FF/ALPB(acetonitrile) is up to 59 kJ/mol BELOW the lowest of the 205 minima the MTD found (helix8.json,
+ws8-fold-b). So the model favours the fold and the 450 ps MTD never reaches it. A CLEAR- verdict (aminoborane acetone and
+acetonitrile, and any others) therefore means only "not found by this sampler", not "no sequence control". The screen
+is being replaced by built-fold scoring: G(best built fold) - G(MTD minima), per sequence (fold8.py, container 8).
