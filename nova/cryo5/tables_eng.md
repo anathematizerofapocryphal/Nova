@@ -46,8 +46,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | acetone | 0.070 | - | - | - |
 | MeCN | 0.089 | - | - | - |
 | Me2S | 0.069 | - | - | - |
-| furan | - | - | - | - |
-| iBu | - | - | - | - |
+| furan | 0.326 | - | - | - |
+| iBu | -0.045 | - | - | - |
 | N2 | 0.000 | 0.013 | -0.030 | 0.069 |
 | CH4 | 0.013 | 0.000 | 0.097 | 0.079 |
 | C2H6 | -0.030 | 0.097 | 0.000 | 0.097 |
@@ -85,9 +85,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### N2 77K (delta 11.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing furan)) | 0.31 | 0.73 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
-| 2 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing furan)) | 0.31 | 0.72 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing furan)) | 0.31 | 0.72 / 0.59 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
+| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.068 (DFT-cal(4)) | 1.02 | 0.73 / 0.60 / 0.50 | -0.52 | fails | low, 0.0 | exposed |
+| 2 | carbosilane:SiMe3:L2 | 10 | 11.2 | 0.094 (DFT-cal(4)) | 1.39 | 0.71 / 0.59 / 0.50 | -0.89 | fails | med, -6.6 | BURIED |
+| 3 | carbosilane:SiMe3:L2.5 | 14 | 11.2 | 0.094 (DFT-cal(4)) | 1.40 | 0.71 / 0.59 / 0.50 | -0.90 | fails | med, -6.6 | interp |
 
 ### CH4 94K (delta 14.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
