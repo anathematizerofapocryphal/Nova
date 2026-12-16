@@ -64,12 +64,16 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:SiMe3:L4 | 27 | 0 / 55 | 11.4 | 0.48 | low |
 | carbosilane:TFP:L4 | 32 | 19 / 34 | 18.2 | 0.50 | low |
 | carbosilane:nPe:L4 | 29 | 0 / 30 | 11.6 | 0.53 | low |
+| carbosilane:SiMe3:L2 | 10 | 0 / 64 | 11.2 | 0.30 BURIED | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
 | siloxane:TFP:L2.5 | 19 | 28 / 33 | 17.3 | - | med |
 | siloxane:TFP:L3.0 | 24 | 25 / 33 | 17.4 | - | low |
 | siloxane:TFP:L3.5 | 29 | 23 / 33 | 17.4 | - | low |
+| carbosilane:SiMe3:L2.5 | 14 | 0 / 62 | 11.2 | - | med |
+| carbosilane:SiMe3:L3.0 | 19 | 0 / 59 | 11.3 | - | low |
+| carbosilane:SiMe3:L3.5 | 23 | 0 / 57 | 11.3 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
