@@ -38,8 +38,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | CF4 | -0.016 | - | - | - |
 | C2F6 | 0.012 | - | - | - |
 | HMDSO | 0.134 | - | - | - |
-| PNMe | - | - | - | - |
-| PBH3 | - | - | - | - |
+| PNMe | 3.129 | - | - | - |
+| PBH3 | 0.274 | - | - | - |
 | TMP | - | - | - | - |
 | PAm | - | - | - | - |
 | DME | - | - | - | - |
@@ -66,6 +66,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:nPe:L4 | 29 | 0 / 30 | 11.6 | 0.53 | low |
 | carbosilane:SiMe3:L2 | 10 | 0 / 64 | 11.2 | 0.30 BURIED | med |
 | carbosilane:TFP:L2 | 13 | 29 / 33 | 15.6 | 0.40 | med |
+| silane:SiMe3:L4 | 30 | 0 / 56 | 11.1 | 0.45 | low |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
