@@ -32,7 +32,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 - eps_gfn2_kJ: l12 = 0.029 + -0.757 l_raw, 4 measured pairs, rms 0.011
 | group | N2 | CH4 | C2H6 | CO2 |
 |---|---|---|---|---|
-| TMS | - | - | - | - |
+| TMS | 0.099 | - | - | - |
 | neoP | - | - | - | - |
 | CF3Me | - | - | - | - |
 | CF4 | - | - | - | - |
@@ -76,7 +76,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.72 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
-| 2 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing TMS)) | 0.31 | 0.72 / 0.59 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
+| 2 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing Me2S)) | 0.31 | 0.72 / 0.59 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
 | 3 | siloxane:SiMe3:L3.5 | 24 | 11.2 | 0.020 (default 0.02 (missing HMDSO)) | 0.32 | 0.72 / 0.59 / 0.50 | +0.18 | marginal | low, 0.0 | interp |
 
 ### CH4 94K (delta 14.8)
