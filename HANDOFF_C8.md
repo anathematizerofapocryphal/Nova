@@ -158,3 +158,10 @@ principle" for the backbone, not a prediction for a nova solvent.
   margin from ~60-90 to ~10-20 kJ/mol, so free-energy gaps here are small numbers on top of large energy terms.
   Fix (run 2, cache dir fold8b): every embedding is optimised both ways (direct ALPB, and gas then ALPB) and the lower one is
   kept; mPE uses helix8's stacking bounds (3.4-4.6 A) and 12 seeds; aminoborane uses 8 seeds. Relaunched ~09:05 UTC.
+- 16 Dec 09:20 UTC: fold8 run 2 control also FAILED (fold8_run2_summary.txt): best of 12 built helices is 57 kJ/mol above
+  helix8's best in E. dE was -2 to -31, but dG +21 to +30 kJ/mol vs MTD. Diagnosis: building is very random (helix8's 12
+  helices span ~166 kJ/mol in E, probably mostly side-chain packing), and RRHO differs by ~16 kJ/mol between two good
+  helices. "G(best of a few built folds)" may be too noisy to score anything. RUNNING rrho8.py (~1 h, ~/WAKE at the end):
+  G for all 24 built mPE helices -> seed-to-seed spread of G. If that spread is larger than the gaps we need (~10-20
+  kJ/mol), each built fold needs a local search (side-chain/conformer search kept inside the fold) before scoring.
+  Aminoborane fold scoring is NOT started until then.
