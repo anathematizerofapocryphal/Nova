@@ -172,3 +172,7 @@ principle" for the backbone, not a prediction for a nova solvent.
   i/i+6 distances held by $constrain k=0.5, then unrestrained opts of 25 snapshots per piece, best intact 6/6 + RRHO).
   Test: do the 4 starts converge (spread of a few kJ/mol)? If yes, built-fold scoring = embed several folds -> restrained
   local search each -> score. If no, the approach needs more than this.
+- 16 Dec 09:05 UTC, coordinator: (1) the converged local8 spread becomes an explicit error bar on every dG; (2) report the
+  absolute dG and the sequence-to-sequence differences; (3) if the 4 helices don't converge, say so and stop, don't pick a
+  build. Note on (2): only the SYSTEMATIC part of the packing error cancels between sequences. The random build-to-build
+  part (what rrho8 measured) doesn't, so sequence differences carry roughly sqrt(2) x the converged spread as their own error bar.
