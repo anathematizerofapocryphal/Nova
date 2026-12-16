@@ -3,6 +3,7 @@
 Written 16 Dec 2026 (UTC) from the files on all 14 branches of origin (fetched 16 Dec). Main HEAD at the time of writing: f316feb5 (15 Dec 16:29). Main has NOT been updated with most later branch results, so many sources below live only on side branches.
 
 Conventions used throughout:
+- Markers: ⚠️ INVALID (wrong or failed calculation), ⚠️ UNRELIABLE (method or input known to be weak), ⚠️ SUPERSEDED (replaced by a better calculation), each with a reason; all collected in section 9. Code names (A1-A6, PA1, BN2, PN1, SA1, IM2, PP3, SS1, mixPA_BN_one ...) are defined in the section 8 registry. "(transcript only, not in repo files)" marks results seen only in the working conversation.
 - Short commit hashes are the last commit touching the cited file; dates are UTC.
 - "(coordinator report, unverified)" marks numbers I could not find in the files.
 - "(recomputed)" means I re-ran repo code (`nova/cellmodels/copycycle.py`, function `req()`) or the formulas with the stated parameters.
@@ -32,6 +33,8 @@ Leading designs per solvent (all computed, none experimental; confidence is low 
 Ruled out (with caveats): HF and H2SO4 for amine-based links (acid hydrolysis, section 2.2 and 2.5); aqueous pKa-based switches (dropped by over-extension review); Al and Zn as processive readers; neat-HF letter switches; ethane 94 K for all tested backbones.
 
 Top open questions (details in section 5): (1) C6 link barriers in NH3 for PA1/BN2/PN1; (2) C9 TS barriers in S8; (3) folding: no sampler yet reproduces a positive control; (4) engineered low-delta backbones in cold liquids; (5) measured l12 pairs; (6) the water-poor world problem for NH3 on ice; (7) Fe/Cu(II) readout geometry.
+
+**Second-pass updates (16 Dec).** (1) The H2O and MeOH solvolysis columns exist (solvolysis.json) and complete the 7-solvent table (section 2.15): H2S and HCN are the most benign protic media, water, MeOH, HF and hydrazine hostile to B-N/P-N/P-O-P/P=N. (2) Non-H-bond recognition gives only binary or weak codes (section 6.1). (3) Polytype copying is robust but the phenotype is nearly mute; flexible reader results are invalid (6.4). (4) The acid switch fails in NH3 (+67 to +96 kJ/mol); the early +11/+25 estimates were PCM artefacts (2.1). (5) Amidine autocatalysis fails (137 vs 129 kJ/mol) and cold NH3 half-lives are 5e7 yr at 129 kJ/mol, so warm pressurised NH3 or a catalyst is needed. (6) No worked non-aqueous genetic polymer exists in the literature (section 7). (7) All folding verdicts are invalid (section 9).
 
 ---
 
@@ -80,7 +83,7 @@ Flory-Huggins: chi = Vs [(d1 - d2)^2 + 2 l12 d1 d2] / RT; long chains need chi <
 
 Hildebrand delta from cohesive energy (ws5-cryo, `tables.md`, b8d65999, 12-16 01:50):
 - GFN-FF 16-molecule clusters; calibration E_coh = 0.940 E_int + 5.65 (rms 6.2 kJ/mol over 14 liquids) vs proportional E_coh = 1.082 E_int (rms 6.6). Vm = 1.784 V_vdW (rms 4.6 cm3/mol).
-- Older fit on main (small liquids, E_coh 25-51 kJ/mol): 0.362 E_int + 23.5, applied 3-6x outside its range. The ws5 fit is newer and validated on polymers; main RESULTS.md (f316feb5) still quotes the older fit and "rms 1.4" for 3 polymers.
+⚠️ SUPERSEDED: - Older fit on main (small liquids, E_coh 25-51 kJ/mol): 0.362 E_int + 23.5, applied 3-6x outside its range. The ws5 fit is newer and validated on polymers; main RESULTS.md (f316feb5) still quotes the older fit and "rms 1.4" for 3 polymers.
 
 Polymer validation (ws5 tables.md; proportional fit rms 2.7 over 4 polymers, linear 3.3; main RESULTS says 1.4 with 3 polymers, written before nylon-6 finished):
 
@@ -167,9 +170,9 @@ Density/Peclet (tables.md): Pe Earth 0.16 (N2), 0.34 (CH4 94), 0.30 (CH4 111), 0
 | engineered-backbone refs | rms 1.77 MPa^1/2 (6 refs) | ws5 tables_eng.md |
 | dative adducts gas dH298 | Me3N-BMe3 exp 73.6: B3LYP-D3BJ 52.0 (CP 48.8), DF-MP2 97.1 (CP 71.1), SCS-MP2 CP 51.6; Me3P-BMe3 exp 69.0: 66.6 / 63.8 / 96.3 / 70.3 / 50.8 kJ/mol. BSSE 26; CP-MP2 per-pair correction = dE(CP-MP2) - dE(B3LYP-D3); +-8 | ws7 val_mp2.txt 7fabded5 |
 | py-BMe3 | 62.3 vs Brown 71.1 (-9); quin-BMe3 84.5 vs ~83 (from memory, not verified) | ws7 |
-| protonation calibration, H2SO4 (M06-2X, implicit) | water->acetone calc -26.6 vs exp +31.2; water->NMA -117.9 vs -7.5; water->DMU -117.2 vs -10.5; acetone->NMA -91.3 vs -38.7; acetone->DMU -90.6 vs -41.7; NMA->DMU +0.7 vs -3.0. Max error 110 kJ/mol. FAILS the 15 kJ/mol criterion | ws2 prot2_calib.json 02dd95f4 |
-| acid-switch calibration (ws4, cluster-continuum) | HF residuals +19, +5, +37, -61; H2SO4 +105, -125, -102, +123; H2S -2, +21, -19 kJ/mol. All fail; only relative schemes used | ws4 switch2/RESULTS.md df3f5777 |
-| P=S bond (GFN2) | underbinds by about 45 kJ/mol per bond vs DFT | ws9 SUMMARY.md 65ba610b |
+| ⚠️ INVALID: protonation calibration, H2SO4 (M06-2X, implicit) | water->acetone calc -26.6 vs exp +31.2; water->NMA -117.9 vs -7.5; water->DMU -117.2 vs -10.5; acetone->NMA -91.3 vs -38.7; acetone->DMU -90.6 vs -41.7; NMA->DMU +0.7 vs -3.0. Max error 110 kJ/mol. FAILS the 15 kJ/mol criterion | ws2 prot2_calib.json 02dd95f4 |
+| ⚠️ INVALID: acid-switch calibration (ws4, cluster-continuum) | HF residuals +19, +5, +37, -61; H2SO4 +105, -125, -102, +123; H2S -2, +21, -19 kJ/mol. All fail; only relative schemes used | ws4 switch2/RESULTS.md df3f5777 |
+| ⚠️ UNRELIABLE: P=S bond (GFN2) | underbinds by about 45 kJ/mol per bond vs DFT | ws9 SUMMARY.md 65ba610b |
 | ester ammonolysis anchors | 104-116 kJ/mol at 298 K (Griffin, Atherton, Page 2013) vs NH3 relay barriers 129-151 from acn/NOTES.md | main acn/NOTES.md 3962ab08 |
 | B3LYP barriers | probably 10-20 kJ/mol low (stated in ws6 HANDOFF a897ab2c) | ws6 |
 | folding positive control | FAILED (section 3) | ws1/ws8 |
@@ -231,6 +234,47 @@ Mutual information 1.46 of 2.58 bits (94 K and 240 K). ddG vs Mg for MeS-: Cu -9
 
 **Sources.** main HANDOFF.md, readout_table.txt, acn/NOTES.md (3962ab08); ws3 readout2/RESULTS.md 6580cd48, HANDOFF.md 638db633; ws4 switch2/RESULTS.md df3f5777, HANDOFF.md ecb17a30; ws6 HANDOFF.md a897ab2c, acn/ts/amm_SA1_shuttle.json 751290e8.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Link survival in NH3 (all 18 links; nova/solvolysis/solvolysis.json 3962ab08, also nova/HANDOFF.md C1; B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); 240 K, eps 22.4, Pvap 1.03 bar; 1 M standard state; neutral species only; kJ/mol, positive = link survives, negative = solvolysis favoured):**
+
+| link (model compound) | dG (kJ/mol) |
+|---|---|
+| amide C(O)-N | 3.7 |
+| ester C(O)-O | -13.2 |
+| thioester C(O)-S | -43.8 |
+| siloxane Si-O-Si | 57.3 |
+| silazane Si-N-Si | 1.1 |
+| disilane Si-Si | -78.3 |
+| aminoborane B-N | -7.2 |
+| borinate ester B-O | 0.1 |
+| sulfonamide SO2-N | -2.6 |
+| sulfenamide S-N | -1.4 |
+| phosphotriester P-O-C | 10.5 |
+| phosphoramidate P-N | -4.3 |
+| pyrophosphate P-O-P | -6.0 |
+| ether C-O-C | -8.6 |
+| amine C-N-C | 2.8 |
+| imine C=N | 14.1 |
+| amidine | 4.4 |
+| phosphazene P=N | -14.4 |
+
+Reading of the NH3 column: ammonolysis is thermodynamically favoured for ester (-13.2), thioester (-43.8), disilane (-78.3), ether (-8.6) and the P=N model (-14.4); roughly neutral for amide (+3.7), silazane (+1.1), sulfonamide (-2.6), sulfenamide (-1.4), phosphoramidate P-N (-4.3), aminoborane B-N (-7.2); siloxane survives (+57.3), imine +14.1, phosphotriester +10.5. Caveats: neutral species only, no ammonium/amide ions; the old "P=N -14" model cleaves the P=N double bond of a phosphorimidate (COP(OC)(OC)=NC) and is a different model from linkchem PN1 (+58.7, section above); the amide and phosphoramidate numbers are small differences of large solvation terms (SD of the TZVP-vs-SVP basis check 0.7 kJ/mol, mean shift -1.9 kJ/mol, max 3.5, n = 94 species-solvent pairs; computed by me from data/pcm_tz vs data/pcm, not in the repo as a table). Ester ammonolysis is thermodynamically favoured here but kinetically very slow: Griffin/Atherton/Page 2013 (nova/solvolysis/kinetics_lit.md 3962ab08): methyl benzoate k = 1.07e-7 s-1, dG-dagger 112.8 kJ/mol; ethyl benzoate 3.36e-8, 115.7; ethyl phenylacetate 1.81e-7, 111.5; 2-methoxyethyl phenylacetate 3.47e-6, 104.2; extrapolated 240 K half-lives for dS-dagger = 0 / -100 J/mol/K: 1.6e4 yr / 850 yr (methyl benzoate), 6.6e4 / 3.6e3 (ethyl benzoate), 8.2e3 / 440, 210 / 11 (methoxyethyl); NH4+ catalysis k = 2.80e-6 M-1 s-1; ethyl acetate no reaction at 130 C in 24 h (k < ~1e-6 s-1, dG-dagger > ~146 kJ/mol). Lipase B (Candida antarctica) is active in neat NH3 at 25 C under pressure; neutral perfluoroalkyl amides form micelles in NH3, ionic surfactants do not (ion pairing) (screen/ammonia_experiments.md, Griffin thesis 2015; 3962ab08).
+
+**Non-H-bond letters and codes computed in NH3-like media (details in section 6.1-6.3):** Hunter H-bond contact in NH3 (240 K) -10.8 kJ/mol best contact (imidazole / TMAO) with NH3 beta_S = 6.5 INFERRED, so UNRELIABLE (sensitivity strong); abiotic-only donors/acceptors -7.4 kJ/mol (nova/codes/hbond.py, hbond.json, hbond_abiotic.json; 3962ab08). Dative pairs die in NH3: BMe3.NMe3 dG_eff +23.1, AlMe3.NMe3 +14.0 kJ/mol (competition between two dative bonds of the same kind; NOTES_dative.md 3962ab08); BMe3.NH3 -31.1 and AlMe3.NH3 -79.9 relative to apolar. Ligand-field redox lock (Cr/Co ammines, section 6.5) has no NH3-specific alternative but needs ammines.
+
+**Autocatalytic network barriers (C6 ws6 and main acn; B3LYP-D3BJ/def2-SVP + PCM TS, TZVP single point, 240 K, 1 M; nova/acn/ts/*.json; 3962ab08, directory 7be06d71):** NH3+HCN shuttle 128.6 kJ/mol (imag. 1079i, k 5.2e-16 s-1, t1/2 ~4e7 yr); NH3+cyanamide 132.2 (1151i; 8.3e-17; ~1e8 yr); formamidine+HCN 138.6 (345i + 92i; 3.4e-18; 2e10 yr); formamidine+cyanamide 148.1 (383i + 100i; 3.0e-20; ~1e12 yr); aminoacrylonitrile imine + NH3 151.1 (6.5e-21); NH3+HCN_amidine 137.2 (converged, 1058i; the unconverged 139.0 is kept as .unconverged1.json). Amidine autocatalysis fails (137 vs 129). Half-lives at 129 kJ/mol: 5e7 yr (240 K), 4e3 (280), 100 (300), 0.8 (330); at 139: 8e9, 3e5, 6e3, 30 (screen/solvent_rerank_2.md): cold NH3 is too slow, hence the warm pressurised ranking. g4h9 network: 47 autocatalytic cores, all amidine/guanidine-carried (guanidine 36/47, formamidine 32/47, 3-iminopropionitrile 17/47); 3 fully downhill, 11 with max step <= +15, 15 <= +30 kJ/mol (best core 4: max step -9). Flux-weighted totals (~-13000) are meaningless. ⚠️ INVALID: NH3+HCN_NH4 176.0 kJ/mol (4-centre artefact, three imaginary modes 1814i/131i/12i) and NH3+cyanoacetylene 168.7 (concerted C-protonation is the wrong mechanism, 80-step limit; real reaction is fast in water per Ferris/Sanchez/Orgel 1968); cationic relays (NH4+, formamidinium, guanidinium) were cancelled for the same flaw. HCN is probably ionised/ion-paired (NH4+ CN-) in NH3: not computed. ⚠️ SUPERSEDED/LOST: the first amm_PA1, SA1, BN2 TS runs (before ts_opt checkpointing, 7be06d71, 15 Dec 00:09) were 60-80% through Hessians and lost (HANDOFF_C0.md aa0acd6b); PN1 was never started (~5.6 GB); replaced by the checkpointed ts_opt runs (only SA1 finished so far).
+
+**Heredity and storage options in NH3-compatible chemistry (section 6.4):** metal-ion processive reader (Cu/Mg) below.
+
+**Processive reader and translation numbers (ws3/main translation, section 6.6; B3LYP-D3BJ/TZVP + PCM(NH3) with SVP cavity, 240 K):** Cu/Mg template error 5e-11 (Cu site) and < 1e-15 (Mg) at 10 mM, 5e-9 / 2e-15 at 300 K, I = 1.000 bit/site; Cu/Ca 100-mer 242 d at 240 K but error 1e-3 (8e-5 at 270 K, 4e-5 at 300 K); Zn/Mg site error 8e-7 (240 K), 1e-5 (300 K), 2.2e3 yr and error 0.18 in the processive table; Cu/Al error 0.25, 6e19 yr; Zn/Al 0.50. ⚠️ UNRELIABLE: Zn, Ca and Cu+ exchange rates are guessed (Zn 5e7 s-1, Ca 5e8 s-1 guessed; Cu+ 1e8 s-1 assumed) and the rest are water k_ex scaled to NH3 (Mg 6.7e5 s-1 at 43.0 kJ/mol, Al 1.29 s-1 at 84.7, Cu2+ 4.4e9, Na 1e9), good to about two decades. Release: per-site affinity needed to beat 35 M NH3 at 10 mM ~16 kJ/mol (20.9 at 1 mM, 11.7 at 0.1 M); a finished 8-site product is stuck (~65 RT, ~7e19 yr at 1 mM); warming 240 to 330 K scales binding only by 0.73, so a temperature cycle cannot release a whole-template product.
+
+**Acid switch results in NH3 (ws4 and main translation; B3LYP-D3BJ/TZVP + PCM(NH3), 240 K):** cluster-continuum MeS-(NH3)3 + NH4+(NH3)4 -> MeSH(NH3)3 + (NH3)5 = -13.5 kJ/mol (bare PCM MeS- -20.4); acetate AcOH(NH3)3: the proton moves to NH3 (ion pairing -5.3); bound letters: Cu-SMe +67, Zn-SMe +96, Mg-OAc +81 kJ/mol, so the switch fails; [MeSH]/[MeS-] ~ 25 x [NH4+]. ⚠️ INVALID: the bare-PCM estimates MeS- + NH4+ -76 and acetate -48 kJ/mol (PCM under-solvates NH4+ by ~55 kJ/mol, acetic acid is levelled by NH3). ⚠️ SUPERSEDED: the early PCM "+11/+25" switch estimates (from the same PCM flaw), replaced by +67/+96/+81.
+
+**Link chemistry at 298 K (same method, linkchem, kJ/mol at 1 M):** BN0 -13.7, BN1 -11.6, BN2 +12.9, PN1 +56.6, PA1 +11.3, PA2 +37.3, SA1 +12.0 (240 K values in the NH3 section above).
+
+**Solvent-screen items specific to NH3 (screen/, 3962ab08):** rank 1 warm pressurised water-poor NH3 280-330 K at 6-20 bar; rank 2 NH3 + hydrocarbon wet-dry interface; NH3/alkane immiscible (delta difference ~14 MPa^1/2, ~13 RT); NH3 + CO2 gives solid ammonium carbamate; oil gives no thermodynamic shelter (x_NH3 0.05-0.17, 0.4-1.5 M in the oil); NH3 on ice dissolves 3.0, 4.5, 7.9 mol ice per mol NH3 at 200, 220, 240 K (violates the water-minor rule; the lead needs a water-poor world); evaporative cycling shifts activity by 4.6 / 9.2 / 13.8 kJ/mol at a_NH3 = 0.1 / 0.01 / 0.001. Physics table (physics.json, [S~] order of magnitude, ⚠️ UNRELIABLE for the charge-code error): copy <= 97.4, gap >= 27.6 kJ/mol, eps 22.4, Gordon G 1.13, Manning net charge 0.19, lB/r 6.2 (charge code internally inconsistent per assumption_review.md).
+
 ### 2.2 Liquid HF (273 K, eps about 84)
 
 **Window (recomputed L = 3760):** decay >= 136.9, ligation <= 87.2, ddG >= 26.4, drive >= 39.2 kJ/mol.
@@ -243,7 +287,7 @@ Mutual information 1.46 of 2.58 bits (94 K and 240 K). ddG vs Mg for MeS-: Cu -9
 |---|---|---|---|---|
 | HF_PAO_shuttle (P-O-C) | -7.6 | -15.3 | +7.7 | -505 cm^-1; FAILS in HF |
 | HF_BN_shuttle (B-N) | -4.0 | -89.6 | +85.7 | soft -64 cm^-1 TS, tentative; fails |
-| HF_PA1_shuttle (P-N) | 198 printed | - | - | INVALID: 0 imaginary modes; v2 pending |
+| ⚠️ INVALID: HF_PA1_shuttle (P-N) | 198 printed | - | - | INVALID: 0 imaginary modes; v2 pending |
 
 This supersedes the coordinator's "pre-complex barrier still needed".
 
@@ -254,6 +298,33 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 **Open questions.** P-N shuttle v2; whether non-protic-leaving-group links (B-O, Si-O, P-C) survive; fluoride buffering.
 
 **Sources.** ws2 b61832b4 (RESULTS.md, HANDOFF.md), f02e901b; ws4 df3f5777.
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**Link survival in HF (all 18 links; nova/solvolysis/solvolysis.json 3962ab08, also nova/HANDOFF.md C1; B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); 273.15 K, eps 84, Pvap 0.48 bar; 1 M standard state; neutral species only; kJ/mol, positive = link survives, negative = solvolysis favoured):**
+
+| link (model compound) | dG (kJ/mol) |
+|---|---|
+| amide C(O)-N | 37.3 |
+| ester C(O)-O | 19.5 |
+| thioester C(O)-S | -11.1 |
+| siloxane Si-O-Si | -42.3 |
+| silazane Si-N-Si | -98.7 |
+| disilane Si-Si | -177.2 |
+| aminoborane B-N | -34.0 |
+| borinate ester B-O | -26.6 |
+| sulfonamide SO2-N | 1.9 |
+| sulfenamide S-N | 34.3 |
+| phosphotriester P-O-C | -17.0 |
+| phosphoramidate P-N | -31.6 |
+| pyrophosphate P-O-P | -35.4 |
+| ether C-O-C | -0.3 |
+| amine C-N-C | 11.4 |
+| imine C=N | -8.8 |
+| amidine | - |
+| phosphazene P=N | - |
+
+Reading: HF solvolyses almost everything N- or O-linked (aminoborane -34.0, borinate -26.6, phosphotriester -17.0, phosphoramidate -31.6, pyrophosphate -35.4, disilane -177.2, silazane -98.7, siloxane -42.3, thioester -11.1, imine -8.8); only amide +37.3, sulfenamide +34.3, ester +19.5, amine +11.4, sulfonamide +1.9 and ether -0.3 are marginal or positive. Neutral species only: protonated products are far worse (section above, +H+ column). ⚠️ DISCREPANCY (not resolved): ws2 solv2 table for P-N in HF is -49 (phosphoramidate model in section 2.15) but solvolysis.json gives -31.6 for COP(=O)(OC)NC; the two use different model compounds and product sets. Both say the link is lost. ⚠️ INVALID: HF_PA1_shuttle 198 kJ/mol (the TS optimiser fell into a minimum, 0 imaginary modes; v2 pending). Valid HF barriers: P-O-C -7.6 and B-N -4.0 kJ/mol (soft TS, tentative); both fail. Hunter H-bond contacts: none (all bases protonated). Rank 14 in solvent_rerank_2.md (fluorine ~1e-4 of oxygen abundance). MgF2/ZnF2/CuF2 are insoluble in HF (REVIEW_14Dec.md d7defcc4), so metal-ion letters are doubtful.
 
 ### 2.3 H2S (200 K, eps 9.3)
 
@@ -271,6 +342,33 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 
 **Sources.** ws2 b61832b4; ws10 bd25a666, eae23010; ws4 df3f5777; main foldscreen/FINDINGS.md 3962ab08.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Link survival in H2S (all 18 links; nova/solvolysis/solvolysis.json 3962ab08, also nova/HANDOFF.md C1; B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); 200 K, eps 9.3, Pvap 0.51 bar; 1 M standard state; neutral species only; kJ/mol, positive = link survives, negative = solvolysis favoured):**
+
+| link (model compound) | dG (kJ/mol) |
+|---|---|
+| amide C(O)-N | 58.8 |
+| ester C(O)-O | 43.3 |
+| thioester C(O)-S | 12.6 |
+| siloxane Si-O-Si | 51.3 |
+| silazane Si-N-Si | -5.0 |
+| disilane Si-Si | -85.7 |
+| aminoborane B-N | 46.9 |
+| borinate ester B-O | 54.1 |
+| sulfonamide SO2-N | 23.8 |
+| sulfenamide S-N | -45.8 |
+| phosphotriester P-O-C | 48.2 |
+| phosphoramidate P-N | 33.0 |
+| pyrophosphate P-O-P | 34.3 |
+| ether C-O-C | -26.6 |
+| amine C-N-C | -15.7 |
+| imine C=N | 33.5 |
+| amidine | -12.6 |
+| phosphazene P=N | -92.0 |
+
+Reading: H2S is the most benign protic medium in the 7-solvent screen: amide +58.8, ester +43.3, thioester +12.6, siloxane +51.3, aminoborane +46.9, borinate +54.1, phosphotriester +48.2, phosphoramidate +33.0, pyrophosphate +34.3, sulfonamide +23.8, imine +33.5 survive; sulfenamide -45.8, ether -26.6, amine -15.7, amidine -12.6, silazane -5.0, disilane -85.7, phosphazene P=N -92.0 do not. Two caveats: (1) neutral species only, and H2S can acid-protonate nothing (pKa too high), which is why the numbers are so positive; (2) ws2 table in section 2.15 has different values for the same links (e.g. P-N +24 vs +33.0 here, B-N +47 vs +46.9) from a different model set. Hunter contact in H2S (200 K) -22.7 kJ/mol (abiotic donors/acceptors -16.3; hbond.json, 3962ab08). Window at 200 K: copy <= 80.9, gap >= 23.0 kJ/mol; Gordon G 0.88 (physics.json). ⚠️ SUPERSEDED: the ws3 aqueous-pKa switch (MeS- + H2S pKa 10.3 vs 7) was removed in ws10 (bd25a666). Ca/Mg in H2S: C10's GFN2 geometry for H2S-Ca collapsed and is marked VOID (⚠️ INVALID energy, see section 9).
+
 ### 2.4 SO2 (240 K)
 
 **Window:** same as NH3 240 K (76.4 / 120.0 / 23.2 / 34.4, recomputed).
@@ -285,6 +383,10 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 
 **Sources.** ws2 b61832b4; ws10 bd25a666, eae23010; ws8/ws1 folding.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**SO2 items from the second pass.** nonhb screen: SO2 as a partner gives enormous contact exchanges (thiadiazole+SO2 -47.5, triazine -42.0, NMe3 -84.9, pyridine -70.6, SO2-SO2 -128.2 kJ/mol; GFN2-xTB, ALPB hexane stand-in, 10 starts, nova/nonhb/analysis.txt 3962ab08). ⚠️ UNRELIABLE: these SO2 rows are an xTB artefact (SO2 dimer -128 and NMe3.SO2 -85 against ~-40 kJ/mol experimental gas dH for the amine adduct); they were excluded pending DFT. Dative codes in SO2: NMe3.SO2 binds weakly (+59.2 kJ/mol dG_eff at 1 M; pyridine.SO2 +173.8 per file; NOTES_dative.md), so SO2 acts as a Lewis acid that binds amines (R3N.SO2 ~40-50 kJ/mol [S~], inorganic_and_unusual.md, itself ⚠️ SUPERSEDED as an absolute-bar document). Hunter contact in SO2 (250 K) -13.2 kJ/mol (hbond.json). Window at 250 K: copy <= 101.5, gap >= 28.7 kJ/mol; Gordon G 0.77. Claus-type reaction SO2 + HS- (ws3 flagged; REVIEW_14Dec.md d7defcc4). Rank 9 in solvent_rerank_2.md. ⚠️ INVALID: C10's GFN2 geometries for SO2-Mg/Zn/Ca collapsed (VOID rule added in analyze2.py).
+
 ### 2.5 H2SO4 (298 K, eps about 100)
 
 **Window:** decay >= 149.6, ligation <= 95.4, ddG >= 28.8, drive >= 42.8 kJ/mol (recomputed).
@@ -294,6 +396,10 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 **Verdict.** Ruled out for the tested links. Sulfamide and amide are the least bad but need a barrier. MIT_solvents.md (3962ab08): H2SO4 stability reviewed (Bains, Petkowski, Seager). Confidence medium.
 
 **Sources.** ws2 b61832b4, 02dd95f4; ws4 df3f5777; main lit/MIT_solvents.md.
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**H2SO4 items from the second pass.** Container 2's first protonation calibration (B3LYP/M06-2X cluster-continuum in H2SO4; transcript only, not in repo files in this form): calculated vs expected protonation of water +101 vs -59, acetone +37 vs -27, nitrobenzene +104 vs -3 kJ/mol; errors +64 to +160, not constant. Two causes named: in several neutral base + H2SO4 complexes the proton had already moved to the base during optimisation (ion pair pulled apart), and HSO4- with one explicit H2SO4 is under-solvated. ⚠️ INVALID: every H2SO4 protonation number from that run. ⚠️ UNRELIABLE: its repo successor (prot2.py, n = 3 explicit H2SO4, calibrants water -1.74, acetone -7.2, nitrobenzene -11.38, N-methylacetamide -0.42, 1,3-dimethylurea 0.1 as pKBH+ literature values) also fails (section 1.3, max error 110 kJ/mol). The fix in use: for amine leaving groups use dG = 2.303 RT (H0 - pKBH+) with H0 = -12.0 (H2SO4) and -15.1 (HF), error +-1 pK (transcript only); methylamine pKaH 10.6 gives 22-25 pK units of driving force, so protonation is certain. Hunter contacts: none (bases protonated). Literature: Bains/Petkowski/Seager show amino acids unreactive in 98%/81% D2SO4 for 4 weeks (11 of them; Trp degrades), nucleobases stable 1 yr, PNA < 28.6% degraded over >= 14 days at room temperature (section 7). Window 330 K: copy <= 134.8, gap >= 37.9; G 1.46. Rank 11. Lyonium is not 1 M ([H3SO4+] ~0.02 m, REVIEW_14Dec.md), so the "+H+" columns are an upper bound for hostility.
 
 ### 2.6 Liquid sulfur (S8) and polysulfide melts (C9, ws9-sulfur; T 400 / 500 K)
 
@@ -305,7 +411,7 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 - 2 Me2NH -> Me2NSNMe2 + H2S +93.7 / +96.2.
 - MeSSMe -> MeSSSMe -1.9 / -0.8; -> MeSSSSMe -1.0 / -0.5.
 - Me3N -> Me3N+-S- +91.7 / +93.8; Me2S -> Me2S=S +48.8 / +49.5; MeSCN -> MeSSCN +18.2 / +18.8.
-- Phosphazene metathesis 2 Me3P=NMe -> 2 Me3P=S + MeN=S=NMe -33.5 / -38.8 (GFN2 +54.6 / +49.3: GFN2 sign is wrong).
+⚠️ UNRELIABLE (GFN2 sign wrong; DFT replaced it): - Phosphazene metathesis 2 Me3P=NMe -> 2 Me3P=S + MeN=S=NMe -33.5 / -38.8 (GFN2 +54.6 / +49.3: GFN2 sign is wrong).
 - S insertion into P-N link +67.7 / +68.4; N-H of phosphoramidate +101.5 / +107.8.
 - Homolysis (compare G_dec floor 202 at 400 K, 253 at 500 K):
 
@@ -319,7 +425,7 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 | Me2B-SMe | 382.7 | 371.2 |
 
 - Ionic amine routes: Me3N + S8 -> zwitterion +114.9 / +125.2; 2 Me2NH + S8 -> [Me2NH2+][Me2N-S8-] +17.4 / +40.1; Me2NH + S8 -> Me2N-S8-H +46.8 / +56.4; 3 Me2NH + S8 ion pair solvated -1.5 / +36.1; 2 MeNH2 + S8 +295 / +315. Ion-pair cluster sampling was poor and needs MD-based redo.
-- Early GFN2 (NOTES.md 9fcff812): PMe3 -55.6 (400 K), P(OMe)3 -10.3 (artefact), phosphazene +47/+40. Superseded by DFT.
+⚠️ SUPERSEDED: - Early GFN2 (NOTES.md 9fcff812): PMe3 -55.6 (400 K), P(OMe)3 -10.3 (artefact), phosphazene +47/+40. Superseded by DFT.
 
 **Reactive MD (res_md, 3101ea02; 5 ps GFN2 at 400 K):** PMe3, Me3N, Me2NH, MeNH2, H3B.NMe3, aminoborane all show no bonds formed or broken. Contradicts the DFT thermodynamics for P(III): it only means no barrier below about 60-70 kJ/mol; treat P(III) + S8 as likely reactive.
 
@@ -347,6 +453,10 @@ S-rich chi 1.07-1.78 means insoluble. Like-for-like P1 passes, P2 fails. The ear
 
 **Sources.** ws9 SUMMARY.md and delta_srich.md 65ba610b; NOTES.md 9fcff812; HANDOFF_C9.md b11c8f5e; res_md 3101ea02.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**S8 items from the second pass.** Hunter contact in S8 (400 K) -23.8 kJ/mol (abiotic -17.8); window 400 K: copy <= 164, gap >= 45.9; G 1.15. Cellmodels: S8 {MeOtBu, Me3N, MeSCN, isobutyl} letter set 0.2 RT worst swap; the S8 constancy swap with the a/p/b/s set is 9 RT. ⚠️ RETRACTED: the earlier "S8 hopeless" verdict (cellmodels RESULTS f316feb5), based on E_coh fitted at 298 K and applied 3-6x outside range; the C9 DFT results above replace it (S8 fails P(III) -103 to -114 kJ/mol, B-H -70 to -77, S-S homolysis 69-101 << 202 for the backbone bond; passes phosphoramidate P-N +68, N-H +94-102, letters >= +18). ⚠️ UNRELIABLE: ALPB(CS2) is the S8 proxy (CS2 solvation is unphysical in foldscreen: peptide -416 vs -270 kJ/mol in MeCN, runs moved to res_bad). SMD parameters used for S8 (n 1.87, gamma 86.4 cal/mol/A2, eps 3.5) are outside the fitted range of SMD (over-extension item 2). Liquid sulfur window 388-432 K (inorganic_and_unusual.md, superseded document, still the only window estimate).
+
 ### 2.7 Chloroaluminate molten salts (NaAlCl4 450 K, NaAl2Cl7 450 K; ws0-melt)
 
 Method: GFN2 MD, 5 ps in 1 ps pieces, spherical logfermi wall, etemp 1000 (melt.py dc3b04a8, 12-15 04:26; melt.log 3dffcd25). NaAlCl4: 7 units; NaAl2Cl7: 5 units. 8 of 8 chloroaluminate jobs finished with no backbone bond broken:
@@ -366,9 +476,17 @@ Window at 450 K (recomputed): decay >= 227.4, ligation <= 145.6 kJ/mol. Caveats:
 
 Sources: ws0-melt melt.log 3dffcd25; res/NaAl2Cl7__phosphoramidate.json 735a5f30.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** Role in the rankings: chloride/chloroaluminate/polysulfide fluxes rank 4 as GENE medium (not for proteins) in solvent_rerank_2.md; chloroaluminate 450 K window: copy <= 185, gap >= 51.7; Gordon G 2.18. The assumption review flagged that the melt screen used the wrong physics for Debye length (assumption_review.md). Low-melting inorganic solvents (chloroaluminate 360-450 K, nitrate 390 K, thiocyanate 420-450 K, polysulfide 450-550 K, hydroxide 443 K) are the only ones compatible with frustrated-lattice cation-pattern copying (Ea_bulk >~ 47 RT: halides 250-380 K; sulfides 400-650 K; oxides 650-1000 K) (nova/heredity/FINDINGS.md, section 6.4). Lewis-acid attack on P=O at NaAl2Cl7 stands as the chemical risk. Hot melt solubility: not computed.
+
 ### 2.8 K2S5 melt (500 K)
 
-Same protocol but GFN1-xTB (`--gfn 1`; GFN2 K2S5 blew up in step 1); 6 units. Results: aminoborane B1-K 2.89 A; phosphazene only C8-K/H-K contacts; phosphoramidate O2-K 2.81 A, O4-K 2.83 A; thiazyl_phos FAILED repeatedly at 2 ps ("piece stopped early (1 frames)"). No backbone bond broken in the three finished jobs. GFN1 is not validated for polysulfide; window at 500 K as for S8 (253.1 / 162.2). Low confidence. Source: ws0-melt 3dffcd25, dc3b04a8.
+⚠️ UNRELIABLE: Same protocol but GFN1-xTB (`--gfn 1`; GFN2 K2S5 blew up in step 1); 6 units. Results: aminoborane B1-K 2.89 A; phosphazene only C8-K/H-K contacts; phosphoramidate O2-K 2.81 A, O4-K 2.83 A; thiazyl_phos FAILED repeatedly at 2 ps ("piece stopped early (1 frames)"). No backbone bond broken in the three finished jobs. GFN1 is not validated for polysulfide; window at 500 K as for S8 (253.1 / 162.2). Low confidence. Source: ws0-melt 3dffcd25, dc3b04a8.
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** ⚠️ UNRELIABLE: the K2S5 melt used GFN1-xTB for all three jobs because GFN2 blew up in step 1; thiazyl_phos failed repeatedly at 2 ps; so no statement about backbone stability in K2S5 can be made beyond "contacts only". Polysulfide 450-550 K rank 4 (gene medium) and thiocyanate / NH4SCN-NH3 melt option (rank 7, redox-locked metal sequences) in solvent_rerank_2.md.
 
 ### 2.9 Liquid N2 (77 K)
 
@@ -380,6 +498,10 @@ Same protocol but GFN1-xTB (`--gfn 1`; GFN2 K2S5 blew up in step 1); 6 units. Re
 
 **Verdict.** Links feasible; solubility works only for engineered low-delta backbones; no folding in N2 (frozen). Low confidence. Sources: ws7 6ac06e05, fbdfc1c2; ws5 b8d65999.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** Hunter contact in N2 (77 K) -38.3 kJ/mol (abiotic -29.7); window 77 K: copy <= 30.5, gap >= 8.8 kJ/mol; G 0.27. Cellmodels (cold liquids, L = 1e4): max ligation 23 kJ/mol, decay >= 38; constancy worst swap 23 RT (a/p/b/s set) and a fix set at 2.0 RT. Coldest workable temperature for a copy barrier of 40/60/80/100 kJ/mol: 101/150/198/247 K (assumption_review_2), so 77 K only supports barriers < ~25 kJ/mol. Shape-letter screen: section 2.12.
+
 ### 2.10 Liquid CH4 (94 K and 111 K)
 
 **Properties:** delta 14.8 (94 K), 13.9 (111 K); Vm 35.9 / 37.9. Window (recomputed): 94 K 29.2 / 46.3 / 9.1 / 13.5; 111 K 34.6 / 54.8 / 10.7 / 15.9 kJ/mol.
@@ -389,6 +511,10 @@ Same protocol but GFN1-xTB (`--gfn 1`; GFN2 K2S5 blew up in step 1); 6 units. Re
 **Solubility:** delta window CH4 94 K 13.0-16.0, 111 K 11.5-15.7 (l12 = 0.02). A5 passes (chi 0.41 / 0.42 / 0.404 and 0.415 recomputed); A2 0.62/0.55, A3 0.80/0.69 fail. A4 constancy worst swap 19 RT; best matched set 1.6 RT. Engineered siloxane L4 0.85 (94 K) and 0.51 (111 K): fail.
 
 **Verdict.** The most coherent cold-solvent candidate: A5 n-butylphosphazene backbone is soluble, dative links are in window at 94 and 111 K. But A5 links (P=N, not dative) have no barrier data and the 77-111 K folding/mobility is unknown. Low-medium confidence. Sources: ws7, ws5.
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** Hunter contact in CH4 (94 K) -40.0 kJ/mol (abiotic -31.2); cellmodels L = 1e4 at 111 K: max ligation 34, decay >= 56; constancy worst swap 19 RT, fix set 1.6 RT; chi table delta2 = 19/21.5/24: 1.5/2.9/4.7. ⚠️ UNRELIABLE: Hunter contacts are calibrated on room-temperature solvents and the huge negative apolar numbers come from the alpha/beta of alkanes (assumption_review.md); the wobble errors 1e-12 to 1e-69 are artefacts (errors 1e2-1e4x too small).
 
 ### 2.11 Liquid C2H6 (94 K and 184 K)
 
@@ -400,9 +526,17 @@ Same protocol but GFN1-xTB (`--gfn 1`; GFN2 K2S5 blew up in step 1); 6 units. Re
 
 **Verdict.** Warmer C2H6 is a better solvent for backbones but its link window is the weakest. Low confidence. Sources: ws7, ws5.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** Hunter contact in C2H6 (94 K) -41.0 kJ/mol (abiotic -32.1); stereo/tacticity code error 6e-3 at 94 K for ddG 4 kJ/mol (assumption_review_2); isotope letters rejected (error 0.48-0.50); cellmodels C2H6 184 K L = 1e4: ligation <= 57, decay >= 93, constancy 12 RT (fix set 1.1 RT); chi table 184 K 0.9/1.8/3.1 and 94 K 0.9/1.3/2.5 for delta2 = 19/21.5/24. Heredity: stacking letters at 94-300 K (section 6.4) give zero heritable types in real xTB blocks; cyanoacetylene self-pairing is the only shape-letter result (section 2.12).
+
 ### 2.12 Titan mixtures (CH4/C2H6, 94 K)
 
 Delta 14.6 (CH4-rich), 16.6 (mixed), 18.2 (C2H6-rich); Vm 37.4 / 40.9 / 44.5 cm3/mol. Window follows 94 K. A5 passes in CH4-rich; C2H6-rich fails (section 2.11). Solid CO2 solubility l12 0.156-0.172 means CO2 as a co-solvent is poor. No dedicated link or readout runs beyond C7. Source: ws5 tables_eng.md b8d65999.
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**Titan shape letters (nova/titan/shape_letters.json, 3962ab08; GFN2-xTB gas and ALPB hexane, 12 random starts; contact exchange w = E_AB + E_SS - E_AS - E_BS, kJ/mol, S = ethane):** letters benzene c1ccccc1, toluene, cyclohexane, n-hexane, neohexane CC(C)(C)CC, cyanoacetylene C#CC#N, ethane. Gas: benzene-nhexane -2.4, toluene-cyanoacetylene -3.6, cyanoacetylene self -5.3 (gap 1.74, error 0.108 at 94 K); ALPB hexane cyanoacetylene self -5.7 (gap 3.60, error 0.010); all other gaps 0.0005-1.3 kJ/mol (errors 0.19-0.999). ⚠️ UNRELIABLE: large positive entries for cyclohexane (benzene-cyclohexane +20.1/+22.2, cyclohexane-cyclohexane +21.7/+21.9, toluene-cyclohexane +19.6/+20.8) are unexplained, probably a contact-search artefact. Verdict: apolar shape letters are weak except cyanoacetylene self-pairing; stereo/shape letters in cold liquids need rigid frames (assumption_review_2). Titan template-release paradox is wrong: 1000-letter unzipping ~100 s at 94 K at 15 kJ/mol/letter; seasonal swing 2-3 K is ~3% of T (< 10% needed for temperature release) and barriers <= 31 kJ/mol (rank 12). Titan lead in inorganic_and_unusual.md (superseded document): topochemical diacetylene photopolymerisation. Hunter: benzene -28.7, toluene -28.2 kJ/mol (room-temperature contact values). ⚠️ SUPERSEDED: the early CO2-derived l12 0.157/0.16 applied to hydrocarbon-like solutes (section 1.4).
 
 ### 2.13 Liquid CO2 (220-280 K)
 
@@ -414,9 +548,62 @@ Delta 14.6 (CH4-rich), 16.6 (mixed), 18.2 (C2H6-rich); Vm 37.4 / 40.9 / 44.5 cm3
 
 **Solubility:** A1-A6 chi 1.57-1.88 at 250 K (all fail; l12 = 0.16 from CO2(s) in alkanes); delta windows empty at l12 = 0.16; constancy worst swap 8 RT. Verdict: poor for these backbones; may serve as reagent/switch. ws5 rx reactive MD: only checkpoints for CO2, no results.
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Second pass.** Hunter contact in CO2 (260 K) -19.2 kJ/mol (abiotic -14.0); window 260 K: copy <= 105.7, gap >= 29.9; G 0.26. cellmodels: CO2 constancy 8 RT, fix set 0.7 RT; chi (delta2 19/21.5/24) 2.2/2.9/3.8. Dative adducts in supercritical/liquid CO2: eps 1.6 stand-in (dative.py). ⚠️ UNRELIABLE: l12 = 0.16 derived from CO2(s) in C2H6/CH4 (0.172/0.156, JPL Titan report) was applied to non-hydrocarbon backbones (over-extension item; measured aromatics in C2H6: 0.037/-0.011/0.023); N2 values 0.020-0.023. Amines + CO2 -> carbamates (reversible; ws4 carbamate.py); NH3 + CO2 -> solid ammonium carbamate.
+
 ### 2.14 Water (minor role)
 
 Allowed only in small amounts. Roles in the files: trace-water hydrolysis of every link (ws2 ext.py, 8 solvents, queued, not finished); water as a ligand (NH3 table: H2O exchange +13 to +44 kJ/mol, so water does not displace NH3 at metals); water k_ex only as Arrhenius-scaled ranges (x10^+-2). assumption_review_2 A1: an NH3 sea on ice dissolves 3-8 mol ice per mol NH3, so a water-poor world is needed. H2O is also one of the seven protic solvents in the link-survival screen (below).
+
+**Second-pass additions (all workstreams, with warnings).**
+
+**Link survival in H2O (all 18 links; nova/solvolysis/solvolysis.json 3962ab08, also nova/HANDOFF.md C1; B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); 298.15 K, eps 78.4, Pvap 0.0317 bar; 1 M standard state; neutral species only; kJ/mol, positive = link survives, negative = solvolysis favoured):**
+
+| link (model compound) | dG (kJ/mol) |
+|---|---|
+| amide C(O)-N | 22.3 |
+| ester C(O)-O | 4.5 |
+| thioester C(O)-S | -26.2 |
+| siloxane Si-O-Si | 12.1 |
+| silazane Si-N-Si | -44.6 |
+| disilane Si-Si | -122.5 |
+| aminoborane B-N | -14.0 |
+| borinate ester B-O | -6.5 |
+| sulfonamide SO2-N | 0.9 |
+| sulfenamide S-N | 27.1 |
+| phosphotriester P-O-C | 0.2 |
+| phosphoramidate P-N | -14.4 |
+| pyrophosphate P-O-P | -18.9 |
+| ether C-O-C | 6.6 |
+| amine C-N-C | 18.4 |
+| imine C=N | -1.0 |
+| amidine | -47.9 |
+| phosphazene P=N | -131.0 |
+**Link survival in MeOH (all 18 links; nova/solvolysis/solvolysis.json 3962ab08, also nova/HANDOFF.md C1; B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); 298.15 K, eps 32.7, Pvap 0.169 bar; 1 M standard state; neutral species only; kJ/mol, positive = link survives, negative = solvolysis favoured):**
+
+| link (model compound) | dG (kJ/mol) |
+|---|---|
+| amide C(O)-N | 13.0 |
+| ester C(O)-O | -4.3 |
+| thioester C(O)-S | -35.1 |
+| siloxane Si-O-Si | 16.3 |
+| silazane Si-N-Si | -40.6 |
+| disilane Si-Si | -118.7 |
+| aminoborane B-N | -11.7 |
+| borinate ester B-O | -4.3 |
+| sulfonamide SO2-N | -0.3 |
+| sulfenamide S-N | 18.2 |
+| phosphotriester P-O-C | -4.3 |
+| phosphoramidate P-N | -19.1 |
+| pyrophosphate P-O-P | -23.1 |
+| ether C-O-C | -4.3 |
+| amine C-N-C | 7.4 |
+| imine C=N | 10.5 |
+| amidine | 11.6 |
+| phosphazene P=N | - |
+
+Reading (H2O and MeOH columns were reported missing in the first pass; they are in solvolysis.json): water hydrolysis is favoured for thioester (-26.2), silazane (-44.6), disilane (-122.5), aminoborane (-14.0), phosphoramidate (-14.4), pyrophosphate (-18.9), phosphazene (-131.0), amidine (-47.9); amide +22.3, siloxane +12.1, sulfenamide +27.1, amine +18.4, ether +6.6, ester +4.5 survive. MeOH is similar but milder (aminoborane -11.7, phosphoramidate -19.1, amide +13.0). Consequence: trace water (small amounts allowed) would hydrolyse B-N, P-N, P-O-P and P=N backbones thermodynamically in all solvents, so kinetics (barriers) must protect them; ws2 ext.py (8 solvents, trace-water hydrolysis) is queued, not finished. Water window 298 K: copy <= 121.5, gap >= 34.2; G 2.74.
 
 ### 2.15 Other solvents
 
@@ -439,9 +626,54 @@ Caveats: amines catalyse HCN oligomerisation; hydrazine attacks B-N, sulfamide a
 
 **Folding stand-in solvents:** CH2Cl2 (H2S), acetone (SO2), MeCN (NH3-like), hexane (cryo/CO2); ALPB 298 K parameters (over-extension item 5).
 
+### 2.16 Liquid HCN (280 K, eps 115)
+
+Only computed as part of the 7-solvent solvolysis screen (section 2.15; B3LYP-D3BJ/TZVP//GFN2 + IEF-PCM, 1 M, 280 K, Pvap 0.51 bar) and in the ws2 table (HCN column). Benign for B-N (+49.9), P-N (+47.2), P-O-C (+61.8), P-O-P (+43.1), siloxane (+42.5), amide (+69.7), SO2-N (+60.2), borinate (+57.2); hostile to ether (-98.7), amine (-86.9), sulfenamide (-69.4), imine (-45.4), disilane (-92.2), silazane (-13.9). ⚠️ UNRELIABLE: neutral species only; amines catalyse HCN oligomerisation (so any amine-bearing link/letter is unsafe), and HCN is probably ion-paired with NH3/amines. Dipole/eps 115 is the PCM value used; no letters, switches or barriers were run in HCN. HCN is also the monomer of the NH3 amidine network (section 2.1). Hunter: HCN -5.2 kJ/mol at 280 K.
+
+### 2.17 Liquid hydrazine (N2H4, 298 K, eps 51.7)
+
+Only in the solvolysis screen (section 2.15) and ws2 table. Hydrazine attacks B-N (-8.3), sulfonamide (-10.6), amide (-8.8), ester (-26.4), thioester (-57.1), ether (-30.0), imine (-33.4); survivors: siloxane +60.5, phosphotriester +13.9, phosphazene +11.3. Hunter -4.0 kJ/mol. Gordon G 2.10 (physics.json, [S~]). Not carried further.
+
+### 2.18 Methanol and formamide (protic organics)
+
+Methanol (298 K, eps 32.7): solvolysis column in section 2.14 (all P-N, B-N, P-O-P links solvolysed; amide +13.0, siloxane +16.3); Hunter contact -7.4 kJ/mol. Formamide (276-483 K) is ranked 3 in solvent_rerank_2.md; ws2 table values (HCONH2 column, section 2.15 above: B-N +27, P-N +38, P=N +72, S-N +47, amide +50) show links survive thermodynamically; formamide window 1.70 G (physics.json). Formamide is also the amidine-network neighbour (formamidine). No letters/readout/barriers were run.
+
+### 2.19 Molten-salt and mixed-NH3 options that appear only in the reviews
+
+assumption_review_2.md and solvent_rerank_2.md name, without simulations: NH4SCN-NH3 (rank 7, redox-locked metal sequences), KSCN melt (445 K), thiocyanate melts, polysulfide 450-550 K, chloride eutectics, nitrates (390 K), bisulfates, hydroxide (443 K), urea/ammonium-formate melts (Hunter contact urea melt -2.0), formic acid azeotrope (x = 0.57), propane/butane, methylamine, nitrile phases (rank 5; MeCN contact -12.2), SiCl4 (-23.6) and PCl3 (-21.2), CS2 (-31.9), siloxane oil (-24.6), HCl, hot/supercritical NH3. Only the LiKNO3 eutectic was built as an MD box (26 Li+ 34 K+ 60 NO3- at 420 K, rho 1.90, ws5 common.py; no results in the files). FLiBe fluoride melts and carbonate/silicate melts for molecular codes are "ruled out" in the superseded inorganic_and_unusual.md (relative rule later reopened melts as gene media only).
+
 ---
 
+**Second-pass additions (all workstreams, with warnings).**
+
+**Unified 7-solvent screen (solvolysis.json, 3962ab08; supersedes the "H2O and MeOH not found" remark above):**
+
+| link | H2O | NH3 | HF | H2S | MeOH | HCN | N2H4 |
+|---|---|---|---|---|---|---|---|
+| amide C(O)-N | 22.3 | 3.7 | 37.3 | 58.8 | 13.0 | 69.7 | -8.8 |
+| ester C(O)-O | 4.5 | -13.2 | 19.5 | 43.3 | -4.3 | 51.8 | -26.4 |
+| thioester C(O)-S | -26.2 | -43.8 | -11.1 | 12.6 | -35.1 | 21.3 | -57.1 |
+| siloxane Si-O-Si | 12.1 | 57.3 | -42.3 | 51.3 | 16.3 | 42.5 | 60.5 |
+| silazane Si-N-Si | -44.6 | 1.1 | -98.7 | -5.0 | -40.6 | -13.9 | 3.7 |
+| disilane Si-Si | -122.5 | -78.3 | -177.2 | -85.7 | -118.7 | -92.2 | -74.3 |
+| aminoborane B-N | -14.0 | -7.2 | -34.0 | 46.9 | -11.7 | 49.9 | -8.3 |
+| borinate ester B-O | -6.5 | 0.1 | -26.6 | 54.1 | -4.3 | 57.2 | -0.9 |
+| sulfonamide SO2-N | 0.9 | -2.6 | 1.9 | 23.8 | -0.3 | 60.2 | -10.6 |
+| sulfenamide S-N | 27.1 | -1.4 | 34.3 | -45.8 | 18.2 | -69.4 | -17.7 |
+| phosphotriester P-O-C | 0.2 | 10.5 | -17.0 | 48.2 | -4.3 | 61.8 | 13.9 |
+| phosphoramidate P-N | -14.4 | -4.3 | -31.6 | 33.0 | -19.1 | 47.2 | -0.8 |
+| pyrophosphate P-O-P | -18.9 | -6.0 | -35.4 | 34.3 | -23.1 | 43.1 | -5.1 |
+| ether C-O-C | 6.6 | -8.6 | -0.3 | -26.6 | -4.3 | -98.7 | -30.0 |
+| amine C-N-C | 18.4 | 2.8 | 11.4 | -15.7 | 7.4 | -86.9 | -18.2 |
+| imine C=N | -1.0 | 14.1 | -8.8 | 33.5 | 10.5 | -45.4 | -33.4 |
+| amidine | -47.9 | 4.4 | - | -12.6 | 11.6 | - | -12.4 |
+| phosphazene P=N | -131.0 | -14.4 | - | -92.0 | - | - | 11.3 |
+
+Solvent conditions: H2O 298.15 K eps 78.4 Pvap 0.0317 bar; NH3 240 K eps 22.4 1.03 bar; HF 273.15 K eps 84 0.48 bar; H2S 200 K eps 9.3 0.51 bar; MeOH 298.15 K eps 32.7 0.169 bar; HCN 280 K eps 115 0.51 bar; N2H4 298.15 K eps 51.7 0.0192 bar. Method: B3LYP-D3BJ/def2-TZVP//GFN2 + IEF-PCM (SVP cavity); gas 126 files, PCM 310 files, TZVP-PCM 94 of 224 planned (paused). Reaction scheme (reactions.py): link + H-Z -> Z-prefix + leaving group, with special product sets for imine/amidine/phosphazene; model compounds e.g. amide CC(=O)NC, aminoborane CB(C)NC, phosphoramidate COP(=O)(OC)NC, phosphazene COP(OC)(OC)=NC. Verdict: HCN and H2S are the most benign protic media, hydrazine, HF, water and MeOH are hostile to B-N, P-N, P-O-P and P=N; caveat: neutral species only (ionised products in HCN/NH3 not computed), and the ws2 table above for H2SO4/HF/H2S/HCN/formamide/N2H4 uses a partly different model set (values differ by up to ~15 kJ/mol for P-N).
+
 ## 3. Folding screen
+
+⚠️ INVALID: every folding verdict in this section (fold diversity, pairD, CLEAR- labels) is void because the positive control (mPE 12-mer) failed; see section 9.
 
 **Older foldscreen (main, foldscreen/FINDINGS.md 3962ab08):** basin hopping, GFN-FF + ALPB, 18 backbones, stage A in acetonitrile. No reproducible sequence signal: replicate Jaccard about 0.46 vs unrelated 0.42 at NBH = 60; at NBH = 150 0.54 vs 0.57; L = 8: same 0.43, different 0.45; L = 12: 0.48 vs 0.40; L = 20: 0.35 vs 0.34. CS2/ALPB was unphysical and dropped. H2S/SO2 stand-in numbers in section 2.3.
 
@@ -451,18 +683,18 @@ Caveats: amines catalyse HCN oligomerisation; hydrazine attacks B-N, sulfamide a
 
 | family | solvent | nseq | nrun | E | G | U | verdict |
 |---|---|---|---|---|---|---|---|
-| aminoborane | acetone | 4 | 8 | -0.04 | -0.02 | +0.03 | CLEAR- |
-| aminoborane | acetonitrile | 4 | 8 | -0.04 | +0.01 | +0.03 | CLEAR- |
+| aminoborane | acetone | 4 | 8 | -0.04 | -0.02 | +0.03 | CLEAR- ⚠️ UNRELIABLE |
+| aminoborane | acetonitrile | 4 | 8 | -0.04 | +0.01 | +0.03 | CLEAR- ⚠️ UNRELIABLE |
 | aminoborane | ch2cl2 | 4 | 7 | -0.02 | -0.01 | +0.06 | no verdict (4th sequence missing) |
 | aminoborane | hexane | 3 | 6 | -0.01 | +0.02 | +0.03 | no verdict |
-| mixPA_BN_one | acetone | 4 | 8 | +0.08 | +0.04 | +0.01 | ambiguous under E, CLEAR- under G/U |
-| mixPA_BN_one | acetonitrile | 4 | 8 | +0.03 | +0.02 | -0.04 | CLEAR- |
+| mixPA_BN_one | acetone | 4 | 8 | +0.08 | +0.04 | +0.01 | ambiguous under E, CLEAR- ⚠️ UNRELIABLE under G/U |
+| mixPA_BN_one | acetonitrile | 4 | 8 | +0.03 | +0.02 | -0.04 | CLEAR- ⚠️ UNRELIABLE |
 | mixPA_BN_one | ch2cl2 | 3 | 6 | -0.10 | +0.05 | +0.04 | no verdict |
-| mixPA_BN_one | hexane | 4 | 8 | -0.09 | -0.09 | +0.02 | CLEAR- (newly computed by me, not in the files) |
+| mixPA_BN_one | hexane | 4 | 8 | -0.09 | -0.09 | +0.02 | CLEAR- ⚠️ UNRELIABLE (newly computed by me, not in the files) |
 
 Thiazyl_phos, phosphoramidate and peptide control were not started. The aminoborane ch2cl2 4th sequence apsbbbpbbspa_r0 is missing.
 
-**Positive control failure (mPE 12-mer, 2-methoxyethyl esters, 302 atoms, acetonitrile, 4 replicates, pipe2 settings, GAS_FALLBACK = True):** all replicates died at 75-225 ps (r0 175, r1 50, r2 100, r3 225 ps) as atoms detached ("no bond partners for atom 89") and the topology broke; ALPB optimisations initially failed to converge ("internal rational function error"), fixed with a gas-phase pre-opt fallback. i/i+6 contacts in the lowest-E conformer: 2, 1, 2, 1 (full helix = 6); replicate similarity 0.00-0.08 (r0-r3 0.53). So every L = 12 CLEAR- means "not detectable with this sampler", not "does not fold".
+⚠️ INVALID: **Positive control failure (mPE 12-mer, 2-methoxyethyl esters, 302 atoms, acetonitrile, 4 replicates, pipe2 settings, GAS_FALLBACK = True):** all replicates died at 75-225 ps (r0 175, r1 50, r2 100, r3 225 ps) as atoms detached ("no bond partners for atom 89") and the topology broke; ALPB optimisations initially failed to converge ("internal rational function error"), fixed with a gas-phase pre-opt fallback. i/i+6 contacts in the lowest-E conformer: 2, 1, 2, 1 (full helix = 6); replicate similarity 0.00-0.08 (r0-r3 0.53). So every L = 12 CLEAR- means "not detectable with this sampler", not "does not fold".
 
 **Fix attempts:** ws1 plan (fix kpush scaling, all-atom integrity check, rerun ctrl.py) is superseded by ws8's diag8 (16 Dec 01:55, be188e7b): four variants on the same mPE start (baseline, kpush capped at 100 atoms, dt 0.5 fs, no bias) gave topology breaks 1 / 1 / 2 / 0 in 275 ps. Breaks are random (about 1 per 100-300 ps of biased MD); capping kpush and smaller dt did not stop them. ws8 kept the original kpush and added `pipe2.FRAME_CHECK` (default False): cut an MD piece 1 ps before the first frame failing topo_ok, continue with fresh velocities, and drop optimised minima failing topo_ok. Running: q8.sh -> ctrl8.py (control, 4 replicates, about 6 h estimated), then `C8_FIX=1 run_c8.py` L = 12 re-screen into res3/ and ck3/ (about 35 h). L = 20 only if the control folds (length x0.3 decided in len_L20.txt). Potential-energy-only caveat applies to all stand-in solvents.
 
@@ -501,3 +733,369 @@ Weekly token budget nearly exhausted; resets Sun 20 Dec 12:00 UTC (coordinator r
 8. C4: IM2/PP3/SS1 barriers for energy currency in NH3 and CO2.
 9. Release of whole-template product (temperature cycle fails; scaling 0.73) and water-poor NH3 world (assumption_review_2 A1).
 10. Main hygiene: merge branch results (RESULTS.md on main is stale: older E_coh fit, 3-polymer rms 1.4); the K2S5 melt used GFN1 for all three jobs (one failed).
+
+11. (second pass) Compute DFT recheck of the nonhb SO2 and top-5 contact pairs; compute Cu(II)/Cu(I)-thiolate redox directly (Cu(II)(NH3)4 + MeS- -> Cu(I) + 1/2 MeSSMe); unify the P-N model between ws2 and solvolysis; run H2O/MeOH/HCN barriers for B-N and P-N (thermodynamics alone says they hydrolyse); run IM2/PP3/SS1 barriers; build a rigid end-on stereo reader or drop polytype reading.
+12. (second pass) Priorities that moved: warm pressurised NH3 and wet-dry NH3 stay first; HCN/H2S solvolysis result makes H2S more attractive for link survival; polytype/lattice heredity needs low-melting inorganic solvents (section 2.7); folding must restart from a passing control.
+
+---
+
+## 6. Earlier workstreams
+
+Sources are main-branch files at 3962ab08 (14 Dec 14:38) unless stated. Codes (A1-A6, PA1, BN2, PN1, SA1, IM2, PP3, SS1, mixPA_BN_one) are defined in section 8.
+
+### 6.1 Non-H-bond recognition (nova/nonhb, nova/titan, nova/codes/hbond.py; 3962ab08)
+
+**Question.** Can letters recognise each other by contacts other than H bonds (pi-acceptor/donor, sigma-hole, dative, shape)?
+**Method.** GFN2-xTB, ALPB hexane and CS2 stand-ins (CS2 unphysical, see section 9), 10 random docking starts per pair (12 for Titan shape letters), contact exchange w_AB = E_AB + E_SS - E_AS - E_BS with S = ethane, kJ/mol. The same w is used at 94/200/300 K; only the error exp(-gap/RT) changes.
+**Results (hexane).** TCNE+NMe3 -47.5, TCNE+pyridine -42.3, thiadiazole+TCNE -20.2, PCl3+triazine -19.6, triazine+TCNE -19.0, thiadiazole+PCl3 -18.3, C6F6+NMe3 -14.7, C6F6+pyridine -14.6, C6F6+thiadiazole -13.1. Best partners with gap and error at 94 K: BrCN->SO2 -18.6 (gap 4.7, 2.3e-3); PCl3->triazine -19.6 (1.3, 0.20); TCNE->NMe3 -47.5 (5.2, 1.3e-3); benzene->SO2 -13.8 (2.0, 7.5e-2); thiophene->TCNE -16.5 (1.5, 0.15); C6F6->NMe3 -14.7 (0.1, 0.83). CS2 values similar (TCNE+NMe3 -46.2, PCl3+triazine -19.5). Hunter H-bond code screen: best contacts (kJ/mol) water -8.2, NH3 -10.8, H2S -22.7, SO2 -13.2, CO2 -19.2, S8 -23.8, ethane -41.0, methane -40.0, N2 -38.3, toluene -28.2, benzene -28.7, CS2 -37.0; HF and H2SO4 none.
+**Verdict.** One donor/acceptor axis gives a binary code per contact; multi-letter alphabets need patterns of sites on one face. Apolar shape letters are weak except cyanoacetylene self-pairing (section 2.12).
+**Caveats.** ⚠️ UNRELIABLE: SO2 rows (SO2 dimer -128.2, NMe3.SO2 -84.9 vs ~-40 experimental) are an xTB artefact, excluded pending DFT. ⚠️ UNRELIABLE: NH3 beta_S = 6.5 is inferred; Hunter errors of 1e-12 to 1e-69 are artefacts (assumption_review.md section 3.2: product inhibition and wobble mismatches keep partial contacts; errors 1e2-1e4x too small). ⚠️ UNRELIABLE: cyclohexane +20 kJ/mol entries.
+**Open.** DFT recheck of SO2 and of the top 5 pairs; rigid-frame stereo letters.
+**Files.** nova/nonhb/analysis.txt, nonhb_letters.py; nova/titan/shape_letters.json; nova/codes/hbond.py, hbond.json, hbond_abiotic.json (all 3962ab08).
+
+### 6.2 Code reading by Lewis (dative) pairs (nova/codes/dative.py, NOTES_dative.md, dative_analysis.json; 3962ab08; ws7-cold nova/cold/dative_bulky.py)
+
+**Question.** Can dative B/Al/Ga-N/P/O/S links act as letters or links in non-H-bond solvents?
+**Method.** Gas dG298 with B3LYP-D3BJ, PBE0, M06-2X, DF-MP2 (with and without counterpoise), versus Brown experimental adduct data; solvent competition by PCM (apolar eps 2.4, NH3 22.4, SO2 15.0, CO2 1.6; 298/240/250/260 K).
+**Results (gas dG298, kJ/mol).** BMe3.NMe3 exp -16.6 vs B3LYP +14.7, PBE0 +0.6, M06-2X -10.2; BMe3.NH3 -7.8 vs +2.9/-12.5/-9.5; BMe3.py -15.0 vs +6.4/-7.4; BMe3.PMe3 -17.9 vs -10.9/-27.3/-10.2; AlMe3.NMe3 B3LYP -54.8, M06-2X -70.5, MP2 -73.6. Mean signed error B3LYP +17.6, PBE0 +2.7, M06-2X +4.1 (SD ~5, reference method), DF-MP2 without CP -14.7 (overbinds). Solvent effects (dG_eff vs gas): apolar BMe3.NMe3 +0.6, BMe3.PMe3 -24.3, AlMe3.NMe3 -63.7; NH3: BMe3.NH3 -31.1, AlMe3.NH3 -79.9, BMe3.NMe3 +23.1, AlMe3.NMe3 +14.0. Steric code pyridine/2,6-lutidine ~77 kJ/mol (lutidine adduct +71 apolar), +-20. Cold-liquid link floors (C7): 94 K 46.3/21.2/53.3, ddG_min 9.1; 111 K 55.1/25.4/63.5, ddG_min 10.8 (section 2.10).
+**Verdict.** B3LYP underbinds dative bonds by ~20 kJ/mol; M06-2X or CP-MP2 needed. Dative codes need an apolar or weakly basic solvent; NH3 kills them.
+**Caveats.** ⚠️ UNRELIABLE: B3LYP-D3BJ dative values (superseded by M06-2X/CP-MP2). ⚠️ INVALID: early dative.py 1 atm -> 1 M standard-state conversion had a sign error (fixed; any dative number from before the fix is unreliable, section 9). Species: section 8.
+**Open.** 70-job C7 queue (Al2Me6 dimerisation changes AlMe3 letters); C2H6 184 K strict window has no hit.
+
+### 6.3 Heredity without pairing (nova/heredity/FINDINGS.md, DESIGN.md; 3962ab08)
+
+**Question.** Can information be copied without base pairing?
+**Method.** (Sim 1) whole-face stacking with real xTB blocks (TCNE, pyridine, thiadiazole, triazine, benzene) at 94-300 K; (Sim 2) copy_model with codeword letters; (Sim 3) pattern_copy.py Monte-Carlo of cation patterns in frustrated lattices.
+**Results.** Sim 1: zero heritable types at 94-300 K (stickiness); ideal matrices <= 16 types (k = 4, n = 3); stickiness >= 5 kJ/mol at 200 K destroys; D ~ 7-8 RT at 94/200/300 K (6, 12, 16 kJ/mol); read length ~3 sites (3-4 bits). Sim 2: D 0.5 RT gives code (2,8,8) error 1.8e-2, ~125 bits; 1 RT 3.4e-4, ~6,700 bits; 2 RT 1.1e-7, ~2e7 bits (cap-limited); 4-8 RT with dT/T >= 0.5 3.9e-11, ~6e10 bits; like-with-like pairing = complementary; stickiness <= 1 RT harmless; release needs >= 10% temperature swing (5% -> <= 13 bits) or chemical release. Sim 3: Jh = 0, Jv >= 3-4 RT gives ~1 bit/site, fidelity 0.997-1.000; square Jh = 4 <= 0.02 bits/site; triangular Jh = 4, Jv = 6 0.29 bits/site (0.34 with 300 sweeps, L = 64, 3 seeds; square 0.07), Wannier capacity 0.323 k = 0.47 bits/site. Needs T_growth < T_c/7 (chalcopyrite <~120 K, pyrrhotite <~85 K, albite <~140 K, dolomite <~200 K; approximate [M], ⚠️ UNRELIABLE) and Ea_bulk >~ 47 RT: oxides 650-1000 K, sulfides 400-650 K, halides 250-380 K, hence low-melting inorganic solvents (section 2.7).
+**Verdict.** Heredity works only with positional mapping and cyclic release; vertical templating alone gives limited heredity.
+**Caveats.** Model-level (lattice and matrix), not first-principles for the chemistry; the stickiness numbers come from xTB contact energies (GFN2).
+
+### 6.4 Inorganic genes and polytypes (nova/inorganic/FINDINGS_polytype.md, READOUT_NOTES.md, tactic_bh.py; 3962ab08)
+
+**Question.** Can a crystal stacking sequence (polytype) be the gene, copied by screw-dislocation growth?
+**Method.** Solid-on-solid Monte Carlo, 323 runs, L = 40, 20 layers, 2 seeds; stereo reader by MMFF94 + basin hopping, 3 seeds; 1D tight-binding SiC band model for phenotype.
+**Results.** Screw-dislocated crystals copy >= 0.99/layer in a window whose top edge is ~J^2 (about 0.5, 1.2, >= 1.4-2 kT for J = 3, 4, 5); flat crystal 0.5; real J ~10-30 kT (0.3-0.9 J/m2 x (0.3-0.38 nm)^2), so real crystals are deep inside the window; eps >= 1 kT per h-atom erases the gene, 0.5 kT is fine; recombination by dislocation merging. Stereo reader: flexible 0.78 bits of 2 (0.81 at 94 K) ⚠️ INVALID (nitriles sideways, angle 60-75 deg; end-on at every layer costs ~90 kJ/mol); realistic end-on reader (units 0,2,4 coordinated, angle restraint ~16 kcal/mol/rad2 outside 165-180 deg, strain ~17 kJ/mol) reads 0.03-0.05 bits of 3; every template selects syndiotactic rrrr by 2-5 kJ/mol. Phenotype: tight-binding (onsite h +1.98 eV, h-h -1.07 eV, hopping 1.82 eV from m_par 0.33) fits 8 SiC gaps to 40 meV rms; 4H-SiC Shockley fault predicted 0.46 eV well, ~2.80 eV vs observed 2.9-2.95 eV; 2,538 genotypes (b = 1-14), 11.3 bits stored, 64 distinct gaps at b = 14, 5.4 bits expressed; every star (3000-7000 K) selects plain 3C (zero information).
+**Verdict.** Best storage and copying found, nearly mute phenotype; the information cannot be read into a molecular product by stereo reading.
+**Open.** A reader that works end-on; any phenotype beyond band gap.
+
+### 6.5 Translation with metal-ion readers (nova/translation, nova/inorganic readout; ws3 readout2, ws10 readout2b; 3962ab08, 6580cd48, eae23010)
+
+**Question.** Can a metal-ion template read a strand (letters on a strand bind a metal; metal-bridged adaptor places the next unit)?
+**Method.** M06-2X/def2-TZVP + PCM on GFN2/ALPB geometries, RRHO 240 K, ligands exchanged one NH3 at a time (NH3 table in section 2.1), then a kinetic processive-reader model (template_fidelity, release_check).
+**Results.** Section 2.1 table (Mg acetate -47, MeS- +38 oi; Cu MeS- -52; Al acetate -101; Zn MeS- -74; Ca acetate -63) plus ddG vs Mg: Al -54/-102/-2/-32/0/-28/-43/+17 (acetate, MeS-, imid, HS-, MeNH2, CN-, Cl-, H2O), Zn +2/-111/+7/-47/+1/-20/-47/+31, Cu +42/-90/+3/-27/-2/-29/-26/+31, Ca -16/-77/+7/-31/+2/-3/-30/+14, Na +47/-51/+4/+22/-2/+101/-33/-20. Mutual information 1.46 of 2.58 bits. Processive reader (10 mM, 100-mer): Cu/Mg k_link 1e-6: error 2.3e-11, 6.3 yr; 1e-3: 4.1e-10, 3.1 yr; 1: 3.9e-7, 3.1 yr; 1e3: 3.9e-4; 270 K 8.7/7.6 d (errors 4.2e-10/9.9e-8); 300 K 1.3 d/3.4 h (2.7e-9/3.5e-8); release S-site/O-site 4.85 h/22.5 d (240 K), 5.2 min/3.5 h (270 K), 12.4 s/3.8 min (300 K). Ideal window 240 K: right letter -50.3 to -20.7, wrong >= 18.4 weaker (300 K -62.8 to -25.8, >= 23.0). Tether rebinding: k_tr = 1e6 3.1 yr; 1e3 4.3-15.2 yr; 1 s-1 1.2e3-1.2e4 yr; needs a ratchet. Architecture: covalent S/O strand, ions loaded from solution, S-Cu-S/O-Mg-O bridges, two-head adaptor reads a 2-site codon (4 codons).
+**Verdict.** Cu/Mg works on paper; Al, Zn, Ca fail; release of a finished product fails thermally (section 2.1).
+**Caveats.** ⚠️ UNRELIABLE: guessed/water-scaled exchange rates (section 2.1); ⚠️ INVALID: Cu(II)-MeS- +110 kJ/mol (C:Cu2:MeS-, donor-M distance 4.33 Å, thiolate left the metal; transcript only, the repo JSON nova/inorganic/readout/C_Cu2_MeS-.json carries the geometry; rule since then: flag any readout with donor-M distance > 3 Å as UNBOUND, never as a dG); ws3 Fe UKS run unfinished (Fe rows flagged i); MeS- + H2S pKa 10.3 vs 7 (⚠️ SUPERSEDED in ws10).
+
+### 6.6 Ligand-field redox lock (nova/ligandfield/NOTES.md, redox_lock.out; 3962ab08)
+
+**Question.** Can a redox-gated lability (inert M(III), labile M(II)) lock letters in place?
+**Method.** Marcus rate matching and lability contrast from aqueous potentials taken from memory (⚠️ UNRELIABLE, not computed).
+**Results.** Redox alone gives a nested code, not one-to-one; Marcus matching needs lambda <= 0.5 eV and letters >= 0.6 V apart (error 3.3e-4 at lambda 0.5, dE 0.6; 8.6e-3 at lambda 0.8); lability contrast Cr2+/Cr3+ 4.2e14 = 33.7 RT, Co(II)/Co(III) ammine 3.0e12 = 28.7 RT, Fe2+/Fe3+ 2.5e4 = 10.1 RT (13.8 RT needed; assumption_review_2 gives 31.5/27.9/10.2/8.5 for Cr/Co/Fe/Ru). Realistic alphabet binary (Cr -0.41 V, Co-ammine +0.10 V).
+**Open.** Site preference Cr(II) vs Co(II), N- vs S-thiocyanate by angular overlap (not done).
+
+### 6.7 Foldscreen (nova/foldscreen; ws1-fold, ws8-fold-b; main 3962ab08)
+
+**Question.** Does a backbone fold into sequence-dependent shapes (needed for catalysis)?
+**Method.** GFN-FF + ALPB basin hopping then metadynamics pipe2; letters a/p/b/s; families and mixed masks (section 3 and registry).
+**Results.** Stage-A scores, mixed-backbone balance (mixPA_BN_one: gap 48.1, 6/6 distinct, pairD 0.58, 2.8 sites/seq, 16 geometries in CH2Cl2); mixPA_BN_caps falsified (gap 101, 3 distinct, pairD 0.31); aminoalane weak (gap 4.4, pop300 0.46; maybe GFN-FF artefact); Zn-ion gaps 970 kJ/mol are metal-placement gaps; peptide in H2S gap 6.0. Convergence tests of 13-14 Dec: NBH = 60 replicate Jaccard 0.46 vs unrelated 0.42; NBH = 150 0.54 vs 0.57; L = 8 ens same 0.43 vs different 0.45; L = 12 0.48 vs 0.40; L = 20 0.35 vs 0.34; variants 0.51-0.52.
+**Verdict.** ⚠️ INVALID: all fold-diversity, pairD and robustness claims (replicates are as similar as unrelated sequences; positive control mPE fails, section 3). ⚠️ INVALID: CS2/ALPB runs; torn-off-atom urea/phosphonate rankings; aminoborane/CS2 560 kJ/mol gap (stale xtbopt).
+**Open.** site_md not run; pieces2 smoke-tested only (four 2-mers gather around Zn(NH3)2; separate pieces favoured by missing translational entropy, RT ln(1 M/c) ~ 17 kJ/mol at 1 mM, 300 K).
+
+### 6.8 Solvent screening and ranking (nova/screen; 3962ab08)
+
+**Question.** Which solvents satisfy the copy-cycle window, solubility and link survival?
+**Method.** Temperature-scaled windows RT ln(kT/h t); regular-solution estimates; reviews by sub-agents.
+**Results.** Windows (copy <= 1 day / discrimination RT / storage gap 13.8 RT in kJ/mol): 77 K 25/4.4/8.8; 94 K 31/5.4/10.8; 150 K 50/8.6/17.2; 200 K 67/11.5/22.9; 240 K 81/13.8/27.5; 300 K 102/17.2/34.4; 400 K 137/22.9/45.9; 700 K 243/40.2/80.3; 1000 K 349/57.4/114.7; 1500 K 529/86.0/172.1. Ranking (solvent_rerank_2.md, 9 Dec 20:30) in section 2.15/2.19: 1 warm pressurised water-poor NH3 280-330 K 6-20 bar; 2 NH3 + hydrocarbon wet-dry interface; 3 formamide 276-483 K; 4 chloride/chloroaluminate/polysulfide fluxes as gene medium; 5 nitrile phase; 6 liquid/sc CO2; 7 redox-locked metal sequences in thiocyanate melts or NH3-NH4SCN; 8 warm alkanes; 9 SO2; 10 silicate/carbonate melts (storage only); 11 H2SO4; 12 Titan 94 K; 13 H2S/liquid S; 14 fluoride melts/HF. Polarity is not required; H bonds are nothing special. Review (assumption_review.md, 18 rows): relative kinetic rule, concentration penalty +44 kJ/mol (298 K) / +35 (NH3 240 K) exceeds the barrier gap, product inhibition, habitat lifetime.
+**Caveats.** ⚠️ SUPERSEDED: inorganic_and_unusual.md absolute-bar verdicts (reopened by the relative rule); ⚠️ UNRELIABLE: physics.py values from memory.
+
+### 6.9 Cell models (nova/cellmodels; f316feb5, copycycle a4e1ddf7)
+
+**Question.** Do the cell-level requirements (copy cycle, constancy, RAF, evolvability) close?
+**Results.** Section 1.1 windows; A4 constancy (a/p/b/s set worst swap: N2 23 RT, CH4 19, C2H6 12, CO2 8, NH3 18, S8 9; fix sets NH3 {PMe3/Me2Se, NMe3, Me2O, tBu} 2.3 RT, round 2 {Me2S, MeOtBu, cyclopentyl, Me2NEt} 0.3 RT (-8.7, -8.3, -8.2, -8.9 kJ/mol; realistic 1-2 RT given SMD error 2-4)); A3 RAF self-sustaining once ~1.1-1.9 catalysed reactions per molecule (random function ~1e-11, Keefe and Szostak); network scenarios S1 8 proteins/6 essential 1,040/1,680/3,280 letters (60/100/200-residue proteins), S2 12/8 1,520/2,480/4,880, S3 18/14 2,320/3,760/7,360, S4 79/55 9,640/15,960/31,760; translation reader needs 10-12 kJ/mol vs 21-26 for copying; chirality: phosphoramidate stereogenic, B-N/sulfamide/symmetric phosphazene achiral, selectivity 18-28 kJ/mol; adapt.py 300-5,700 generations: NH3 240 K ligation <= 59-74, decay >= 103-118; proofreading halves ddG (22-26 -> 11-13) raising drive 32-40 -> 48-58. CELL_GUIDELINES.md rules A1-A12.
+**Caveats.** ⚠️ SUPERSEDED: early E_coh fit 0.362 E_int + 23.5, rms-1.4 3-polymer check, CO2-derived l12 0.16 (section 1.2/1.4); ⚠️ RETRACTED: "S8 hopeless".
+
+### 6.10 Barrier workstreams not covered elsewhere (acn, ws6/ws2/ws9)
+
+See section 2.1 (NH3 barriers), 2.2 (HF), 2.6 (S8). Sulfur-ring reference reactions (ws9 sref.py): GFN2 + ALPB(CS2) at 400/500 K, DFT B3LYP-D3BJ/TZVP//GFN2; GFN2 phosphazene metathesis +54.6/+49.3 vs DFT -33.5/-38.8 kJ/mol (⚠️ SUPERSEDED, wrong sign).
+
+---
+
+## 7. Literature comparison
+
+**Source.** The user's literature synthesis (life-requirements-analysis.md, uploaded 13 Dec; transcript only) and nova/lit/MIT_solvents.md, nova/CELL_GUIDELINES.md (3962ab08).
+
+| theme | literature position | what Nova computed | gap/status |
+|---|---|---|---|
+| disequilibrium | Benner 2017, Bartlett and Wong 2020, England 2013, McKay 2014: life needs a free-energy gradient; England bound beta<Q> >= 2 n ln(n tau_hyd/tau_div) - dS (RNA ~7, DNA ~16, reaction ~10 kcal/mol) | currency IM2 -50.4, PP3 -29.5, SS1 -26.4 kJ/mol; A8 floor 10-30 kJ/mol/link | barriers for currency not run |
+| fluid medium | Bains 2004: rate ~ T/eta; liquid N2 ~0.35, liquid CH4 ~0.76 of water | cold liquids only for dative/apolar designs, copy windows 8.8-30 kJ/mol | solubility fails for most backbones |
+| RAF/ACN | Hordijk and Steel 2018: RAF at ~1-2 catalysed reactions per molecule; Blokhuis, Lacoste and Nghe 2020 | A3 raf 1.1-1.9; acn g4h9 network 47 amidine-carried cores, barriers 129-151 kJ/mol | cold NH3 too slow, warm needed |
+| heritable constancy | Benner polyelectrolyte theory; Hoshika 2019 hachimoji; Arangundy-Franklin 2019 uncharged backbone (Sp only; Km up to 100x worse); Petkowski/Seager PNA in H2SO4 (< 28.6% degraded in >= 14 d) | A4 constancy 0.2-2.3 RT after fixes; non-H-bond codes binary | no multi-letter non-H-bond code |
+| error threshold | Szathmary 2006, Jeancolas 2020: relaxed ~7000-8000 nt at q = 0.999 | sim 2 codes 1e-11 error | |
+| robustness | Wagner 2008 | A7 24-mutant scan (planned, not in repo) | |
+| four controls | Ruiz-Mirazo 2017 | CELL_GUIDELINES A1-A12 | compartment A9 not simulated |
+| MIT solvent argument | Bains/Petkowski/Seager 2024 (arXiv:2401.07296): only protonating solvents fulfil all requirements; liquid CO2 the non-protonating exception; H2SO4 kinetics DB (Life 11:400 2021: 286 studies, 130 groups); amino acids stable in D2SO4 (Astrobiology 24:386); nucleobases 1 yr stable (Life 14:538); Life 10:84 silicon in NH3 aggressive ammonolysis, "not studied"; cryosolvent solubility ppt-ppm | NH3 solvolysis column (section 2.1); cold solubility fails for polar, passes for A5/A2/A3 | ⚠️ their per-solvent verdicts for NH3/H2S/SO2/HF NOT verified (PDF unreadable); Bains 2004 not fully read |
+
+Gaps the user's document named and Nova's position: no worked non-aqueous genetic polymer with function (Nova: none yet); energy currencies hand-waved (Nova: computed thermodynamics, no barriers); compartment unresolved (Nova: not simulated). The user's request to compare against Non-Aqueous Astrobiology (Bains, Petkowski, Seager) on 11 Dec was not answered in the transcript (usage limit message). The assistant's 14 Dec answer (transcript only): covered by running jobs A1, A5, part of A6, the MIT argument; partly A2 (solubility/density, no diffusion) and A7; not worked on then A3, A4, rest of A6, A8-A12 (A3, A4, A6, A8 then became cellmodels).
+
+---
+
+## 8. Molecule registry
+
+Columns as requested. Formulas are computed with RDKit from the SMILES shown; polymer repeat units use * and R = side group. "structure not found in files" means no SMILES or coordinates were located. Foldscreen families are built by `foldscreen.build(fam, seq)` (letters a isobutyl, p cyanomethyl, b 4-methylimidazol-4-yl-methyl, s mercaptomethyl). A5 "nBu-phosphazene" is *-[N=P(CH2CH2CH2CH3)(R)]-* with R = CH2SMe, CH2CN, 2-furyl, isobutyl in the 4-mer. Metal and melt entries have no SMILES; ws0 melt boxes are MD boxes of ions. Formamide/other solvents are given as the neat molecule.
+
+| code | name | formula | SMILES | structure | source |
+|---|---|---|---|---|---|
+| A1 | siloxane 4-mer (apolar backbone, cold-liquid screen) | C18H37NO5SSi4 | C[Si](C)(CSC)O[Si](C)(CC#N)O[Si](C)(c1ccco1)O[Si](C)(CC(C)C)OC | *[Si](C)(R)O* : [Si](CH3)(R)-O repeat; 4 residues R = CH2SMe, CH2CN, 2-furyl, isobutyl; CH3 end caps; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A2 | carbosilane 4-mer (apolar backbone, cold-liquid screen) | C22H45NOSSi4 | C[Si](C)(CSC)C[Si](C)(CC#N)C[Si](C)(c1ccco1)C[Si](C)(CC(C)C)CC | [Si](CH3)(R)-CH2 repeat; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A3 | polysilane 4-mer (apolar backbone, cold-liquid screen) | C18H37NOSSi4 | C[Si](C)(CSC)[Si](C)(CC#N)[Si](C)(c1ccco1)[Si](C)(CC(C)C)C | [Si](CH3)(R) repeat, Si-Si bonded; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A4 | vinyl polymer 4-mer (apolar backbone, cold-liquid screen) | C22H37NOS | CCC(CSC)CC(CC#N)CC(c1ccco1)CC(CC(C)C)C | CH2-CH(R) repeat; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A5 | n-butyl phosphazene 4-mer (apolar backbone, cold-liquid screen) | C30H61N5OP4S | CP(CCCC)(CSC)=NP(CCCC)(CC#N)=NP(CCCC)(c1ccco1)=NP(CCCC)(CC(C)C)=NC | [N=P(nBu)(R)] repeat, i.e. *-[N=P(CH2CH2CH2CH3)(R)]-*; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A6 | phosphinoborane (ionic-drawn) 4-mer (apolar backbone, cold-liquid screen) | C18H45B4NOP4S | C[P+](C)(CSC)[BH2-][P+](C)(CC#N)[BH2-][P+](C)(c1ccco1)[BH2-][P+](C)(CC(C)C)[BH2-]C | [P+](CH3)(R)-[BH2-] repeat; methyl-capped 4-mer | ws5-cryo nova/cryo5/common.py APOLAR |
+| A5 repeat | A5 repeat unit | C4H9NP + R | *N=P(CCCC)(R)* | N=P(nBu)(R) unit, R generic shown as CH3 here | derived from common.py APOLAR |
+| mono:peptide | peptide monomer unit with end caps (letter a = isobutyl) | C8H17NO | CNC(CC(C)C)C(C)=O | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:peptide | peptide tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H33N7O4S | CNC(CC(C)C)C(=O)NC(CC#N)C(=O)NC(Cc1c[nH]cn1)C(=O)NC(CS)C(C)=O | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:aminoborane | aminoborane monomer unit with end caps (letter a = isobutyl) | C6H18BN | C[BH2-][NH+](C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:aminoborane | aminoborane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C13H37B4N7S | C[BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+](C)CC(C)C)CC#N)Cc1c[nH]cn1)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:phosphazene | phosphazene monomer unit with end caps (letter a = isobutyl) | C7H18NP | CN=P(C)(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:phosphazene | phosphazene tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H37N7P4S | CN=P(C)(CC(C)C)N=P(C)(CC#N)N=P(C)(Cc1c[nH]cn1)N=P(C)(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:phosphoramidate | phosphoramidate monomer unit with end caps (letter a = isobutyl) | C7H18NO2P | CCOP(=O)(CC(C)C)NC | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:phosphoramidate | phosphoramidate tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H37N7O8P4S | CCOP(=O)(CS)NCOP(=O)(Cc1c[nH]cn1)NCOP(=O)(CC#N)NCOP(=O)(CC(C)C)NC | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:sulfamide | sulfamide monomer unit with end caps (letter a = isobutyl) | C7H18N2O2S | CNS(=O)(=O)NC(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:sulfamide | sulfamide tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H37N11O8S5 | CNS(=O)(=O)NC(CC(C)C)NS(=O)(=O)NC(CC#N)NS(=O)(=O)NC(Cc1c[nH]cn1)NS(=O)(=O)NC(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:thiazyl_phos | thiazyl_phos monomer unit with end caps (letter a = isobutyl) | C8H21N2OPS | CN=S(C)(=O)N=P(C)(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:thiazyl_phos | thiazyl_phos tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H49N11O4P4S5 | CN=S(C)(=O)N=P(C)(CC(C)C)N=S(C)(=O)N=P(C)(CC#N)N=S(C)(=O)N=P(C)(Cc1c[nH]cn1)N=S(C)(=O)N=P(C)(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:phosphazane_borane | phosphazane_borane monomer unit with end caps (letter a = isobutyl) | C7H22BN2P | C[BH2-][NH2+]P(C)(CC(C)C)=NC | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:phosphazane_borane | phosphazane_borane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H53B4N11P4S | C[BH2-][NH2+]P(C)(CS)=N[BH2-][NH2+]P(C)(Cc1c[nH]cn1)=N[BH2-][NH2+]P(C)(CC#N)=N[BH2-][NH2+]P(C)(CC(C)C)=NC | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:silazane | silazane monomer unit with end caps (letter a = isobutyl) | C9H25NSi2 | CC(C)C[Si](C)(C)N[Si](C)(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:silazane | silazane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C19H47N7SSi5 | CC(C)C[Si](C)(N[Si](C)(C)C)N[Si](C)(CC#N)N[Si](C)(Cc1c[nH]cn1)N[Si](C)(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:siloxane | siloxane monomer unit with end caps (letter a = isobutyl) | C9H24OSi2 | CC(C)C[Si](C)(C)O[Si](C)(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:siloxane | siloxane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C19H43N3O4SSi5 | CC(C)C[Si](C)(O[Si](C)(C)C)O[Si](C)(CC#N)O[Si](C)(Cc1c[nH]cn1)O[Si](C)(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:silane | silane monomer unit with end caps (letter a = isobutyl) | C7H18Si | CC(C)C[Si](C)(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:silane | silane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H37N3SSi4 | CC(C)C[Si](C)(C)[Si](C)(CC#N)[Si](C)(Cc1c[nH]cn1)[Si](C)(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:carbosilane | carbosilane monomer unit with end caps (letter a = isobutyl) | C8H20Si | CC[Si](C)(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:carbosilane | carbosilane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H45N3SSi4 | CC[Si](C)(CS)C[Si](C)(Cc1c[nH]cn1)C[Si](C)(CC#N)C[Si](C)(C)CC(C)C | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:aminoalane | aminoalane monomer unit with end caps (letter a = isobutyl) | C6H18AlN | [CH3][AlH2-][NH+](C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:aminoalane | aminoalane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C13H37Al4N7S | [CH3][AlH2-][NH+](CS)[AlH2-][NH+](Cc1c[nH]cn1)[AlH2-][NH+](CC#N)[AlH2-][NH+](C)CC(C)C | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:phosphonate | phosphonate monomer unit with end caps (letter a = isobutyl) | C8H19O3P | CCCOP(=O)(CC(C)C)OC | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:phosphonate | phosphonate tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H41N3O12P4S | CCCOP(=O)(CS)OCCOP(=O)(Cc1c[nH]cn1)OCCOP(=O)(CC#N)OCCOP(=O)(CC(C)C)OC | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:boronate | boronate monomer unit with end caps (letter a = isobutyl) | C8H19BO2 | CCCOB(CC(C)C)OC | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:boronate | boronate tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H41B4N3O8S | CCCOB(CS)OCCOB(Cc1c[nH]cn1)OCCOB(CC#N)OCCOB(CC(C)C)OC | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:borosiloxane | borosiloxane monomer unit with end caps (letter a = isobutyl) | C10H27BO2Si2 | CB(C)O[Si](C)(CC(C)C)O[Si](C)(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:borosiloxane | borosiloxane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C23H55B4N3O8SSi5 | CB(C)O[Si](C)(CS)OB(C)O[Si](C)(Cc1c[nH]cn1)OB(C)O[Si](C)(CC#N)OB(C)O[Si](C)(CC(C)C)O[Si](C)(C)C | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:amidine | amidine monomer unit with end caps (letter a = isobutyl) | C8H18N2 | CNCC(C)=NCC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:amidine | amidine tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H37N11S | CNCC(=NCC(C)C)NCC(=NCC#N)NCC(=NCc1c[nH]cn1)NCC(C)=NCS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:urea | urea monomer unit with end caps (letter a = isobutyl) | C8H18N2O | CNC(CC(C)C)NC(C)=O | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:urea | urea tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H37N11O4S | CNC(CC(C)C)NC(=O)NC(CC#N)NC(=O)NC(Cc1c[nH]cn1)NC(=O)NC(CS)NC(C)=O | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:peptoid | peptoid monomer unit with end caps (letter a = isobutyl) | C8H17NO | CC(=O)CN(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:peptoid | peptoid tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H33N7O4S | CC(=O)CN(CS)C(=O)CN(Cc1c[nH]cn1)C(=O)CN(CC#N)C(=O)CN(C)CC(C)C | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:isocyanide | isocyanide monomer unit with end caps (letter a = isobutyl) | C7H15N | CC(C)=NCC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:isocyanide | isocyanide tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H25N7S | CC(=NCC(C)C)C(=NCC#N)C(=NCc1c[nH]cn1)C(C)=NCS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:germane | germane monomer unit with end caps (letter a = isobutyl) | C7H18Ge | CC(C)[CH2][Ge]([CH3])([CH3])[CH3] | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:germane | germane tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C17H37Ge4N3S | CC(C)[CH2][Ge]([CH3])([CH3])[Ge]([CH3])([CH2]C#N)[Ge]([CH3])([CH2]c1c[nH]cn1)[Ge]([CH3])([CH3])[CH2]S | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:vinyl | vinyl monomer unit with end caps (letter a = isobutyl) | C8H18 | CCC(C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:vinyl | vinyl tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H37N3S | CCC(CC(C)C)CC(CC#N)CC(Cc1c[nH]cn1)CC(C)CS | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:ester | ester monomer unit with end caps (letter a = isobutyl) | C8H16O2 | COC(CC(C)C)C(C)=O | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:ester | ester tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H29N3O8S | COC(CC(C)C)C(=O)OC(CC#N)C(=O)OC(Cc1c[nH]cn1)C(=O)OC(CS)C(C)=O | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:thioether | thioether monomer unit with end caps (letter a = isobutyl) | C8H18S | CCC(CC(C)C)SC | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:thioether | thioether tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H37N3S5 | CCC(CS)SCC(Cc1c[nH]cn1)SCC(CC#N)SCC(CC(C)C)SC | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| mono:aminoborane_C2 | aminoborane_C2 monomer unit with end caps (letter a = isobutyl) | C8H22BN | CCC[BH2-][NH+](C)CC(C)C | one residue, letter a | ws1/ws5 nova/foldscreen/foldscreen.py FAM + build() |
+| tet:aminoborane_C2 | aminoborane_C2 tetramer, letters a p b s (isobutyl, cyanomethyl, 4-methylimidazolyl, mercaptomethyl) | C21H53B4N7S | CCC[BH2-][NH+](CS)CC[BH2-][NH+](CC[BH2-][NH+](CC#N)CC[BH2-][NH+](C)CC(C)C)Cc1c[nH]cn1 | 4 residues apbs, capped | ws1/ws5 foldscreen.py build() |
+| 8-mer absbspaa phosphoramidate | phosphoramidate 8-mer | C34H75N13O16P8S2 | CCOP(=O)(CC(C)C)NCOP(=O)(CC(C)C)NCOP(=O)(CC#N)NCOP(=O)(CS)NCOP(=O)(Cc1c[nH]cn1)NCOP(=O)(CS)NCOP(=O)(Cc1c[nH]cn1)NCOP(=O)(CC(C)C)NC | 8 residues, letters absbspaa | foldscreen.py build() |
+| 8-mer absbspaa aminoborane | aminoborane 8-mer | C26H75B8N13S2 | C[BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+](C)CC(C)C)Cc1c[nH]cn1)CS)Cc1c[nH]cn1)CS)CC#N)CC(C)C)CC(C)C | 8 residues, letters absbspaa | foldscreen.py build() |
+| 8-mer absbspaa phosphazene | phosphazene 8-mer | C34H75N13P8S2 | CN=P(C)(CC(C)C)N=P(C)(Cc1c[nH]cn1)N=P(C)(CS)N=P(C)(Cc1c[nH]cn1)N=P(C)(CS)N=P(C)(CC#N)N=P(C)(CC(C)C)N=P(C)(C)CC(C)C | 8 residues, letters absbspaa | foldscreen.py build() |
+| 8-mer absbspaa sulfamide | sulfamide 8-mer | C34H75N21O16S10 | CNS(=O)(=O)NC(CC(C)C)NS(=O)(=O)NC(Cc1c[nH]cn1)NS(=O)(=O)NC(CS)NS(=O)(=O)NC(Cc1c[nH]cn1)NS(=O)(=O)NC(CS)NS(=O)(=O)NC(CC#N)NS(=O)(=O)NC(CC(C)C)NS(=O)(=O)NC(C)CC(C)C | 8 residues, letters absbspaa | foldscreen.py build() |
+| 8-mer absbspaa thiazyl_phos | thiazyl_phos 8-mer | C42H99N21O8P8S10 | CN=S(C)(=O)N=P(C)(CC(C)C)N=S(C)(=O)N=P(C)(Cc1c[nH]cn1)N=S(C)(=O)N=P(C)(CS)N=S(C)(=O)N=P(C)(Cc1c[nH]cn1)N=S(C)(=O)N=P(C)(CS)N=S(C)(=O)N=P(C)(CC#N)N=S(C)(=O)N=P(C)(CC(C)C)N=S(C)(=O)N=P(C)(C)CC(C)C | 8 residues, letters absbspaa | foldscreen.py build() |
+| 8-mer absbspaa phosphazane_borane | phosphazane_borane 8-mer | C34H107B8N21P8S2 | C[BH2-][NH2+]P(C)(CC(C)C)=N[BH2-][NH2+]P(C)(CC(C)C)=N[BH2-][NH2+]P(C)(CC#N)=N[BH2-][NH2+]P(C)(CS)=N[BH2-][NH2+]P(C)(Cc1c[nH]cn1)=N[BH2-][NH2+]P(C)(CS)=N[BH2-][NH2+]P(C)(Cc1c[nH]cn1)=N[BH2-][NH2+]P(C)(CC(C)C)=NC | 8 residues, letters absbspaa | foldscreen.py build() |
+| mixPA_BN_one tet | phosphoramidate/aminoborane mixed tetramer (mask BBBABBBB: mostly aminoborane, one phosphoramidate) | C14H37B3N7O2PS | CCOP(=O)(CS)N[BH2-][NH+]([BH2-][NH+]([BH2-][NH+](C)CC(C)C)CC#N)Cc1c[nH]cn1 | mixed backbone, 4 residues | foldscreen.py |
+| mixPA_BN_one mono | mixPA_BN_one monomer | C6H18BN | C[BH2-][NH+](C)CC(C)C | monomer built = an aminoborane unit (mask position 1 = B) | foldscreen.py |
+| mixPA_BN_one 8-mer | mixPA_BN_one 8-mer | C27H75B7N13O2PS2 | C[BH2-][NH+]([BH2-][NH+]([BH2-][NH+]([BH2-][NH+](CS)COP(=O)(Cc1c[nH]cn1)N[BH2-][NH+]([BH2-][NH+]([BH2-][NH+](C)CC(C)C)Cc1c[nH]cn1)CS)CC#N)CC(C)C)CC(C)C | 8 residues, one phosphoramidate in the mask | foldscreen.py |
+| peptide repeat | amide chain repeat | per unit (formula depends on R) | *NC(R)C(=O)* | N-CH(R)-C(=O); R letter ; R = side group (letter) | derived from foldscreen.py FAM |
+| aminoborane repeat | aminoborane repeat | per unit (formula depends on R) | *[NH+](R)[BH2-]* | [NH+](R)-[BH2-] ; R = side group (letter) | derived from foldscreen.py FAM |
+| phosphazene repeat | phosphazene repeat | per unit (formula depends on R) | *N=P(C)(R)* | N=P(CH3)(R) ; R = side group (letter) | derived from foldscreen.py FAM |
+| phosphoramidate repeat | phosphoramidate repeat | per unit (formula depends on R) | *NP(=O)(R)OC* | N-P(=O)(R)-O-CH2 ; R = side group (letter) | derived from foldscreen.py FAM |
+| sulfamide repeat | sulfamide repeat | per unit (formula depends on R) | *NS(=O)(=O)NC(R)* | N-S(=O)2-N-CH(R) ; R = side group (letter) | derived from foldscreen.py FAM |
+| thiazyl_phos repeat | thiazyl phosphazene repeat | per unit (formula depends on R) | *N=S(C)(=O)N=P(C)(R)* | N=S(CH3)(=O)-N=P(CH3)(R) ; R = side group (letter) | derived from foldscreen.py FAM |
+| phosphazane_borane repeat | phosphazane-borane repeat | per unit (formula depends on R) | *[BH2-][NH2+]P(C)(R)=N* | [BH2-][NH2+]-P(CH3)(R)=N ; R = side group (letter) | derived from foldscreen.py FAM |
+| a (isobutyl) | isobutane / isobutyl letter | C4H10 | CC(C)C | apolar letter; side group CH2CH(CH3)2 on backbone | foldscreen.py / cryo5 common.py LETTERS |
+| p (cyanomethyl) | acetonitrile / cyanomethyl letter | C2H3N | CC#N | polar nitrile letter CH2C#N | same |
+| b (imidazolylmethyl) | 4-methylimidazole / imidazolylmethyl letter | C4H6N2 | Cc1c[nH]cn1 | basic NH/N letter | same |
+| s (mercaptomethyl) | methanethiol / mercaptomethyl letter | CH4S | CS | thiol letter CH2SH | same |
+| 2-furyl | furan | C4H4O | c1ccoc1 | aromatic letter in A1-A6 | cryo5 common.py _R |
+| CH2SMe | dimethyl sulfide | C2H6S | CSC | thioether letter in A1-A6 | cryo5 common.py _R |
+| thiadiazole | 1,2,5-thiadiazole | C2H2N2S | c1cnsn1 | non-H-bond letter | nova/nonhb/nonhb_letters.py |
+| BrCN | cyanogen bromide | CBrN | BrC#N | sigma-hole acceptor | nonhb_letters.py |
+| PCl3 | phosphorus trichloride | Cl3P | ClP(Cl)Cl |  | nonhb_letters.py |
+| TCNE | tetracyanoethylene | C6N4 | N#CC(C#N)=C(C#N)C#N | pi acceptor | nonhb_letters.py |
+| triazine | 1,3,5-triazine | C3H3N3 | c1ncncn1 |  | nonhb_letters.py |
+| benzene | benzene | C6H6 | c1ccccc1 |  | nonhb_letters.py / cryo5 CALIB |
+| thiophene | thiophene | C4H4S | c1ccsc1 |  | nonhb_letters.py |
+| NMe3 | trimethylamine | C3H9N | CN(C)C | donor | nonhb_letters.py |
+| pyridine | pyridine | C5H5N | c1ccncc1 |  | nonhb_letters.py |
+| C6F6 | hexafluorobenzene | C6F6 | Fc1c(F)c(F)c(F)c(F)c1F |  | nonhb_letters.py |
+| SO2 | sulfur dioxide | O2S | O=S=O | also solvent | nonhb_letters.py |
+| ethane | ethane (contact-exchange reference S and solvent) | C2H6 | CC |  | nonhb_letters.py / solvent |
+| toluene | toluene | C7H8 | Cc1ccccc1 | shape letter | titan/shape_letters.json |
+| cyclohexane | cyclohexane | C6H12 | C1CCCCC1 | shape letter | titan/shape_letters.json |
+| n-hexane | n-hexane | C6H14 | CCCCCC | shape letter / calibrant | titan/shape_letters.json |
+| neohexane | 2,2-dimethylbutane | C6H14 | CC(C)(C)CC | shape letter | titan/shape_letters.json |
+| cyanoacetylene | cyanoacetylene | C3HN | C#CC#N | shape letter; self-pairing -5.3 kJ/mol | titan/shape_letters.json |
+| amide link model | N-methylacetamide | C3H7NO | CC(=O)NC | solvolysis model | nova/solvolysis/reactions.py |
+| aminoborane link model | N-methyl dimethylaminoborane | C3H10BN | CB(C)NC | solvolysis model | reactions.py |
+| phosphoramidate link model | dimethyl N-methylphosphoramidate | C3H10NO3P | COP(=O)(OC)NC | solvolysis model | reactions.py |
+| phosphazene link model | trimethoxy N-methyl phosphorimidate | C4H12NO3P | COP(OC)(OC)=NC | solvolysis model | reactions.py |
+| PA1 | phosphoramidate P-N link model | C3H10NO2P | CP(=O)(OC)NC | link + TS model (amm_PA1) | ws6 acn/barrier.py |
+| BN2 | aminoborane dimer link model | C2H14B2N2 | C[NH2+][BH2-][NH+](C)[BH3-] | amm_BN2 | ws6 barrier.py |
+| PN1 | phosphazene P=N-P model | C6H18N2P2 | CP(C)(C)=NP(C)(C)=NC | amm_PN1 | ws6 barrier.py |
+| SA1 | sulfamide S-N model | C2H8N2O2S | CNS(=O)(=O)NC | amm_SA1 (S-N shuttle 252 kJ/mol) | ws6 barrier.py |
+| BN1 | methylamine borane (protonated drawing) | CH8BN | C[NH2+][BH3-] | B-N link model | ws4 switch2/energy.py |
+| BN3 | aminoborane C[NH+]=[BH2-] | CH6BN | C[NH+]=[BH2-] |  | ws4 energy.py |
+| BN5 |  | C2H10BNO | C[NH2+][BH2-]OC |  | ws4 energy.py |
+| BN6 |  | C2H10BNS | C[NH2+][BH2-]SC |  | ws4 energy.py |
+| IM2 | N-sulfonyl imidazole (+ MeNH2 -> sulfamide, -50.4 kJ/mol) | C4H7N3O2S | CNS(=O)(=O)n1ccnc1 | energy currency; product CNS(=O)(=O)NC + imidazole | ws4 energy.py REACT |
+| IM4 | sulfamoyl fluoride | CH4FNO2S | CNS(=O)(=O)F | currency candidate | ws4 energy.py |
+| PP3 | phosphoryl imidazolide (-29.5) | C5H9N2O2P | COP(C)(=O)n1ccnc1 | product CNP(C)(=O)OC + imidazole | ws4 energy.py |
+| PP1 | phosphoryl anhydride | C4H12O5P2 | COP(C)(=O)OP(C)(=O)OC |  | ws4 energy.py |
+| PP4 | acyl phosphate | C4H9O4P | CC(=O)OP(C)(=O)OC |  | ws4 energy.py |
+| IM1 |  | C4H10NO3P | CC(=N)OP(C)(=O)OC |  | ws4 energy.py |
+| IM3 |  | C3H9N3O2S | CC(N)=NS(=O)(=O)NC |  | ws4 energy.py |
+| SS1 | pyridyl disulfide (+ thiol; -26.4 +-10) | C6H7NS2 | CSSc1ccccn1 | product CSSC + pyridine-2-thione S=c1cccc[nH]1 | ws4 energy.py |
+| SS2 | dimethyl trisulfide | C2H6S3 | CSSSC |  | ws4 energy.py |
+| SS3 | thiosulfonate | C2H6O2S2 | CS(=O)(=O)SC |  | ws4 energy.py |
+| MeSSMe | dimethyl disulfide | C2H6S2 | CSSC |  | ws4 / ws9 |
+| MePHO | methyl methylphosphinate | C2H7O2P | CO[PH](C)=O |  | ws4 energy.py CU |
+| MePN |  | C3H10NO2P | CNP(C)(=O)OC |  | ws4 energy.py CU |
+| HF_PA1_shuttle (nucleophile F + CP(=O)(OC)NC) | HF shuttle TS model P-N (198 kJ/mol INVALID) | C3H10NO2P | CP(=O)(OC)NC | reactants F-H + phosphoramidate; subst:[P:1][N:2]C | ws2 solv2/ts2/barrier.py |
+| HF_PAO_shuttle | HF shuttle TS P-O-C | C3H10NO2P | CP(=O)(NC)OC | subst:[P:1][O:2]C | ws2 barrier.py |
+| HF_BN_shuttle | HF shuttle TS B-N | C3H10BN | CNB(C)C | subst:[B:1][N:2]C | ws2 barrier.py |
+| HF | hydrogen fluoride | HF | F | solvent / nucleophile | ws2 |
+| BMe3 | trimethylborane | C3H9B | CB(C)C | Lewis acid | nova/codes/dative.py |
+| AlMe3 | trimethylaluminium | C3H9Al | C[Al](C)C | Lewis acid | dative.py |
+| PMe3 | trimethylphosphine | C3H9P | CP(C)C | Lewis base | dative.py / sref.py |
+| lutidine | 2,6-lutidine | C7H9N | Cc1cccc(C)n1 | hindered base | dative.py |
+| Me2O | dimethyl ether | C2H6O | COC | Lewis base | dative.py |
+| BMe3.NMe3 | adduct | C6H18BN | C[B-](C)(C)[N+](C)(C)C | dative pair | dative.py |
+| NEt3 | triethylamine | C6H15N | CCN(CC)CC |  | ws7 cold/dative_bulky.py |
+| quin | quinuclidine | C7H13N | C1CN2CCC1CC2 |  | ws7 dative_bulky.py |
+| 2pic | 2-picoline | C6H7N | Cc1ccccn1 |  | ws7 dative_bulky.py |
+| PEt3 | triethylphosphine | C6H15P | CCP(CC)CC |  | ws7 |
+| BEt3 | triethylborane | C6H15B | CCB(CC)CC |  | ws7 |
+| THF | tetrahydrofuran | C4H8O | C1CCOC1 |  | ws7 |
+| THT | tetrahydrothiophene | C4H8S | C1CCSC1 |  | ws7 |
+| dmap | 4-dimethylaminopyridine | C7H10N2 | CN(C)c1ccncc1 |  | ws7 |
+| BCl3 | boron trichloride | BCl3 | ClB(Cl)Cl |  | ws7 |
+| AlEt3 | triethylaluminium | C6H15Al | CC[Al](CC)CC |  | ws7 |
+| GaEt3 | triethylgallium | C6H15Ga | CC[Ga](CC)CC |  | ws7 |
+| NEt3-BMe3 | adduct | C9H24BN | CC[N+](CC)(CC)[B-](C)(C)C |  | ws7 |
+| THF-BH3 | adduct | C4H11BO | [BH3-][O+]1CCCC1 |  | ws7 |
+| MeCN-BCl3 | adduct | C2H3BCl3N | CC#[N+][B-](Cl)(Cl)Cl |  | ws7 |
+| Al2Me6 | trimethylaluminium dimer (methyl-bridged, D2h, hand-built) | n/a | structure not found in files | Al2(CH3)6, two bridging CH3 | ws7 dative_bulky.py (coordinates, no SMILES) |
+| S8 | cyclo-octasulfur | S8 | S1SSSSSSS1 | solvent; ring | ws9 sulfur/sref.py |
+| Me3PS | trimethylphosphine sulfide | C3H9PS | CP(C)(C)=S |  | sref.py |
+| P(OMe)3 | trimethyl phosphite | C3H9O3P | COP(OC)OC |  | sref.py |
+| (MeO)3PS |  | C3H9O3PS | COP(=S)(OC)OC |  | sref.py |
+| P(NMe2)3 | tris(dimethylamino)phosphine | C6H18N3P | CN(C)P(N(C)C)N(C)C |  | sref.py |
+| (Me2N)3PS |  | C6H18N3PS | CN(C)P(=S)(N(C)C)N(C)C |  | sref.py |
+| H3B.NMe3 | trimethylamine borane | C3H12BN | [BH3-][N+](C)(C)C |  | sref.py |
+| H2B(SH).NMe3 |  | C3H12BNS | S[BH2-][N+](C)(C)C |  | sref.py |
+| H2B=NMe2 | aminoborane monomer | C2H8BN | [BH2-]=[N+](C)C |  | sref.py |
+| Me2NH | dimethylamine | C2H7N | CNC |  | sref.py |
+| Me2NSSNMe2 |  | C4H12N2S2 | CN(C)SSN(C)C |  | sref.py |
+| MeSSSMe |  | C2H6S3 | CSSSC |  | sref.py |
+| Me3P=NMe | N-methyl trimethylphosphinimine | C4H12NP | CN=P(C)(C)C | P=N model | sref.py |
+| Me2P(O)NMe2 |  | C4H12NOP | CN(C)P(C)(C)=O | P-N model | sref.py |
+| Me2P(O)NHMe |  | C3H10NOP | CNP(C)(C)=O |  | sref.py |
+| Me3N | trimethylamine | C3H9N | CN(C)C |  | sref.py |
+| Me2S | dimethyl sulfide | C2H6S | CSC |  | sref.py |
+| MeSCN | methyl thiocyanate | C2H3NS | CSC#N |  | sref.py |
+| MeS. | methylthiyl radical | CH3S | C[S] | 1 unpaired e | sref.py |
+| S8chain | triplet S8 open chain | S8 | [S]SSSSSS[S] | 2 unpaired e | sref.py |
+| B1..B9 TS models | S8 TS models; B1 phosphazene N + S8: CP(C)(C)=[N:1]C + S8; B3 COP(=O)(OC)[NH:1]C + S8 | n/a | structure not found in files | see ws9 sulfur/ts.py | ws9 ts.py |
+| Mg2+ (CN6) | magnesium(II), six-coordinate | n/a | structure not found in files | Mg, +2; ligands exchange acetate/MeS-/imidazole/HS-/MeNH2/CN-/Cl-/H2O/NH3; Mg-L 2.15 A | main nova/readout.py, ws3 |
+| Al3+ (CN6) | aluminium(III) | n/a | structure not found in files | Al +3, CN6, 1.95 A | readout.py |
+| Zn2+ (CN4) | zinc(II) | n/a | structure not found in files | Zn +2, CN4, 2.05 A | readout.py |
+| Cu+ (CN2) | copper(I) | n/a | structure not found in files | Cu +1, CN2, 1.95 A | readout.py |
+| Cu2+ (CN4, d9) | copper(II) | n/a | structure not found in files | Cu +2, CN4, 1.98 A | readout.py |
+| Ca2+ (CN6/7) | calcium(II) | n/a | structure not found in files | Ca +2, CN6 2.45 A (CN7 found for acetate) | readout.py |
+| Na+ (CN6) | sodium(I) | n/a | structure not found in files | Na +1, CN6, 2.45 A | readout.py |
+| Fe2+ (high spin) | iron(II) | n/a | structure not found in files | Fe +2 high spin UKS; unfinished | readout.py |
+| Cr(II)/Cr(III), Co(II)/Co(III) ammines | ligand-field redox-lock letters | n/a | structure not found in files | Cr and Co in NH3 octahedra; E -0.41 V (Cr), +0.10 V (Co-ammine) | nova/ligandfield/NOTES.md |
+| acetate | acetate | C2H3O2- | CC(=O)[O-] | anionic letter | readout.py |
+| MeS- | methanethiolate | CH3S- | C[S-] |  | readout.py |
+| imidazole | imidazole | C3H4N2 | c1c[nH]cn1 |  | readout.py |
+| HS- | hydrosulfide | HS- | [SH-] |  | readout.py |
+| MeNH2 | methylamine | CH5N | CN |  | readout.py |
+| CN- | cyanide | CN- | [C-]#N |  | readout.py |
+| Cl- | chloride | Cl- | [Cl-] |  | readout.py |
+| NaAlCl4 melt | sodium tetrachloroaluminate | n/a | structure not found in files | Na+ AlCl4-, 7 units, 450 K, GFN2 MD | ws0 melt.py |
+| NaAl2Cl7 melt |  | n/a | structure not found in files | Na+ Al2Cl7-, 5 units, 450 K | ws0 melt.py |
+| K2S5 melt | potassium pentasulfide | n/a | structure not found in files | K2S5, 6 units, 500 K; GFN1 | ws0 melt.py |
+| LiKNO3 melt | Li/K nitrate eutectic | n/a | structure not found in files | 26 Li+, 34 K+, 60 NO3-, 420 K, rho 1.90 | ws5 common.py SOLV_MD |
+| NH3 | ammonia | H3N | N | solvent | - |
+| H2S | hydrogen sulfide | H2S | S | solvent | - |
+| H2SO4 | sulfuric acid | H2O4S | OS(=O)(=O)O | solvent | - |
+| CH4 | methane | CH4 | C | solvent | - |
+| N2 | dinitrogen | N2 | N#N | solvent | - |
+| CO2 | carbon dioxide | CO2 | O=C=O | solvent | - |
+| H2O | water | H2O | O | trace solvent | - |
+| MeOH | methanol | CH4O | CO |  | - |
+| HCN | hydrogen cyanide | CHN | C#N |  | - |
+| N2H4 | hydrazine | H4N2 | NN |  | - |
+| HCONH2 | formamide | CH3NO | NC=O |  | - |
+| calib: acetone | H2SO4 protonation calibrant | C3H6O | CC(C)=O |  | ws2 prot2.py |
+| calib: nitrobenzene | H2SO4 protonation calibrant | C6H5NO2 | [O-][N+](=O)c1ccccc1 |  | ws2 prot2.py |
+| calib: NMA | H2SO4 protonation calibrant | C3H7NO | CC(=O)NC |  | ws2 prot2.py |
+| calib: dimethylurea | H2SO4 protonation calibrant | C3H8N2O | CNC(=O)NC |  | ws2 prot2.py |
+| mPE control | 12-mer control for folding: 2-methoxyethyl 3-ethynylbenzoate repeat (poly(m-phenylene ethynylene)), 302 atoms | C12H12O3 | c1cc(C(=O)OCCOC)cc(c1)C#C | repeat unit shown (mPE from ws8 fold2/ctrl.py FAM; 12 units) | ws8 fold2/ctrl.py |
+
+---
+
+## 9. Known-bad data and failed simulations
+
+| what | where | why bad | replaced by / needed |
+|---|---|---|---|
+| ⚠️ INVALID folding L12 CLEAR- verdicts (aminoborane, mixPA_BN_one, etc.) | section 3 table; ws1/ws8 pipe2 | positive control mPE 12-mer failed (atoms detached at 50-225 ps); replicates as similar as unrelated sequences (J 0.46 vs 0.42) | FRAME_CHECK fix and rerun ctrl8; no folding verdict valid |
+| ⚠️ INVALID aminoborane/CH2Cl2 chain breaks under metadynamics | ws8 diag8 | topology breaks in all four variants incl. no-bias | fix kpush scaling, frame check |
+| ⚠️ INVALID C10 GFN2 geometries SO2-Mg/Zn/Ca and H2S-Ca | ws10 readout2b | complex collapsed (ligand left metal) -> VOID rule | DFT re-opt (Zn done), keep VOID |
+| ⚠️ INVALID Cu(II)-MeS- +110 kJ/mol | inorganic/readout/C_Cu2_MeS-.json | donor-M 4.33 Å, not bound | cu2fix DFT; flag > 3 Å as UNBOUND |
+| ⚠️ UNRELIABLE GFN2 P=S bond | ws9 SUMMARY 65ba610b | underbinds ~45 kJ/mol per bond; phosphazene sign reversed (+54.6/+49.3 vs DFT -33.5/-38.8) | DFT B3LYP-D3BJ/TZVP |
+| ⚠️ SUPERSEDED early GFN2 S8 numbers (PMe3 -55.6, P(OMe)3 -10.3, phosphazene +47/+40) | ws9 NOTES 9fcff812 | GFN2 error | DFT numbers in section 2.6 |
+| ⚠️ SUPERSEDED B3LYP-D3 dative N-B | codes/NOTES_dative.md | underbinds ~20 kJ/mol (BMe3.NMe3 +14.7 vs exp -16.6) | M06-2X / CP-MP2 |
+| ⚠️ INVALID dative.py 1 atm to 1 M sign bug | codes/dative.py history | wrong sign of RT ln(...) standard-state shift | fixed; affected files predate the fix (check dates) |
+| ⚠️ UNRELIABLE SMD at cryo T and in S8 | cellmodels A4, ws5 | CDS terms fitted at 298 K; S8 outside range | qualitative only, SMD error 2-4 kJ/mol |
+| ⚠️ RETRACTED "S8 hopeless" | cellmodels RESULTS f316feb5 | based on out-of-range E_coh fit | C9 DFT results |
+| ⚠️ UNRELIABLE water k_ex scaled to other solvents | translation | Mg/Al/Cu2+/Na rates from water; Zn/Ca/Cu+ guessed | +-2 decades; measure or compute |
+| ⚠️ SUPERSEDED aqueous pK in H2S (10.3 vs 7) | ws3 6580cd48 | wrong medium | ws10 bd25a666 relative scheme |
+| ⚠️ INVALID lyonium/H2SO4 protonation calibration (max error 110 kJ/mol; transcript: +101 vs -59 water, +37 vs -27 acetone, +104 vs -3 nitrobenzene) | ws2 prot2.py, solv2 | protons pre-moved, HSO4- under-solvated; lyonium ~0.02 m | literature pKBH+ with H0 -12.0/-15.1 |
+| ⚠️ INVALID acid-switch calibration (HF +19, +5, +37, -61; H2SO4 +105, -125, -102, +123; H2S -2, +21, -19) | ws4 | cluster-continuum scheme fails | relative schemes only |
+| ⚠️ INVALID bare-PCM NH4+ acid switch (-76, -48) and early +11/+25 | translation | PCM under-solvates NH4+ ~55 kJ/mol | cluster-continuum, +67/+96/+81 |
+| ⚠️ UNRELIABLE K2S5 melt on GFN1 | ws0 melt | GFN2 blew up in step 1; thiazyl_phos failed at 2 ps | contacts only |
+| ⚠️ INVALID HF_PA1 TS 198 kJ/mol | ws2 ts2 | optimiser fell into a minimum, 0 imaginary modes | PA1 v2 |
+| ⚠️ INVALID old NH3 TS runs | ws6 before 7be06d71 | no checkpoints; PA1/SA1/BN2 lost at 60-80%; PN1 never started | ts_opt runs (SA1 done) |
+| ⚠️ INVALID NH3+HCN_NH4 176.0 and NH3+cyanoacetylene 168.7 | acn/ts | 4-centre artefact (3 imag. modes) / wrong mechanism | cancelled |
+| ⚠️ UNRELIABLE CO2 l12 = 0.16 on non-hydrocarbon backbones | cellmodels, ws5 | over-extension (hydrocarbon aromatics 0.037/-0.011/0.023) | measured/engineered l12 |
+| ⚠️ SUPERSEDED delta fit rms 1.4 (3 polymers) and E_coh = 0.362 E_int + 23.5 | main RESULTS.md f316feb5 | applied 3-6x outside range | ws5 4-polymer rms 2.7; main and ws5 use different fits |
+| ⚠️ UNRELIABLE flexible stereo reader 0.78 bits | inorganic tactic_bh.py | nitriles sideways | end-on reader 0.03-0.05 bits |
+| ⚠️ INVALID CS2/ALPB folding runs | foldscreen res_bad | CS2 solvation unphysical (peptide -416 vs -270 kJ/mol MeCN) | acetonitrile, ch2cl2, hexane stand-ins |
+| ⚠️ INVALID torn-off-atom urea/phosphonate rankings; aminoborane/CS2 560 kJ/mol | foldscreen | detached atoms; stale xtbopt | rerun |
+| ⚠️ UNRELIABLE Hunter codes (NH3 beta_S inferred; errors 1e-12-1e-69) | codes/hbond | artefacts | multi-state error model |
+| ⚠️ UNRELIABLE nonhb SO2 and titan cyclohexane rows | nonhb, titan | xTB artefact / contact search | DFT recheck |
+| ⚠️ UNRELIABLE ligand-field aqueous potentials | ligandfield | from memory | compute |
+| ⚠️ SUPERSEDED inorganic_and_unusual.md absolute bar | screen | relative rule | rerank_2 |
+| ⚠️ UNRELIABLE two P-N values per solvent (HF -49 vs -31.6; H2S +24 vs +33.0; HCN +39 vs +47.2) | ws2 table vs solvolysis.json | different models | unify model set |
+| ⚠️ UNRELIABLE B3LYP barriers | all ts | 10-20 kJ/mol low | add correction |
+
+**Method confidence (my assessment from the files).**
+
+| method | use here | confidence |
+|---|---|---|
+| GFN-FF | folding, cohesive energies | low for folding (control fails); fair for E_coh after calibration (rms 6.2 kJ/mol) |
+| GFN1-xTB | K2S5 melt | low |
+| GFN2-xTB | geometries, contacts, MD | geometries fair, energies poor for P=S, SO2, hypervalent and dative; use only as geometry source |
+| B3LYP/SVP | TS | barriers 10-20 kJ/mol low |
+| B3LYP-D3BJ/def2-TZVP//GFN2 | link thermodynamics | fair (basis check +-2 kJ/mol); dative bonds underbound ~20 |
+| M06-2X/def2-TZVP | dative, readout | good for dative (error ~4), bound states only |
+| DF-MP2, CP-MP2 | dative reference | CP-MP2 trusted, plain MP2 overbinds |
+| wB97M-V CP | dimer energies (ws5 eng) | good, but only 3 engineered designs finished |
+| IEF-PCM | solvation | fair for neutrals, poor for ions (NH4+ ~55 kJ/mol under-solvated) |
+| ALPB | xtb solvent | stand-ins only (298 K parameters) |
+| SMD (B3LYP/SVP) | letters at cryo T | 2-4 kJ/mol error at 298 K, unknown at 77-111 K and in S8 |
