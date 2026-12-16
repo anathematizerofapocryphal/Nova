@@ -33,9 +33,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | group | N2 | CH4 | C2H6 | CO2 |
 |---|---|---|---|---|
 | TMS | 0.099 | - | - | - |
-| neoP | - | - | - | - |
-| CF3Me | - | - | - | - |
-| CF4 | - | - | - | - |
+| neoP | 0.039 | - | - | - |
+| CF3Me | 0.025 | - | - | - |
+| CF4 | -0.016 | - | - | - |
 | C2F6 | - | - | - | - |
 | HMDSO | - | - | - | - |
 | PNMe | - | - | - | - |
