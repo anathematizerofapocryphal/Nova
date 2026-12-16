@@ -191,3 +191,14 @@ principle" for the backbone, not a prediction for a nova solvent.
   (need a decision): longer or repeated restrained local searches until the minima stop improving (a convergence
   curve per start); re-optimise tighter (--opt vtight) and drop structures with imaginary modes; or score on E only with
   a separate entropy estimate. Each would first need to pass the mPE control.
+
+## 16 Dec 11:00 UTC: METHOD VERDICT (coordinator) + last diagnostic gdiag8
+- Verdict: GFN-FF/ALPB + RRHO can't resolve folding free energies here (error bar ~35 kJ/mol > 10-20 kJ/mol signal).
+  Recorded in RESULTS.md. Every fold8 / rrho8 G is SUSPECT (no imaginary-mode check).
+- RUNNING gdiag8.py (~1 h?, ~/WAKE at the end): 4 local8 helices + 4 lowest distinct ck8 MTD minima, each re-optimised
+  --opt vtight, checked for imaginary modes (excluded if any) and for topology and helix contacts; E_FF, GFN2/ALPB single
+  point, and mRRHO G at 240 K with sthr 50 (xtb default; xtb already uses Grimme's damped rotor treatment) and 100 cm-1.
+  Gap = lowest helix - lowest MTD minimum per measure; error bar = spread within the helix set. DFT
+  (B3LYP-D3BJ/def2-SVP) NOT run: 302 atoms is hours per structure on 4 cores.
+- Afterwards: if the helix spread drops to a few kJ/mol, write the recipe here for a post-reset restart. If not, say
+  the folding question needs a different method. Either way: don't score aminoborane and don't restart the screen.

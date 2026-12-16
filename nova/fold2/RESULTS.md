@@ -53,3 +53,11 @@ with the same GFN-FF/ALPB(acetonitrile) is up to 59 kJ/mol BELOW the lowest of t
 ws8-fold-b). So the model favours the fold and the 450 ps MTD never reaches it. A CLEAR- verdict (aminoborane acetone and
 acetonitrile, and any others) therefore means only "not found by this sampler", not "no sequence control". The screen
 is being replaced by built-fold scoring: G(best built fold) - G(MTD minima), per sequence (fold8.py, container 8).
+
+## 16 Dec 11:00 UTC (container 8): method verdict on built-fold scoring
+GFN-FF/ALPB with harmonic-type RRHO cannot resolve folding free energies here: the error bar is larger than the signal.
+Even after a fold-restrained local search, 4 built mPE helices differ by ~35 kJ/mol in E and G (local8.json, one non-minimum
+excluded); the gaps in question are 10-20 kJ/mol. Every earlier G from fold8 and rrho8 (both runs) is SUSPECT: no structure
+was checked for imaginary modes, and one local8 "minimum" had three (-1440, -707, -59 cm-1). Aminoborane was NOT scored.
+One last diagnostic (gdiag8: tight re-optimisation, imaginary-mode check, GFN2 energies, mRRHO with a 100 cm-1 cutoff)
+decides whether this route is fixable; see HANDOFF_C8.md on ws8-fold-b.
