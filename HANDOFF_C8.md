@@ -151,3 +151,10 @@ principle" for the backbone, not a prediction for a nova solvent.
   makes the gap conservative. thiazyl_phos has NO MTD reference (never run), so it isn't scored yet.
 - Resume after a restart: `cd nova/fold2 && rm -f ~/WAKE && setsid nohup python fold8.py 4 >> fold8.log &`. Finished
   optimisations are cached under the f2work8 scratch dir (lost with a new container; then it simply recomputes).
+- 16 Dec 09:10 UTC: fold8 run 1 stopped with "control FAILED" (fold8_run1_summary.txt / fold8_run1.json), but that was the
+  builder, not the method. Its best helix came from a direct ALPB opt and sat ~68 kJ/mol above helix8's gas-then-ALPB
+  helix. With helix8's best helix plus RRHO (240 K), the control PASSES against every replicate: dE -59/-59/-87/-73,
+  dG -/-11.2/-19.2/-11.8, dGe -/-10.5/-18.2/-11.1 kJ/mol (r0 has no res file, so no G). Note that RRHO shrinks the
+  margin from ~60-90 to ~10-20 kJ/mol, so free-energy gaps here are small numbers on top of large energy terms.
+  Fix (run 2, cache dir fold8b): every embedding is optimised both ways (direct ALPB, and gas then ALPB) and the lower one is
+  kept; mPE uses helix8's stacking bounds (3.4-4.6 A) and 12 seeds; aminoborane uses 8 seeds. Relaunched ~09:05 UTC.

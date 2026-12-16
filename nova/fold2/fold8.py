@@ -8,7 +8,7 @@ reference = minima the existing MTD runs found (not rerun):
          energy's breadth; still no conformational entropy beyond those 20 minima)
 Unweighted (U) has no meaning for a gap and is not reported.
 Fold types: h3/h4/h5/h6 = helix-like with i/i+n anchor contacts, hp = hairpin (i with L-1-i), ext = extended (i/i+3 anchors
-pushed apart). mPE control: h6 only (its known helix), vs ck8 + res_ctrl8. Aminoborane: all types, 4 sequences x 4 solvents,
+pushed apart). mPE control: h6 only (its known helix), vs ck8 + res_ctrl8 (run 1 failed only because direct ALPB opts gave poor helices; run 2 = fold8b). Aminoborane: all types, 4 sequences x 4 solvents,
 vs ck/ + res2/ (old-sampler MTD, per replicate). Writes fold8.json, fold8_summary.txt, and ~/WAKE at the end.
 usage: python fold8.py [ncpu]"""
 import os, sys, json, gzip, glob, shutil, math, time, itertools, multiprocessing as mp, numpy as np
@@ -17,7 +17,7 @@ import ctrl, pipe2 as pp
 from run import seqs, tag
 from rdkit.Chem import AllChem, rdDistGeom
 fs = pp.fs; HERE = pp.HERE; HART = 2625.4996; RT = 0.0083145 * 240.0 / HART
-WD = os.path.join(pp.WORK.replace("f2work2", "f2work8"), "fold8"); NSEED = 6
+WD = os.path.join(pp.WORK.replace("f2work2", "f2work8"), "fold8b"); NSEED = 8   # fold8b: run 2 (both opt routes)
 SOLV = ["ch2cl2", "acetone", "acetonitrile", "hexane"]
 def pairs(kind, L):
     if kind.startswith("h"): n = int(kind[1:]); return [(i, i + n) for i in range(L - n)]
@@ -28,7 +28,7 @@ def embed(fam, q, kind, seed):
     for r, a in bb: anc.setdefault(r, a)
     B = rdDistGeom.GetMoleculeBoundsMatrix(m)
     for i, j in pairs(kind, L):
-        a, b = sorted((anc[i], anc[j])); B[a][b] = 5.5; B[b][a] = 4.0
+        a, b = sorted((anc[i], anc[j])); B[a][b], B[b][a] = (4.6, 3.4) if fam == "mPE" else (5.5, 4.0)   # mPE: aryl stacking as helix8
     if kind == "ext":
         for i in range(L - 3):
             a, b = sorted((anc[i], anc[i + 3])); B[b][a] = max(B[b][a], 0.85 * B[a][b])
@@ -42,12 +42,20 @@ def opt(job):
     m, bb, L, ok = embed(fam, q, kind, seed); out = {"job": job, "ok": False}
     if ok:
         open(os.path.join(d, "in.xyz"), "w").write(fs.xyz_block(m, m.GetConformer().GetPositions()))
-        pp.sh([pp.XTB, "in.xyz", "--gfnff", "--alpb", solv, "--opt"], d, "opt.log")
+        # run 1 lesson: a direct ALPB opt can land far above the gas-then-ALPB route (mPE helix: ~68 kJ/mol higher), so do both, keep the lower
+        cand = []
+        for route in ("direct", "gas"):
+            rd_ = os.path.join(d, route); os.makedirs(rd_, exist_ok=True); shutil.copy(os.path.join(d, "in.xyz"), rd_)
+            src = "in.xyz"
+            if route == "gas":
+                pp.sh([pp.XTB, "in.xyz", "--gfnff", "--opt"], rd_, "gas.log")
+                if not os.path.exists(os.path.join(rd_, "xtbopt.xyz")): continue
+                os.replace(os.path.join(rd_, "xtbopt.xyz"), os.path.join(rd_, "g.xyz")); src = "g.xyz"
+            pp.sh([pp.XTB, src, "--gfnff", "--alpb", solv, "--opt"], rd_, "opt.log")
+            f_ = os.path.join(rd_, "xtbopt.xyz")
+            if os.path.exists(f_): cand.append((float(open(f_).read().split("\n")[1].split()[1]), f_))
         fo = os.path.join(d, "xtbopt.xyz")
-        if not os.path.exists(fo):   # same fallback as the control: gas pre-opt, then ALPB
-            pp.sh([pp.XTB, "in.xyz", "--gfnff", "--opt"], d, "gas.log")
-            if os.path.exists(fo):
-                os.replace(fo, os.path.join(d, "g.xyz")); pp.sh([pp.XTB, "g.xyz", "--gfnff", "--alpb", solv, "--opt"], d, "opt.log")
+        if cand: shutil.copy(min(cand)[1], fo)
         if os.path.exists(fo):
             nat = m.GetNumAtoms(); X = np.array([[float(v) for v in l.split()[1:4]] for l in open(fo).read().split("\n")[2:2 + nat]])
             C = fs.contacts(X, bb, L); tgt = pairs(kind, L)
@@ -91,7 +99,7 @@ def run_set(jobs, n):
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 4; os.makedirs(WD, exist_ok=True); S = []; out = {}
     # 1. positive control: mPE helix (h6) vs the fixed-sampler MTD minima
-    R, B = run_set([("mPE", "t" * 12, "h6", s, "acetonitrile") for s in range(1, 9)], n)
+    R, B = run_set([("mPE", "t" * 12, "h6", s, "acetonitrile") for s in range(1, 13)], n)   # 12 seeds as helix8
     hb = B.get(("mPE", "t" * 12, "h6", "acetonitrile"))
     ctl = {f"r{r}": gaps(hb, ref) for r in range(4) if hb and (ref := mtd_ref("ck8", "res_ctrl8", tag("mPE", 12, "acetonitrile", "t" * 12, r)))}
     passed = bool(ctl) and all(v["dE"] < 0 and v.get("dG", -1) < 0 for v in ctl.values())
