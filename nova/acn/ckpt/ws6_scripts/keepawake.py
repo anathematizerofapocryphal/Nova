@@ -4,7 +4,10 @@ W = os.path.expanduser("~/WAKE"); HB = "/tmp/claude-0/s/960124325837/scratchpad/
 for _ in range(58):
     time.sleep(10)
     if os.path.exists(W): sys.exit(0)
-    try: stale = time.time() - float(open(HB).read()) > 600
-    except Exception: stale = True
+    stale = False
+    for _try in range(3):   # the queue rewrites HB every minute; an empty read is a race, so retry
+        try: stale = time.time() - float(open(HB).read()) > 600; break
+        except FileNotFoundError: stale = True; break
+        except ValueError: time.sleep(1)
     if stale:
         open(W, "w").write("queue.sh heartbeat is stale or missing (queue not running; container restart?)\n"); sys.exit(0)
