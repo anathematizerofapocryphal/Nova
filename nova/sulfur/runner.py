@@ -11,6 +11,7 @@ J = []
 def add(name, thr, cmd, need=(), after=(), env=""): J.append(dict(name=name, thr=thr, cmd=cmd, need=list(need), after=list(after), env=env))
 ORDER = ["B6_Me2NH_S8", "B7_Me2NH_S8_2amine", "B1_phosphazeneN_S8", "B5_MeSSrad_phosphazeneN", "B9_MeSSanion_phosphazeneP",
          "B3_phosphoramidateN_S8", "B4_MeSSrad_abstracts_HN", "B8_MeSSanion_phosphoramidateP", "B2_PMe3_S8_ref"]
+add("md_screen_rest", 1, "python s8md.py run")   # last job of the 400 K screen (queue4 died in a reboot)
 for r in ORDER: add(f"scan_{r}", 1, f"python ts.py scan {r}")
 add("prep_P1let", 1, "python prep_sol.py P1let")
 for r in ORDER:

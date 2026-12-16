@@ -65,3 +65,4 @@
   - Mapped H atoms need `SmilesParserParams.removeHs=False`.
   - s8md.py now takes env overrides (MD_SOLS, MD_T, MD_NS8, MD_TAG, MD_PIECE, MD_SEED, MD_THREADS)
     and exits 1 when run with the `run` argument after a failure.
+- 16 Dec 10:34: the container rebooted at ~23:50 on 15 Dec and the runner died (about 10.5 h idle). Restarted it; md_screen_rest (thiazyl_phos, the last 400 K screen job) now leads the queue. The keep-awake loop now runs nova/sulfur/watchdog.py, which restarts runner.py if it is not running and returns early on ~/WAKE.
