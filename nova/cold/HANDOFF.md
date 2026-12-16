@@ -31,7 +31,7 @@ Tasks 1-5 in the coordinator's message: validation, then window screen, steric v
 - 21:00 Partial DFT (SVP, vs separated): quin/BMe3 hump >= +40 at 2.8 A (NMe3: +26), so bulk raises the B interchange barrier ~14. NEt3/GaMe3 profile is flat (-27.7 start, -20.3 at the symmetric 2.8/2.8 point): associative 5-coordinate Ga, bulk does not block it. NMe3 TS opt still running (no ts_dft.xyz yet).
 
 ## 15 Dec 22:45 — long unattended run until Sun 20 Dec 12:00 UTC (coordinator plan)
-- ONE scheduler: cold/queue.py (setsid nohup; log scratchpad/logs/queue.log, per-job logs q_<job>.log; state cold/queue_state.json).
+- ONE scheduler: cold/jobqueue.py (setsid nohup; log scratchpad/logs/queue.log, per-job logs q_<job>.log; state cold/queue_state.json).
   4 cores, 13.5 GB budget (RSS of running external jobs counted), retry once (MP2 with 2x memory), then skip and log.
   Commits + pushes every 15 min, regenerating summary_dative.txt and summary_lifetimes.txt.
   Writes ~/WAKE (one line) if: queue empty, >3 failures in a row, disk >90% or <2 GB free, or it crashes.
@@ -47,3 +47,4 @@ Tasks 1-5 in the coordinator's message: validation, then window screen, steric v
 - RESUME (after Sunday): read queue_state.json + summary_*.txt; write RESULTS §4 (exchange incl. bulky: B interchange
   raised ~14 kJ/mol by bulk, Ga associative/flat) and lifetimes; new window members from summary_dative.txt;
   AlMe3 dimerisation dG from Al2Me6 vs 2 AlMe3 (check vs expt ~85 kJ/mol gas dH, quoted from memory); then task 5.
+- 16 Dec 00:50 Container restart killed everything. Found: the 6 exb_ jobs had failed because queue.py shadowed the stdlib 'queue' module. Renamed to jobqueue.py, cleared those failures and stale claims, re-queued exchange.py and the NEt3/GaMe3 scan as jobs (both resume). quin/BMe3 exchange done: est dG_act 60.3 at 111 K (interchange).

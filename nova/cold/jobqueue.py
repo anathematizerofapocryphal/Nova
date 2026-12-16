@@ -1,16 +1,17 @@
-"""One detached scheduler for everything left on the cold track (coordinator plan, 15 Dec: fill 4 cores until Sun 20 Dec).
+"""(Named jobqueue.py, not queue.py: that name shadowed the stdlib queue module and broke multiprocessing imports.)
+One detached scheduler for everything left on the cold track (coordinator plan, 15 Dec: fill 4 cores until Sun 20 Dec).
 Jobs run in list order when their deps are done and cores (4) and a memory budget (13 GB) allow. A failed job is
 retried once (MP2 jobs with double memory), then skipped and logged. Every 15 min: summaries (dative_window,
 lifetimes), commit, push. Writes ~/WAKE with one line when it needs a human/Claude: queue empty, >3 failures
 in a row, disk >90%, or a crash of this script. State: cold/queue_state.json (done/failed); jobs are idempotent.
-Run: setsid nohup python queue.py > logs/queue.log 2>&1 &"""
+Run: setsid nohup python jobqueue.py > logs/queue.log 2>&1 &"""
 import os, sys, json, time, shutil, subprocess, traceback
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=True)
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
 CORES, MEM = 4, 13.5
-EXTERNAL = [5480, 7643, 7838]            # exchange.py (NMe3/BMe3 TS, then AlMe3 and PMe3 pairs), chain6's two bulky scans
+EXTERNAL = []                            # after the 16 Dec container restart those runs are queued as jobs below
 
 J = []                                    # (name, argv, cores, memGB, deps)
 def job(name, argv, mem=4.0, deps=()):
@@ -25,6 +26,8 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
         ("SMe2-AlMe3", "N2_77"), ("py-BEt3", "CH4_111"), ("PMe3-BEt3", "CH4_111"), ("PEt3-GaMe3", "CH4_111"),
         ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
 NEWM = set(NEWMONO)
+job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 4.0)   # resumes from its .part file
+job("exc_task4", [PY, "exchange.py"], 4.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 3.8)
 def adduct_jobs(k):
