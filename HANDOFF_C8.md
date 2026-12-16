@@ -102,3 +102,19 @@ principle" for the backbone, not a prediction for a nova solvent.
   failing topo_ok, continue from the last intact frame) into pipe2 behind flags that default to the old behaviour.
   Then rerun the mPE control, then re-screen L=12 with the fixed sampler into separate dirs (res3/, ck3/). L=20 only
   if the control folds.
+
+## 16 Dec 01:55 UTC: diag8 result and the fixed sampler
+- diag8 (mPE, acetonitrile, one trajectory per variant; run 1 = 75 ps, cut by a container restart; run 2 = 200 ps):
+  topology breaks: A baseline 1 (run 2, piece 8); B kpush capped at 100 atoms 1 (run 1, piece 2); C dt 0.5 fs 2;
+  D no bias 0 in 275 ps. So breaks are random, roughly 1 per 100-300 ps of biased MD. Capping kpush (3x weaker) did NOT
+  stop them, and a smaller timestep made things no better. No bias gave none, but 275 ps is too short to rule out
+  chance. => Kept pipe2's kpush (so the screen stays comparable) and added pipe2.FRAME_CHECK (default False = old
+  behaviour): an MD piece is cut 1 ps before the first frame failing topo_ok and continues from there with fresh
+  velocities (a partial piece), and optimised minima failing topo_ok are dropped. Caveat: this removes broken
+  geometries; it doesn't stop the bias from breaking the chain, so some sampling time is lost to cut pieces.
+- RUNNING: q8.sh (setsid). 1) ctrl8.py: Container 1's mPE control unchanged except FRAME_CHECK; writes res_ctrl8/, ck8/;
+  4 replicates, run twice = one retry. Estimated ~6 h (not measured). It writes ~/WAKE when done so the control can be
+  judged (ctrl_an.py). 2) C8_FIX=1 run_c8.py: L=12 re-screen of aminoborane + thiazyl_phos with FRAME_CHECK into
+  res3/, ck3/ (work dir f2work8), plus a retry pass (~35 h estimated). 3) ~/WAKE "queue empty": L=20 only if the control folded.
+- Resume after a restart: setup steps 1-2, then `cd nova/fold2 && rm -f ~/WAKE && setsid nohup ./q8.sh &`. Finished
+  control replicates and screen runs are skipped; the rest resume from ck8/ and ck3/.

@@ -25,6 +25,7 @@ BIAS = [(1.5, 1.3), (0.75, 1.3), (0.375, 1.3), (1.5, 0.78), (0.75, 0.78), (0.375
 PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
 GAS_FALLBACK = False                               # ctrl.py sets True
 NOPT = 120                                         # snapshots optimised per piece (ctrl.py lowers it)
+FRAME_CHECK = False   # c8 16 Dec (diag8): cut MD at the first frame whose bonds changed, drop broken opt minima
 TOTAL_PS = float(os.environ.get("F2TOTAL", "450"))  # = CREST squick --len x0.3 (6 x 75 ps); L=20 may be raised by gate
 ENV = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_STACKSIZE="1G", OPENBLAS_CORETYPE="Haswell")
 
@@ -105,6 +106,13 @@ def run(t):
                 shutil.copy(os.path.join(md, "md.log"), os.path.join(wd, f"md_{k}.log"))
                 src = os.path.join(md, "xtb.trj")
                 fr = frames(src) if os.path.exists(src) else []
+                if FRAME_CHECK and fr:   # chain broke mid-piece: keep frames up to 1 ps before it, continue from there
+                    bad = next((i for i, x in enumerate(fr) if not fs.topo_ok(m, np.array(
+                        [[float(v) for v in l.split()[1:4]] for l in x[2:2 + nat]]))), None)
+                    if bad is not None:
+                        fr = fr[:max(bad - 4, 0)]
+                        if len(fr) >= 24: ok = "partial"; break
+                        continue
                 if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(md, "mdrestart")): ok = True; break
                 if len(fr) >= 24:     # "MD is unstable" abort after >= 6 ps: keep the trajectory minus its last 1 ps
                     fr = fr[:-4]; ok = "partial"; break
@@ -141,6 +149,7 @@ def run(t):
                         if os.path.exists(os.path.join(gd, "xtbopt.xyz")): shutil.copy(os.path.join(gd, "xtbopt.xyz"), fo)
                 if not os.path.exists(fo): continue
                 y = open(fo).read().split("\n"); e = float(y[1].split()[1])
+                if FRAME_CHECK and not fs.topo_ok(m, np.array([[float(v) for v in l.split()[1:4]] for l in y[2:2 + nat]])): continue
                 o.write(f"{y[0]}\n {e:.10f}\n" + "\n".join(y[2:2 + nat]) + "\n")
         if os.path.getsize(ens) == 0:   # chain broke in this piece's MD: drop the piece; finalise if >= 60% already sampled
             if k > 1 and sum(st["pps"][:k - 1]) >= 0.6 * tot:

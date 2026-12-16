@@ -5,6 +5,9 @@ import os, sys, json, time, multiprocessing as mp
 import pipe2
 from run import tag
 FF = os.path.join(pipe2.HERE, "c8_fails.json")
+if os.environ.get("C8_FIX"):   # fixed sampler (frame check) -> separate dirs res3/ ck3/ f2work8, own failure counts
+    pipe2.FRAME_CHECK = True; pipe2.RES = os.path.join(pipe2.HERE, "res3"); pipe2.CK = os.path.join(pipe2.HERE, "ck3")
+    pipe2.WORK = pipe2.WORK.replace("f2work2", "f2work8"); FF = os.path.join(pipe2.HERE, "c8_fails3.json")
 def go(t):
     return pipe2.run(t)
 if __name__ == "__main__":
