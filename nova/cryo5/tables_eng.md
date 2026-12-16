@@ -28,6 +28,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | Titan C2H6-rich 94K | 44.5 | 18.2 |
 
 ## Test 2(b): l12 = 1 - e12/sqrt(e11 e22) from dimers, linearly calibrated on measured kij
+- eps_dft_kJ: l12 = 0.000 + 1.000 l_raw, 2 measured pairs, rms None
+- eps_gfn2_kJ: l12 = 0.000 + 1.000 l_raw, 2 measured pairs, rms None
 | group | N2 | CH4 | C2H6 | CO2 |
 |---|---|---|---|---|
 | TMS | - | - | - | - |
@@ -46,10 +48,10 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | Me2S | - | - | - | - |
 | furan | - | - | - | - |
 | iBu | - | - | - | - |
-| N2 | 0.000 | - | - | - |
-| CH4 | - | 0.000 | - | - |
-| C2H6 | - | - | 0.000 | - |
-| CO2 | - | - | - | 0.000 |
+| N2 | 0.000 | -0.754 | -1.231 | -0.134 |
+| CH4 | -0.754 | 0.000 | - | - |
+| C2H6 | -1.231 | - | 0.000 | - |
+| CO2 | -0.134 | - | - | 0.000 |
 
 ## Test 3: designs (4-mers; L2.5-L3.5 rows interpolated between L4 and L2)
 | design | letter vol% | F / Si vol% | delta | letter exposure | crystallisation risk |
