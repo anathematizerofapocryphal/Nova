@@ -176,3 +176,18 @@ principle" for the backbone, not a prediction for a nova solvent.
   absolute dG and the sequence-to-sequence differences; (3) if the 4 helices don't converge, say so and stop, don't pick a
   build. Note on (2): only the SYSTEMATIC part of the packing error cancels between sequences. The random build-to-build
   part (what rrho8 measured) doesn't, so sequence differences carry roughly sqrt(2) x the converged spread as their own error bar.
+
+## 16 Dec 10:50 UTC: local8 did NOT converge -> STOPPED (coordinator's rule: say so, don't pick a build)
+- local8.json, 4 built mPE helices after a fold-restrained local search (E / G relative to the lowest, kJ/mol):
+  helix8_s5 11.5 / 0; fold8b h6_4 2.9 / 75.9; helix8_s8 46.2 / 36.2; helix8_s11 41.8 / 34.0 (they started 0 / 69 / 94 / 165 in E).
+  The E spread fell from 165 to 43, but the G spread is 76.
+- The fold8b "minimum" has 3 imaginary frequencies (-1440, -707, -59 cm-1), so it is NOT a minimum and its G is invalid.
+  Without it, the 3 remaining starts still span ~35 kJ/mol in E and ~36 in G. => no convergence. Error bar >= ~35 kJ/mol,
+  larger than the 10-20 kJ/mol gaps in question.
+- New method flag: none of fold8 / rrho8 / local8 checked for imaginary frequencies before using G(RRHO). Some G values
+  above (rrho8 spread, fold8 control gaps) may include non-minima. rrho8's "nimag" count was wrong (it counted any line
+  containing "imag"). Any reuse needs a per-structure check of "# imaginary freq." in hess.log.
+- State: nothing is running; cores idle; aminoborane fold scoring NOT started; thiazyl_phos never run. Ideas, NOT done
+  (need a decision): longer or repeated restrained local searches until the minima stop improving (a convergence
+  curve per start); re-optimise tighter (--opt vtight) and drop structures with imaginary modes; or score on E only with
+  a separate entropy estimate. Each would first need to pass the mPE control.
