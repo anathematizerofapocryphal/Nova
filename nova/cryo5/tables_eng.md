@@ -55,6 +55,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | design | letter vol% | F / Si vol% | delta | letter exposure | crystallisation risk |
 |---|---|---|---|---|---|
 | siloxane:SiMe3:L4 | 29 | 0 / 56 | 11.4 | 0.51 | low |
+| siloxane:TFP:L4 | 34 | 20 / 33 | 17.5 | 0.54 | low |
+| siloxane:nPe:L4 | 30 | 0 / 30 | 11.0 | 0.48 | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
