@@ -1051,6 +1051,8 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ## 9. Known-bad data and failed simulations
 
+> **16 Dec update (coordinator, C8 ws8-fold-b).** The folding screen is now a method failure, not just a sampling bug. (a) A built mPE helix lies up to 59 kJ/mol BELOW the lowest of 205 MTD minima (~1.8 ns), so GFN-FF/ALPB does favour the fold and the 450 ps search simply never reaches it. (b) The built-fold workaround does not converge: 19 valid mPE helices span 153 kJ/mol in G (SD 36), and after a restrained side-chain search 4 helices still span 43 kJ/mol in E and 76 in G, against a 10-20 kJ/mol signal. One apparent minimum had 3 imaginary modes (-1440 cm-1). (c) No earlier G(RRHO) was checked for imaginary frequencies, so every fold8/rrho8 G is suspect. ⚠️ INVALID: all folding verdicts, the L=12 re-screen and the built-fold scores. A single diagnostic is running (mRRHO plus GFN2/DFT single points on 8 structures) to decide whether the approach is salvageable.
+
 | what | where | why bad | replaced by / needed |
 |---|---|---|---|
 | ⚠️ INVALID folding L12 CLEAR- verdicts (aminoborane, mixPA_BN_one, etc.) | section 3 table; ws1/ws8 pipe2 | positive control mPE 12-mer failed (atoms detached at 50-225 ps); replicates as similar as unrelated sequences (J 0.46 vs 0.42) | FRAME_CHECK fix and rerun ctrl8; no folding verdict valid |
