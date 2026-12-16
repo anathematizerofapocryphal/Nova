@@ -37,7 +37,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | CF3Me | 0.025 | - | - | - |
 | CF4 | -0.016 | - | - | - |
 | C2F6 | 0.012 | - | - | - |
-| HMDSO | - | - | - | - |
+| HMDSO | 0.134 | - | - | - |
 | PNMe | - | - | - | - |
 | PBH3 | - | - | - | - |
 | TMP | - | - | - | - |
@@ -65,6 +65,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:TFP:L4 | 32 | 19 / 34 | 18.2 | 0.50 | low |
 | carbosilane:nPe:L4 | 29 | 0 / 30 | 11.6 | 0.53 | low |
 | carbosilane:SiMe3:L2 | 10 | 0 / 64 | 11.2 | 0.30 BURIED | med |
+| carbosilane:TFP:L2 | 13 | 29 / 33 | 15.6 | 0.40 | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
@@ -74,6 +75,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:SiMe3:L2.5 | 14 | 0 / 62 | 11.2 | - | med |
 | carbosilane:SiMe3:L3.0 | 19 | 0 / 59 | 11.3 | - | low |
 | carbosilane:SiMe3:L3.5 | 23 | 0 / 57 | 11.3 | - | low |
+| carbosilane:TFP:L2.5 | 18 | 26 / 34 | 16.3 | - | med |
+| carbosilane:TFP:L3.0 | 23 | 24 / 34 | 16.9 | - | low |
+| carbosilane:TFP:L3.5 | 27 | 22 / 34 | 17.6 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -81,50 +85,50 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing Me2S)) | 0.31 | 0.73 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
-| 2 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.72 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
+| 2 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing Me2S)) | 0.31 | 0.72 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
 | 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing Me2S)) | 0.31 | 0.72 / 0.59 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
 
 ### CH4 94K (delta 14.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L2 | 14 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.75 | 0.75 / 0.61 / 0.50 | -0.25 | fails | med, -4.9 | BURIED |
-| 2 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.75 / 0.61 / 0.50 | -0.26 | fails | med, -4.9 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.78 | 0.75 / 0.61 / 0.50 | -0.28 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.45 | 0.75 / 0.60 / 0.50 | +0.05 | marginal | med, -4.9 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.54 | 0.75 / 0.60 / 0.50 | -0.04 | fails | med, -4.9 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.67 | 0.75 / 0.60 / 0.50 | -0.17 | fails | low, 0.0 | interp |
 
 ### CH4 111K (delta 13.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing TMS)) | 0.47 | 0.74 / 0.60 / 0.50 | +0.03 | marginal | low, 0.0 | exposed |
-| 2 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.51 | 0.74 / 0.60 / 0.50 | -0.01 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing TMS)) | 0.52 | 0.73 / 0.60 / 0.50 | -0.02 | fails | low, 0.0 | exposed |
+| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -3.7 | exposed |
+| 3 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.51 | 0.74 / 0.60 / 0.50 | -0.01 | fails | low, 0.0 | exposed |
 
 ### C2H6 94K (delta 19.1)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.96 | 0.79 / 0.62 / 0.50 | -0.46 | fails | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.97 | 0.79 / 0.62 / 0.50 | -0.47 | fails | low, 0.0 | interp |
-| 3 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.98 | 0.79 / 0.62 / 0.50 | -0.48 | fails | med, -4.9 | interp |
+| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.94 | 0.78 / 0.62 / 0.50 | -0.44 | fails | low, 0.0 | interp |
+| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.96 | 0.79 / 0.62 / 0.50 | -0.46 | fails | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.97 | 0.79 / 0.62 / 0.50 | -0.47 | fails | low, 0.0 | interp |
 
 ### C2H6 184K (delta 15.5)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L2 | 14 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.50 | 0.82 / 0.63 / 0.50 | -0.00 | fails | med, -1.1 | BURIED |
-| 2 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.51 | 0.82 / 0.63 / 0.50 | -0.01 | fails | med, -1.1 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.52 | 0.82 / 0.63 / 0.50 | -0.02 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.35 | 0.81 / 0.63 / 0.50 | +0.15 | marginal | med, -1.1 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.39 | 0.81 / 0.63 / 0.50 | +0.11 | marginal | med, -1.1 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.46 | 0.81 / 0.63 / 0.50 | +0.04 | marginal | low, 0.0 | interp |
 
 ### CO2 220K (delta 18.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
-| 3 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | med, -0.4 | interp |
+| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.75 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
+| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
 
 ### CO2 250K (delta 15.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L2 | 14 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.26 | 0.78 / 0.62 / 0.50 | +0.24 | marginal | med, -0.0 | BURIED |
-| 2 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.26 | 0.78 / 0.62 / 0.50 | +0.24 | marginal | med, -0.0 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.27 | 0.78 / 0.62 / 0.50 | +0.23 | marginal | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.20 | 0.77 / 0.61 / 0.50 | +0.30 | marginal | med, -0.0 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.21 | 0.77 / 0.61 / 0.50 | +0.29 | marginal | med, -0.0 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.24 | 0.77 / 0.61 / 0.50 | +0.26 | marginal | low, 0.0 | interp |
 
 ### CO2 280K (delta 11.7)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
@@ -136,20 +140,20 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### Titan CH4-rich 94K (delta 14.6)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing TMS)) | 0.76 | 0.74 / 0.60 / 0.50 | -0.26 | fails | low, 0.0 | exposed |
-| 2 | siloxane:TFP:L2 | 14 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.81 | 0.76 / 0.61 / 0.50 | -0.31 | fails | med, -4.9 | BURIED |
-| 3 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.83 | 0.73 / 0.60 / 0.50 | -0.33 | fails | low, 0.0 | exposed |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -4.9 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.59 | 0.75 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.73 | 0.75 / 0.61 / 0.50 | -0.23 | fails | low, 0.0 | interp |
 
 ### Titan mixed 94K (delta 16.6)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L2 | 14 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.62 | 0.77 / 0.61 / 0.50 | -0.12 | fails | med, -4.9 | BURIED |
-| 2 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.63 | 0.77 / 0.61 / 0.50 | -0.13 | fails | med, -4.9 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.64 | 0.77 / 0.61 / 0.50 | -0.14 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.57 | 0.76 / 0.61 / 0.50 | -0.07 | fails | med, -4.9 | interp |
+| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | exposed |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | low, 0.0 | interp |
 
 ### Titan C2H6-rich 94K (delta 18.2)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
-| 3 | siloxane:TFP:L2.5 | 19 | 17.3 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | med, -4.9 | interp |
+| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.75 | 0.78 / 0.62 / 0.50 | -0.25 | fails | low, 0.0 | interp |
+| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
