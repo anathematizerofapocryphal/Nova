@@ -49,8 +49,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | furan | - | - | - | - |
 | iBu | - | - | - | - |
 | N2 | 0.000 | -0.754 | -1.231 | -0.134 |
-| CH4 | -0.754 | 0.000 | - | - |
-| C2H6 | -1.231 | - | 0.000 | - |
+| CH4 | -0.754 | 0.000 | 0.167 | - |
+| C2H6 | -1.231 | 0.167 | 0.000 | - |
 | CO2 | -0.134 | - | - | 0.000 |
 
 ## Test 3: designs (4-mers; L2.5-L3.5 rows interpolated between L4 and L2)
