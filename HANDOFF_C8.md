@@ -165,3 +165,10 @@ principle" for the backbone, not a prediction for a nova solvent.
   G for all 24 built mPE helices -> seed-to-seed spread of G. If that spread is larger than the gaps we need (~10-20
   kJ/mol), each built fold needs a local search (side-chain/conformer search kept inside the fold) before scoring.
   Aminoborane fold scoring is NOT started until then.
+- 16 Dec ~09:10 UTC: rrho8 (rrho8.json): 19 of 24 built mPE helices are intact with 6/6 contacts. Spread among them:
+  E 165 kJ/mol, G 153 kJ/mol, SD(G) 36 kJ/mol, corr(E,G) 0.94, so the scatter is packing (side-chain conformations), not
+  RRHO. "G(best of N built folds)" is far too noisy for gaps of 10-20 kJ/mol. RUNNING local8.py (~1.5 h, ~/WAKE at the
+  end): 4 helices (G_rel 0/26/64/153) each get a fold-restrained local search (4 x 25 ps pipe2-style MTD with the 6 ring
+  i/i+6 distances held by $constrain k=0.5, then unrestrained opts of 25 snapshots per piece, best intact 6/6 + RRHO).
+  Test: do the 4 starts converge (spread of a few kJ/mol)? If yes, built-fold scoring = embed several folds -> restrained
+  local search each -> score. If no, the approach needs more than this.
