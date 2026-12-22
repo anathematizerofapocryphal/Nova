@@ -77,6 +77,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | phosphinoborane:TFP:L4 | 33 | 20 / 0 | 17.9 | 0.54 | low |
 | phosphinoborane:nPe:L4 | 29 | 0 / 0 | 13.9 | 0.47 | low |
 | phosphinoborane:SiMe3:L2 | 10 | 0 / 46 | 12.0 | 0.33 BURIED | med |
+| phosphinoborane:TFP:L2 | 13 | 29 / 0 | 19.2 | 0.42 | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 11.6 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 12.0 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 12.4 | - | low |
@@ -104,6 +105,9 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | phosphinoborane:SiMe3:L2.5 | 15 | 0 / 42 | 12.1 | - | med |
 | phosphinoborane:SiMe3:L3.0 | 19 | 0 / 39 | 12.3 | - | low |
 | phosphinoborane:SiMe3:L3.5 | 23 | 0 / 36 | 12.4 | - | low |
+| phosphinoborane:TFP:L2.5 | 18 | 27 / 0 | 18.9 | - | med |
+| phosphinoborane:TFP:L3.0 | 23 | 24 / 0 | 18.6 | - | low |
+| phosphinoborane:TFP:L3.5 | 28 | 22 / 0 | 18.3 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust means chi < 0.5 even with delta off by 1.5 or growing with cooling like a small alkane (g^2), and no assumed l12. Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -133,7 +137,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 16.0 | 0.012 (analog+assumed+measured) | 1.00 (to 1.65) | 0.77 / 0.61 / 0.50 | -0.50 | fails | low, 0.0 | exposed |
 | 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.019 (analog+assumed+measured) | 1.10 (to 1.62) | 0.77 / 0.61 / 0.50 | -0.60 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:TFP:L2.5 | 18 | 16.9 -> 19.5 | 0.043 (analog+assumed+measured) | 1.89 (to 2.87) | 0.78 / 0.62 / 0.50 | -1.39 | fails | med, -4.9 | interp |
+| 3 | phosphinoborane:TFP:L3.5 | 28 | 18.3 -> 21.1 | 0.031 (analog+assumed+measured) | 1.71 (to 3.35) | 0.79 / 0.62 / 0.50 | -1.21 | fails | low, 0.0 | interp |
 
 ### C2H6 184K (delta 15.5)
 | rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
