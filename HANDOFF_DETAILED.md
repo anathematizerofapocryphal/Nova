@@ -1693,6 +1693,8 @@ the O and the N onto different carbons and removes the N,O-acetal motif, which i
 
 ### BN2, same message
 
-- **124.0 against NH3** (final, best shape) and **183 for self-splitting** — both passes.
+- **124.0 against NH3** and **183 for self-splitting** — both passes. ⚠️ **124.0 is PRELIMINARY, not final** (C6's own
+  correction, 17:47Z): it is the best shape found, but **the final DFT Hessian has not run**, so it is not confirmed as a
+  true transition state.
 - ⚠️ **New risk: NH4+ removing an H from the middle boron as H2, downhill by 41 overall.** Barrier search running.
 - ❗ **Do not call BN2 cleared.** Its ring-closure route is also still untested (§9.4).
