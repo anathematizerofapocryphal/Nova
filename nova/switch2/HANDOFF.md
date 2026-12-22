@@ -95,3 +95,7 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
 - Reading them: each TS is an upper bound on the barrier, so its half-life is the LONGEST the currency can last, never proof that it lasts.
 - tsopt/ts_opt.py = main bf057ab4 since 14:55 (was 5f98b02): warm-started Hessian gradients, guess-mode check, and a bad TS is stored as NOT_A_BARRIER.
 - Nothing is waiting on the coordinator or the user.
+- **Can a reset destroy a 12-26 h Hessian? No.** Every gradient (7-9 min) is written to disk as it finishes, for the search Hessians AND the final one (same
+  fd_hess, folder fdh_final), and the search saves every step. Shown 22 Dec 14:48: jobs killed and restarted, 20 and 11 gradients kept, resumed at the next row.
+  Worst case: about 10 min per job if the disk survives, about 30-40 min if the container is lost (push_ckpt.sh pushes every 30 min).
+  The jobs do not restart by themselves after a container reset: relaunch queue.sh and push_ckpt.sh.
