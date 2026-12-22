@@ -140,6 +140,9 @@ JOBS = ["L:NH3", "L:MeS-", "L:HS-", "L:MeSSMe", "L:HSSH", "C:Cu:NH3", "C:Cu2:NH3
         "C:Fe:NH3", "C:Fe:HS-"]   # Fe(II) quintet: same DFT re-opt + spin check (REVIEW_overextension #8)
 if __name__ == "__main__":
     for j in (sys.argv[1:] or JOBS):
+        if os.path.exists(os.path.join(OUT, j.replace(":", "_") + ".json")): continue
+        try: os.mkdir(os.path.join(OUT, "claim_" + j.replace(":", "_")))   # 22 Dec: claims so all slots can share the queue
+        except FileExistsError: continue
         try: job(j)
         except Exception as ex: print(f"{j}: FAILED {ex!r}", flush=True)
     print("ALLDONE", flush=True)

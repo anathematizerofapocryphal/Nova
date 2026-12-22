@@ -24,3 +24,9 @@ Resume: cd /home/user/nova_repo && git pull origin ws3-readout && git pull origi
 ## RESUMED 15 Dec ~22:40 UTC (user approved keep-awake loop until Sun 20 Dec 12:00 UTC)
 Detached supervisor nova/readout2/super_ws3.sh: every 30 min restarts dead slots (resume = one retry), pushes results and checkpoints, writes ~/WAKE on disk >90%, empty queue or 3 stalled cycles. A Haiku subagent keeps the container awake (~11 h per launch) and stops early if ~/WAKE exists. Keeper routine stays disabled.
 Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &
+
+## RESUMED 22 Dec 03:40 UTC (weekly reset)
+All NH3 readout_all jobs and all 42 carrier-letter jobs are done; C:Fe:imidazole failed once (TypeError) and is being retried once.
+cu2fix now uses claims (claim_* dirs) and every slot runs it first, so the remaining Cu(II)/Fe(II) jobs (Cu2 HS-, Cu2 MeS-, Fe NH3, Fe HS-) run in parallel.
+Extension queued after that: trace metals Ni(II), Co(II), Mn(II) high-spin in NH3 (parent + the ORDER_L letters, 27 jobs). V, Mo and W are left out because their oxidation state and spin in NH3 are not settled.
+Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &

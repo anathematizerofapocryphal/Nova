@@ -17,7 +17,8 @@ T, EPS, HART = 240.0, 22.4, 2625.4996
 # metal: (charge, unpaired electrons, coordination number, M-L start distance)
 METALS = {"Mg": (2, 0, 6, 2.15), "Al": (3, 0, 6, 1.95), "Zn": (2, 0, 4, 2.05), "Fe": (2, 4, 6, 2.20),
           "Cu": (1, 0, 2, 1.95), "Ca": (2, 0, 6, 2.45), "Na": (1, 0, 6, 2.45),
-          "Cu2": (2, 1, 4, 1.98)}   # Cu(II) d9 doublet, square planar tetraammine parent: redox-switch test (10 Dec)
+          "Cu2": (2, 1, 4, 1.98),
+          "Ni": (2, 2, 6, 2.12), "Co": (2, 3, 6, 2.17), "Mn": (2, 5, 6, 2.25)}   # 22 Dec trace metals, high-spin M(II) hexaammines   # Cu(II) d9 doublet, square planar tetraammine parent: redox-switch test (10 Dec)
 # ligand: (SMILES, donor atom index in the SMILES heavy-atom order, charge)
 LIGANDS = {"NH3": ("N", 0, 0), "MeNH2": ("CN", 1, 0), "imidazole": ("c1c[nH]cn1", 4, 0), "H2O": ("O", 0, 0),
            "acetate": ("CC(=O)[O-]", 3, -1), "MeS-": ("C[S-]", 1, -1), "HS-": ("[SH-]", 0, -1),
