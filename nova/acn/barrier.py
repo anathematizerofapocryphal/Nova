@@ -15,7 +15,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from rdkit import Chem
 from rdkit.Chem import AllChem
-sys.path.insert(0, "/home/user/nova/solvolysis")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "solvolysis"))
 
 XTB = "/tmp/claude-0/s/494505667444/scratchpad/tools/xtb-dist/bin/xtb"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +56,19 @@ REACTIONS = {
     "amm_PA1_NH4": ("N", "CP(=O)(OC)NC", "subst:[P:1][N:2]C", 2),
     "amm_PN1_NH4": ("N", "CP(C)(C)=NP(C)(C)=NC", "subst:[P:1](=NC)[N:2]=P", 2),
     "amm_SA1_NH4": ("N", "CNS(=O)(=O)NC", "subst:[S:1][N:2]C", 2),
+    # 22 Dec: NH3 attacks the O-alkyl CARBON from behind (ion-pair product, no proton moved); a chain splitting with no NH3
+    "amm_PA_SN2": ("N", "CP(=O)(OC)NC", "sn2:[CH3:1][O:2]P", 0),
+    "amm_PAchain_SN2": ("N", "CP(C)(=O)OCNP(C)(C)=O", "sn2:[CH2:1]([N])[O:2]P", 0),
+    # charged backbone (runs on ws0-anion): neutral triester, bare diester anion, diester with NH4+ beside it as a spectator
+    "sn2C_triester_neutral": ("N", "COP(=O)(OC)OC", "sn2:[CH3:1][O:2]P", 0),
+    "sn2C_diester_anion": ("N", "COP(=O)([O-])OC", "sn2:[CH3:1][O:2]P", 0),
+    "sn2C_diester_NH4pair": ("N", "COP(=O)([O-])OC", "sn2:[CH3:1][O:2]P", 2),
+    # acid route to PN1 in two steps: the chain takes the proton first (bridging N), then NH3 attacks P opposite the leaving N
+    "amm_PN1H_SN2": ("N", "C[P+](C)(C)NP(C)(C)=NC", "sn2:[P:1](=NC)[NH:2][P+]", 0),
+    "amm_PN1H_base": ("N", "C[P+](C)(C)NP(C)(C)=NC", "sn2:[P:1](=NC)[NH:2][P+]", 1),
+    # chain protonated where the proton is most stable (the N on the other side of the attacked P); NH3 attacks, a second NH3 relays
+    "amm_PN1Hplus_shuttle": ("N", "CP(C)(C)=N[P+](C)(C)NC", "subst:[P+:1]([NH]C)[N:2]=P", 1),
+    "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
 
@@ -63,13 +76,17 @@ def env():
     return dict(os.environ, OMP_NUM_THREADS="1", OMP_STACKSIZE="1G")
 
 
+SOLV = ""    # extra xTB flags, e.g. an implicit solvent for reactions that make an ion pair
 CHARGE = 0   # total charge of the current system (set by ts_opt for cationic relays)
+# atom pairs of the reactant that xTB would join by mistake (they are held apart during the scan): {name: SMARTS with :1 and :2}
+APART = {"amm_PN1H_base": "[P+:1]NP=[N:2]", "amm_PN1H_SN2": "[P+:1]NP=[N:2]"}
 SHUTTLE = {1: "N", 2: "[NH4+]", 3: "[NH2+]=CN", 4: "[NH2+]=C(N)N", 5: "N=CN"}   # 5 = neutral formamidine, bifunctional 8-ring relay   # relay: NH3, ammonium, formamidinium, guanidinium
 
 
 def xtb(args, wd):
     if CHARGE:
         args += f" --chrg {CHARGE}"
+    args += SOLV
     r = subprocess.run(["bash", "-c", "ulimit -s unlimited; " + XTB + " " + args], cwd=wd, capture_output=True,
                        text=True, env=env())
     return r.stdout
@@ -93,6 +110,13 @@ def read_xyz(path, frame=-1):
 
 def build(nu, el, kind, shuttle):
     """Return reactant and product RDKit mols with identical atom ordering (explicit H)."""
+    if kind.startswith("elim:"):    # one molecule splits: X-L breaks while H moves from the N on X (:3) to L (:2)
+        rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[5:])
+        mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
+        m = rmol.GetSubstructMatches(patt)[0]; X, L_, D_ = m[mp[1]], m[mp[2]], m[mp[3]]
+        h = [n.GetIdx() for n in rmol.GetAtomWithIdx(D_).GetNeighbors() if n.GetSymbol() == "H"][0]
+        pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.RemoveBond(D_, h); pr.AddBond(h, L_, Chem.BondType.SINGLE)
+        return rmol, pr.GetMol(), (h, L_), [(h, L_, 1.03)], [(D_, h), (X, L_)]
     parts = [Chem.AddHs(Chem.MolFromSmiles(nu)), Chem.AddHs(Chem.MolFromSmiles(el))]
     if shuttle:
         parts.append(Chem.AddHs(Chem.MolFromSmiles(SHUTTLE[shuttle])))
@@ -105,6 +129,14 @@ def build(nu, el, kind, shuttle):
            and all(b.GetBondType() == Chem.BondType.SINGLE for b in a.GetBonds())][0]
     nuH = [n.GetIdx() for n in rmol.GetAtomWithIdx(nuN).GetNeighbors() if n.GetSymbol() == "H"][0]
     pr = Chem.RWMol(rmol)
+    if kind.startswith("sn2:"):      # Nu + C-L -> Nu(+)-C + L(-), backside; the proton moves later, not in this step
+        patt = Chem.MolFromSmarts(kind[4:]); mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
+        m = [m for m in rmol.GetSubstructMatches(patt) if n0 <= m[0] < n0 + n1][0]; eC, L = m[mp[1]], m[mp[2]]
+        pr.RemoveBond(eC, L); pr.AddBond(nuN, eC, Chem.BondType.SINGLE)
+        if shuttle == 1:               # a second NH3 acts as the base: it takes the attacker's spare proton
+            sN = n0 + n1; pr.RemoveBond(nuN, nuH); pr.AddBond(nuH, sN, Chem.BondType.SINGLE)
+            return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, 1.68), (nuH, sN, 1.04)], [(eC, L), (nuN, nuH)]
+        return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, {"C": 1.50}.get(rmol.GetAtomWithIdx(eC).GetSymbol(), 1.75))], [(eC, L)]
     if kind.startswith("subst:"):   # Nu-H + X-L -> Nu-X + H-L (ammonolysis of a backbone link); SMARTS maps :1 = X, :2 = L
         patt = Chem.MolFromSmarts(kind[6:])
         mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
