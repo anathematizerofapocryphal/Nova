@@ -81,3 +81,4 @@ Fix: clash-free placement; all unchanged bonds restrained; any wrong geometry re
 Acid (NH4+) jobs were also set up wrongly: NH4+ was made to accept a proton while donating one, which only swaps protons with NH3. Now it only donates to the leaving N.
 amm_SA1_NH4: xTB finds no maximum on the scan (energy rises to the end), so it will fail and be skipped; it needs a different guess.
 Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kcal/mol (gas-phase xTB, no solvent), against 88 for PN1 with the NH3 relay. PN1 may be weak to acid, so PN1_NH4 matters as much as PN1_shuttle.
+- 04:58Z: the coordinator asked for the new ts_opt.py on main. Auto mode blocked that push; waiting for the user's approval. Main still has the old soft_scan (its two-bug fix is there). End-to-end test of ts_dft (NH3 inversion, HF/STO-3G) passed: unconverged rounds continue, restart gives the same geometry, moved geometry sets old gradients aside.
