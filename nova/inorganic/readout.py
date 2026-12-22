@@ -110,7 +110,7 @@ def dft(syms, X, q, upe, wd=None):
     lib.num_threads(1)
     at = "\n".join(f"{s} {x} {y} {z}" for s, (x, y, z) in zip(syms, X))
     sp = os.path.join(wd, "stage.json") if wd else None
-    def scf(basis, pcm=False):
+    def scf(basis, pcm=False, guess=None):
         key = basis + (f"_pcm{EPS:.1f}" if pcm else "")
         st = json.load(open(sp)) if sp and os.path.exists(sp) else {}
         if key in st: return st[key][0], st[key][1]
@@ -122,13 +122,18 @@ def dft(syms, X, q, upe, wd=None):
         if wd:
             mf.chkfile = os.path.join(wd, key + ".chk")
             if chk_ok(mf.chkfile): mf.init_guess = "chk"
-        e = float(mf.kernel())
+        dm0 = None
+        if guess and wd and not chk_ok(mf.chkfile) and chk_ok(os.path.join(wd, guess)): dm0 = mf.init_guess_by_chkfile(os.path.join(wd, guess))
+        e = float(mf.kernel(dm0))
         if not mf.converged:
             mf = mf.newton(); e = float(mf.kernel())
         if sp:
             st = json.load(open(sp)) if os.path.exists(sp) else {}
             st[key] = [e, bool(mf.converged)]; json.dump(st, open(sp, "w"))
         return e, bool(mf.converged)
+    if wd and upe and syms[0] in ("Fe", "Co"):   # 22 Dec: one d state for all three SCFs (see readout2/fe_recheck.py)
+        es, c2 = scf("def2-svp"); ep, c3 = scf("def2-svp", True, "def2-svp.chk"); etz, c1 = scf("def2-tzvp", False, "def2-svp.chk")
+        return dict(E_tz=etz, dG_pcm=ep - es, conv=c1 and c2 and c3)
     etz, c1 = scf("def2-tzvp"); es, c2 = scf("def2-svp"); ep, c3 = scf("def2-svp", True)
     return dict(E_tz=etz, dG_pcm=ep - es, conv=c1 and c2 and c3)
 

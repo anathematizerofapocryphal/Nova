@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "cu2
 INO = "/home/user/nova/inorganic/readout"
 
 
-def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None, shift=0.0):
+def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None, shift=0.0, guess=None):
     from pyscf import gto, dft, lib
     lib.num_threads(1)
     mol = gto.M(atom=[(s, x) for s, x in zip(syms, X)], basis=basis, charge=q, spin=upe, verbose=0, max_memory=3000)
@@ -25,6 +25,7 @@ def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None, shift=0.0):
         mf.chkfile = chk
         if R.chk_ok(chk): mf.init_guess = "chk"
     if shift: mf.max_cycle = 20 if chk and R.chk_ok(chk) else 40   # open d shell: short damped DIIS, then second order (22 Dec)
+    if guess and dm0 is None and not (chk and R.chk_ok(chk)) and R.chk_ok(guess): dm0 = mf.init_guess_by_chkfile(guess)
     e = mf.kernel(dm0) if dm0 is not None else mf.kernel()
     if not mf.converged:
         mf.level_shift = 0.0; mf = mf.newton(); mf.max_cycle = 100; e = mf.kernel()
@@ -52,8 +53,13 @@ def sp_all(syms, X, q, upe, donor, wd=None, g="g"):
         cf = os.path.join(wd, f"sp_{g}_{tag}.json") if wd else None
         if cf and os.path.exists(cf): out.update(json.load(open(cf))); continue
         ck = (lambda b: os.path.join(wd, f"{g}_{tag}_{b}.chk")) if wd else (lambda b: None)
-        mtz, etz = scf(syms, X, q, upe, xc, "def2-tzvp", False, chk=ck("tz"))
-        _, es = scf(syms, X, q, upe, xc, "def2-svp", False, chk=ck("svp")); _, ep = scf(syms, X, q, upe, xc, "def2-svp", True, chk=ck("pcm"))
+        if wd and upe and syms[0] in ("Fe", "Co"):   # 22 Dec: near-degenerate d states; carry the optimised state through all three SCFs
+            _, ep = scf(syms, X, q, upe, xc, "def2-svp", True, chk=ck("pcm"), shift=0.15, guess=os.path.join(wd, ("r" if g == "r" else "f") + "_opt.chk"))
+            _, es = scf(syms, X, q, upe, xc, "def2-svp", False, chk=ck("svp"), shift=0.15, guess=ck("pcm"))
+            mtz, etz = scf(syms, X, q, upe, xc, "def2-tzvp", False, chk=ck("tz"), shift=0.15, guess=ck("svp"))
+        else:
+            mtz, etz = scf(syms, X, q, upe, xc, "def2-tzvp", False, chk=ck("tz"))
+            _, es = scf(syms, X, q, upe, xc, "def2-svp", False, chk=ck("svp")); _, ep = scf(syms, X, q, upe, xc, "def2-svp", True, chk=ck("pcm"))
         o = {}
         o[f"E_tz_{tag}"] = etz; o[f"dG_pcm_{tag}"] = ep - es; o[f"conv_{tag}"] = bool(mtz.converged)
         if upe: o.update({f"{k}_{tag}": v for k, v in spin_info(mtz, donor).items()})
