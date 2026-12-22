@@ -120,3 +120,64 @@ def task_dim(a, b, wd, RES, h):
         eps.append(-(eAB - eA - eB) * h.HART)
     return dict(a=a, b=b, eps_dft_kJ=max(eps), eps_dft_all=eps, eps_gfn2_kJ=d["eps_gfn2"], eint_gfn2=d["eint_gfn2"],
                 syms=d["syms"], nA=nA, geoms=d["geoms"])
+
+
+# ---- dim2 (22 Dec): replaces dim. Checks on N2-N2 and C2H6-C2H6 showed (a) the GFN2 distance is too short for N2 (DFT eps -0.41 at
+# the GFN2 geometry, +1.04 at +0.4 A) and N2 even bonds to P-N groups in GFN2; (b) 8 starts miss the best minimum (C2H6: 2.6 vs 4.1 kJ).
+GRP2 = ["iBu", "neoP", "TMS", "CF3Me", "MeCN", "Me2S", "furan", "HMDSO", "PNMe"]
+VDW = {"H": 1.10, "C": 1.70, "N": 1.55, "O": 1.52, "F": 1.47, "Si": 2.10, "P": 1.80, "S": 1.80, "B": 1.92}
+def dim2_pairs():
+    S = list(SOLV4)
+    out = [(a, a) for a in S] + [(S[i], S[j]) for i in range(4) for j in range(i + 1, 4)]
+    for g in GRP2: out += [(g, g)] + [(s, g) for s in ("CH4", "C2H6", "N2", "CO2")]
+    return out
+
+
+def task_dim2(a, b, wd, RES, h):
+    """eps = max over a rigid radial DFT scan (wB97M-V/def2-TZVP, counterpoise) of the best of 40 GFN2-optimised starts.
+    Starts whose closest contact is under 0.80 of the vdW sum are chemistry, not solvation, and are dropped; if none is left GFN-FF is used."""
+    from pyscf import gto, dft, lib
+    lib.num_threads(1)
+    path = os.path.join(RES, f"dim2_{a}_{b}.partial.json")
+    d = json.load(open(path)) if os.path.exists(path) else {}
+    if "geom" not in d:
+        for lvl in ("--gfn 2", "--gfnff"):
+            rng = np.random.default_rng(11); mon = {}
+            for k in {a, b}:
+                E, syms, X, m = h.opt_single(DMOL[k], os.path.join(wd, f"m_{k}{lvl[-1]}"), nconf=3, gfn=lvl); mon[k] = (E, syms, X - X.mean(0))
+            (EA, SA, XA), (EB, SB, XB) = mon[a], mon[b]; n = len(SA); got = []
+            for k in range(40):
+                Y = XB @ h.rot(rng).T; u = rng.normal(size=3); u /= np.linalg.norm(u); r = 0.0
+                while np.min(np.linalg.norm(XA[:, None] - (Y + r * u)[None], axis=2)) < 2.6: r += 0.1
+                w = os.path.join(wd, f"d{k}{lvl[-1]}"); os.makedirs(w, exist_ok=True)
+                open(os.path.join(w, "s.xyz"), "w").write(h.xyz(SA + SB, np.vstack([XA, Y + r * u])))
+                E = h.run_xtb(w, f"s.xyz {lvl} --opt tight")
+                if E is None or not os.path.exists(os.path.join(w, "xtbopt.xyz")): continue
+                Z = h.read_xyz_frames(os.path.join(w, "xtbopt.xyz"), n + len(SB))[0]
+                q = np.min(np.linalg.norm(Z[:n, None] - Z[None, n:], axis=2) / np.array([[VDW[x] + VDW[y] for y in SB] for x in SA]))
+                if q >= 0.80: got.append((E - EA - EB, Z.tolist(), float(q)))
+            if got: break
+        got.sort(key=lambda g: g[0])
+        d = dict(syms=SA + SB, nA=n, geom=got[0][1], eps_start=-got[0][0], level=lvl, contact=got[0][2], n_ok=len(got), e={}); h.save(path, d)
+    mx = int(os.environ.get("PYSCF_MAX_MEMORY", "3000")); nA = d["nA"]; X0 = np.array(d["geom"]); ns = len(X0)
+    u = X0[nA:].mean(0) - X0[:nA].mean(0); u /= np.linalg.norm(u)
+    def sp(tag, X, ghost):
+        if tag in d["e"]: return d["e"][tag]
+        mol = gto.M(atom=[(("ghost-" + s) if ghost(i) else s, p) for i, (s, p) in enumerate(zip(d["syms"], X))], basis="def2-tzvp", verbose=0, max_memory=mx)
+        mf = dft.RKS(mol, xc="wb97m-v").density_fit(); mf.nlcgrids.level = 1; mf.conv_tol = 1e-9; mf.max_cycle = 200
+        e = mf.kernel()
+        if not mf.converged: raise RuntimeError(f"SCF {tag} not converged")
+        d["e"][tag] = e; h.save(path, d); return e
+    def eps(s):
+        X = X0.copy(); X[nA:] += s * u; t = f"{s:.2f}"
+        return -(sp(t + "AB", X, lambda i: False) - sp(t + "A", X, lambda i: i >= nA) - sp(t + "B", X, lambda i: i < nA)) * h.HART
+    v = {s: eps(s) for s in (0.0, 0.3)}
+    step = 0.3 if v[0.3] > v[0.0] else -0.3
+    s = 0.3 if step > 0 else 0.0
+    while abs(s + step) < 1.6:                       # walk uphill until eps drops, then fit a parabola through the top three
+        s = round(s + step, 2); v[s] = eps(s)
+        if v[s] < v[round(s - step, 2)]: break
+    top = max(v, key=v.get); near = sorted(v, key=lambda x: abs(x - top))[:3]
+    c = np.polyfit(near, [v[x] for x in near], 2); best = c[2] - c[1] ** 2 / (4 * c[0]) if c[0] < 0 else v[top]
+    return dict(a=a, b=b, eps_dft_kJ=float(max(best, v[top])), scan={str(k): x for k, x in v.items()}, eps_start_kJ=d["eps_start"], level=d["level"],
+                contact=d["contact"], n_ok=d["n_ok"], syms=d["syms"], nA=nA, geom=d["geom"])

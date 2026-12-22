@@ -28,12 +28,15 @@ for k, (smi, de, (r0, r1)) in REFS.items():
     if not d or not d.get("Ecoh_mean"): p(f"| {k} | pending | {de} ({r0}-{r1}) | |"); continue
     dc = dl(d["Ecoh_mean"], d["V_vdw_A3"]) + bias; err[k] = dc - de
     p(f"| {k} | {dc:.1f} | {de} ({r0}-{r1}) | {dc - de:+.1f} |")
-fl = [err[k] for k in ("C6F14", "PFPE", "FSi") if k in err]; si = [err[k] for k in ("TMS", "FSi") if k in err]
-corrF = -np.mean(fl) if len(fl) >= 2 and abs(np.mean(fl)) > 0.5 else 0.0
-corrSi = -np.mean([err[k] for k in ("TMS",) if k in err]) if "TMS" in err and abs(err["TMS"]) > 0.5 else 0.0
-if err: p(f"rms {np.sqrt(np.mean(np.square(list(err.values())))):.2f} over {len(err)} refs. Class corrections applied "
-          f"(scaled by the volume fraction of F- or Si-bearing groups): fluoro {corrF:+.2f}, silyl {corrSi:+.2f} MPa^0.5 "
-          "(applied only if |mean error| > 0.5).")
+cTFP = -err.get("FSi", 0.0)          # partly fluorinated alkyl shells: fluorosilicone is the same chemistry
+cSi = -err.get("TMS", 0.0)            # SiMe3 shells only. Siloxane/silane BACKBONES get none: PDMS is in the calibration and fits
+cPF = -np.mean([err[k] for k in ("C6F14", "PFPE") if k in err] or [0.0])
+if err: p(f"rms {np.sqrt(np.mean(np.square(list(err.values())))):.2f} over {len(err)} refs. Corrections, scaled by the SHELL volume fraction: "
+          f"CF3-alkyl {cTFP:+.2f} (at 0.5), SiMe3 {cSi:+.2f}, perfluoro {cPF:+.2f}. Changed 22 Dec: the silyl correction used to hit every "
+          "Si-containing backbone, which contradicted PDMS and put the SiMe3/neopentyl designs about 3 MPa^0.5 too low.")
+p(); p("delta(T) = delta(298) x g, g = (V298/VT)^1.25 with alpha 8e-4 /K above 180 K and 2.5e-4 below (1.17 at 94 K). Measured small alkanes "
+       "rise more (isopentane 1.39 at 113 K), so g is a lower bound for the solute.")
+def grow(T): return np.exp(1.25 * (8e-4 * (298 - max(T, 180)) + 2.5e-4 * max(0, 180 - T)))
 
 # ---- solvents (CoolProp saturated liquid) incl. Titan-type mixtures at 94 K ----
 import CoolProp.CoolProp as CP
@@ -52,39 +55,46 @@ for nm, x in {"Titan CH4-rich": {"CH4": .75, "C2H6": .10, "N2": .15}, "Titan mix
 p(); p("## Solvents"); p("| liquid | V cm3/mol | delta |"); p("|---|---|---|")
 for k, s in S.items(): p(f"| {k} | {s['V']:.1f} | {s['delta']:.1f} |")
 
-# ---- Test 2b: l12 from dimer energies, calibrated on measured solvent-pair kij ----
+# ---- Test 2: l12. Alkyl groups: reference mixture EOS fitted to measured VLE (gerg_l12.py). Others: dim2 scans, calibrated on those.
+GERG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gerg_l12.json")))
+GN = {"N2": "Nitrogen", "CH4": "Methane", "C2H6": "Ethane", "CO2": "CarbonDioxide", "iBu": "IsoButane", "neoP": "IsoButane"}
+def gerg(sv_, T, g):
+    if sv_ == g: return 0.0
+    if g not in GN: return None
+    c = [(abs(float(k.split(":")[1]) - T), d["l12"]) for k, d in GERG.items() if k.split(":")[0] == GN[sv_] and k.split(":")[2] == GN[g]]
+    return min(c)[1] if c else None
 dim = {}
-for k, d in ld("dim_*.json").items(): dim[(d["a"], d["b"])] = dim[(d["b"], d["a"])] = d
-def eps(a, b, key):
-    d = dim.get((a, b)); return d[key] if d else None
-def lraw(a, b, key):
-    e12, e11, e22 = eps(a, b, key), eps(a, a, key), eps(b, b, key)
-    return None if None in (e12, e11, e22) else 1 - e12 / np.sqrt(e11 * e22)
-MEAS = {("CO2", "CH4"): 0.100, ("CO2", "C2H6"): 0.126, ("N2", "CO2"): 0.0015, ("N2", "CH4"): 0.031}
-cal_l = {}
-for key in ("eps_dft_kJ", "eps_gfn2_kJ"):
-    pts = [(lraw(a, b, key), v) for (a, b), v in MEAS.items() if lraw(a, b, key) is not None]
-    if len(pts) >= 3:
-        x, y = np.array(pts).T; c1, c0 = np.polyfit(x, y, 1); cal_l[key] = (c0, c1, len(pts), float(np.sqrt(np.mean((c0 + c1 * x - y) ** 2))))
-    elif pts: cal_l[key] = (0.0, 1.0, len(pts), None)
-KEY = "eps_dft_kJ" if "eps_dft_kJ" in cal_l else ("eps_gfn2_kJ" if "eps_gfn2_kJ" in cal_l else None)
-def l12(s, g):
-    if s == g: return 0.0, "identical"
-    for key in [KEY] + [k for k in cal_l if k != KEY]:
-        if key and lraw(s, g, key) is not None:
-            c0, c1, n, _ = cal_l[key]; return c0 + c1 * lraw(s, g, key), ("DFT" if "dft" in key else "GFN2") + f"-cal({n})"
-    return None, "none"
-p(); p("## Test 2(b): l12 = 1 - e12/sqrt(e11 e22) from dimers, linearly calibrated on measured kij")
-for key, (c0, c1, n, rms) in cal_l.items():
-    p(f"- {key}: l12 = {c0:.3f} + {c1:.3f} l_raw, {n} measured pairs, rms {rms if rms is None else round(rms, 3)}")
-p("| group | " + " | ".join(SOLV4) + " |"); p("|---" * (1 + len(SOLV4)) + "|")
-for g in list(GRP) + list(SOLV4):
-    p(f"| {g} | " + " | ".join("-" if l12(s, g)[0] is None else f"{l12(s, g)[0]:.3f}" for s in SOLV4) + " |")
+for k, d in ld("dim2_*.json").items(): dim[(d["a"], d["b"])] = dim[(d["b"], d["a"])] = d
+def lraw(a, b):
+    e = [dim.get(q, {}).get("eps_dft_kJ") for q in ((a, b), (a, a), (b, b))]
+    return None if None in e or min(e) <= 0 else 1 - e[0] / np.sqrt(e[1] * e[2])
+TREF = {"N2": 77, "CH4": 111, "C2H6": 184, "CO2": 250}
+pts = [(lraw(s, g), gerg(s, TREF[s], g), s, g) for s, g in (("CH4", "C2H6"), ("N2", "CH4"), ("N2", "C2H6"), ("CO2", "C2H6"),
+       ("CH4", "iBu"), ("C2H6", "iBu"), ("N2", "iBu"), ("CO2", "iBu"), ("CH4", "neoP"), ("C2H6", "neoP"), ("N2", "neoP"), ("CO2", "neoP"))]
+pts = [q for q in pts if None not in q]; CAL = None
+p(); p("## Test 2: l12")
+p("(a) Measured: alkanes from reference mixture equations of state (GERG-2008 family, CoolProp), inverted with the same chi expression.")
+if len(pts) >= 6:
+    x, y = np.array([q[:2] for q in pts]).T; c1, c0 = np.polyfit(x, y, 1); r2 = np.corrcoef(x, y)[0, 1] ** 2
+    loo = np.sqrt(np.mean([(np.polyval(np.polyfit(np.delete(x, i), np.delete(y, i), 1), x[i]) - y[i]) ** 2 for i in range(len(x))]))
+    use = r2 > 0.5 and c1 > 0; CAL = (c0, c1) if use else None
+    p(f"(b) dim2 DFT scans against (a): l12 = {c0:.3f} + {c1:.3f} l_raw, n = {len(pts)}, r2 {r2:.2f}, leave-one-out rms {loo:.3f}. " +
+      ("Used for the non-alkyl groups." if use else "Not predictive, so non-alkyl groups take the measured isobutane value of the same solvent."))
+else: p(f"(b) dim2 DFT scans: {len(pts)} of 12 calibration pairs finished; until 6 are in, non-alkyl groups take the measured isobutane value (flag 'assumed').")
+p("The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdrawn; see HANDOFF.md 22 Dec.")
+def l12(s, T, g):
+    m = gerg(s, T, g)
+    if m is not None: return m, "measured"
+    if CAL and lraw(s, g) is not None: return CAL[0] + CAL[1] * lraw(s, g), "DFT-cal"
+    return gerg(s, T, "iBu"), "assumed"
+p(); p("| group | " + " | ".join(f"{s} {TREF[s]}K" for s in SOLV4) + " |"); p("|---" * (1 + len(SOLV4)) + "|")
+for g in ["CH4", "C2H6", "iBu", "TMS", "CF3Me", "HMDSO", "PNMe", "MeCN", "Me2S", "furan"]:
+    p(f"| {g} | " + " | ".join("{:.3f} ({})".format(*l12(s, TREF[s], g)) for s in SOLV4) + " |")
 
 # ---- Test 3: designs ----
-SHG = {"SiMe3": "TMS", "hyp": "TMS", "nPe": "neoP", "TFP": "CF3Me", "TFE": "CF3Me", "PF4": "C2F6"}
-BBG = {"siloxane": "HMDSO", "carbosilane": "TMS", "silane": "TMS", "phosphazene": "PNMe", "phosphinoborane": "PBH3",
-       "phosphoramidate": "PAm"}
+SHG = {"SiMe3": "TMS", "hyp": "TMS", "nPe": "neoP", "TFP": "CF3Me", "TFE": "CF3Me", "PF4": "CF3Me"}
+BBG = {"siloxane": "HMDSO", "carbosilane": "TMS", "silane": "TMS", "phosphazene": "PNMe", "phosphinoborane": "PNMe",
+       "phosphoramidate": "PNMe"}
 LETG = ["Me2S", "MeCN", "furan", "iBu"]
 BONDI = {"H": 1.10, "C": 1.70, "N": 1.55, "O": 1.52, "F": 1.47, "Si": 2.10, "P": 1.80, "S": 1.80, "B": 1.92}
 def classes(smi):
@@ -117,16 +127,15 @@ def exposure(key, d):
     alone = sasa(X[L], rad[L], range(len(L)))
     return sasa(X, rad, L) / alone if alone else None
 def design_row(key, E, V, fr, F, Si):
-    d = dl(E, V) + bias + corrF * min(F / 0.3, 1) + corrSi * min(Si / 0.3, 1)
-    return d
+    sh = key.split(":")[1]
+    return dl(E, V) + bias + fr[2] * {"SiMe3": cSi, "hyp": cSi, "TFP": 2 * cTFP, "TFE": 2 * cTFP, "PF4": cPF}.get(sh, 0.0)
 def l12_design(key, f, solv):
     bb, shell, lv = key.split(":"); out, src = 0.0, set()
     for s, w in S[solv]["comp"].items():
         parts = [(f[1], BBG[bb]), (f[2], SHG[shell]), (f[4], "C2H6" if s != "C2H6" else "CH4")] + \
                 [(f[3] / 4, g) for g in LETG]
         for fr_, g in parts:
-            l, sr = l12(s, g)
-            if l is None: return None, "missing " + g
+            l, sr = l12(s, S[solv]["T"], g)
             out += w * fr_ * l; src.add(sr)
     return out, "+".join(sorted(src))
 rows = []
@@ -158,26 +167,26 @@ for r in rows:
     ex = "-" if r["exp"] is None else f"{r['exp']:.2f}" + (" BURIED" if r["exp"] < 0.35 else "")
     p(f"| {r['key']} | {100 * r['f'][3]:.0f} | {100 * r['F']:.0f} / {100 * r['Si']:.0f} | {r['delta']:.1f} | {ex} | {r['risk']} |")
 p(); p("## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for "
-       "N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). "
+       "N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust means chi < 0.5 even with delta off by 1.5 or growing with cooling like a small alkane (g^2), and no assumed l12. "
        "Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).")
 for sname, s in S.items():
     cand = []
     for r in rows:
         if not 0.10 <= r["f"][3] <= 0.30: continue
         l, src = l12_design(r["key"], r["f"], sname)
-        if l is None: l, src = 0.02, "default 0.02 (" + src + ")"
-        chi = s["V"] * ((s["delta"] - r["delta"]) ** 2 + 2 * l * s["delta"] * r["delta"]) / (R * s["T"])
+        dT = r["delta"] * grow(s["T"]); fc = lambda q: s["V"] * ((s["delta"] - q) ** 2 + 2 * l * s["delta"] * q) / (R * s["T"])
+        chi = fc(dT); worst = max(fc(dT - 1.5), fc(dT + 1.5), fc(r["delta"] * grow(s["T"]) ** 2))   # g**2 = small-alkane-like growth
         rr = r["Vm"] / s["V"]; cc = {N: 0.5 * (1 + 1 / np.sqrt(rr * N / 4)) ** 2 for N in (4, 20)}
         xi = 0.0 if r["Tm"] is None else -56.5 / R * (r["Tm"] / s["T"] - 1) / np.log(10)
-        cand.append((0.5 - chi, r, l, src, chi, cc, xi))
+        cand.append((0.5 - chi, r, l, src, chi, cc, xi, dT, worst))
     cand.sort(key=lambda c: -c[0])
     p(); p(f"### {sname} (delta {s['delta']:.1f})")
-    p("| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |")
+    p("| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |")
     p("|---|---|---|---|---|---|---|---|---|---|---|")
-    for i, (mg, r, l, src, chi, cc, xi) in enumerate(cand[:3]):
-        v = "robust" if mg > 0.45 else ("marginal" if mg > 0 else "fails")
+    for i, (mg, r, l, src, chi, cc, xi, dT, worst) in enumerate(cand[:3]):
+        v = ("robust" if "assumed" not in src else "passes, l12 assumed") if worst < 0.5 else ("marginal" if mg > 0 else "fails")
         ex = "interp" if r["interp"] else ("-" if r["exp"] is None else ("BURIED" if r["exp"] < 0.35 else "exposed"))
-        p(f"| {i + 1} | {r['key']} | {100 * r['f'][3]:.0f} | {r['delta']:.1f} | {l:.3f} ({src}) | {chi:.2f} | "
+        p(f"| {i + 1} | {r['key']} | {100 * r['f'][3]:.0f} | {r['delta']:.1f} -> {dT:.1f} | {l:.3f} ({src}) | {chi:.2f} (to {worst:.2f}) | "
           f"{cc[4]:.2f} / {cc[20]:.2f} / 0.50 | {mg:+.2f} | {v} | {r['risk']}, {xi:.1f} | {ex} |")
     if not cand: p("no design results yet")
 md = {k: d for k, d in ld("mdx_*.json").items()}

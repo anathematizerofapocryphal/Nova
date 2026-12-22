@@ -265,13 +265,14 @@ def task_rx(fam, solv, wd):
 def tasks():
     """ordered by value (coordinator 15 Dec 22:31): engineered cold-liquid designs first, then the rest of the original
     deliverable, then explicit-solvent MD of shell designs, then replicas"""
-    from eng import ENG, REFS, MDX, dim_pairs
+    from eng import ENG, REFS, MDX, dim2_pairs
     sol = list(CALIB) + [k for k in LETTERS if k != "L_p_acetonitrile"] + \
           [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
     T = [f"coh:ref:{k}" for k in REFS]
-    E, D = [f"coh:eng:{k}" for k in ENG], [f"dim:{a}:{b}" for a, b in dim_pairs()]
-    for i in range(len(E)): T += [E[i]] + D[3 * i:3 * i + 3]
-    T += D[3 * len(E):]
+    E, D = [f"coh:eng:{k}" for k in ENG], [f"dim2:{a}:{b}" for a, b in dim2_pairs()]
+    T += D[:10]                                      # solvent pairs first: they calibrate the rest
+    E = [e for e in E if not os.path.exists(fname(e))]; D = D[10:]; k = 4
+    for i in range(max(len(E), (len(D) + k - 1) // k)): T += E[i:i + 1] + D[k * i:k * i + k]
     T += [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]
     MDS = [(f, q, s) for s in SOLV_MD for f in ("phosphoramidate", "aminoborane") for q in ("aaaaaaaa", "apbsapbs")]
     T += [f"md:{f}:{q}:{s}:0" for f, q, s in MDS]
@@ -296,11 +297,11 @@ def init(sem):
 
 def run(t):
     if os.path.exists(fname(t)) or os.path.exists(fname(t)[:-5] + ".skip"): return t, "skip"
-    if t.startswith(("smd:", "dim:")):
+    if t.startswith(("smd:", "dim:", "dim2:")):
         SEM.acquire()                       # at most 3 DFT processes at once (16 GB container)
     try: return _run(t)
     finally:
-        if t.startswith(("smd:", "dim:")): SEM.release()
+        if t.startswith(("smd:", "dim:", "dim2:")): SEM.release()
 
 
 def _run(t):
@@ -312,6 +313,8 @@ def _run(t):
         elif k == "smd": d = task_smd(":".join(a), wd)
         elif k == "rx": d = task_rx(a[0], a[1], wd)
         elif k == "mdx": d = task_md("eng", ":".join(a[:3]), a[3], int(a[4]), wd)
+        elif k == "dim2":
+            import eng, common; d = eng.task_dim2(a[0], a[1], wd, RES, common)
         elif k == "dim":
             import eng, common; d = eng.task_dim(a[0], a[1], wd, RES, common)
         d["task"] = t; d["wall_s"] = time.time() - t0

@@ -54,3 +54,16 @@ A detached push loop (pushloop.sh, nohup) keeps pushing results until the contai
   with L2-L4 interpolation, top-3 per liquid incl. Titan mixtures, and mdx table. Final ranking prose: Sunday.
 - Test 2(a): a Haiku subagent writes lit_l12.md. Keep-awake: a Haiku subagent loop (~11 h per launch); the 3-hourly scheduled task stays disabled.
 - 22 Dec 03:37: resumed after the weekly reset. The container had been idle since 16 Dec 12:53 (keep-awake agent hit the usage limit, then the container was reclaimed). State at resume: refs 6/6, eng 11/34, dim 42/90. queue.sh relaunched, Haiku keep-awake restarted.
+
+## 22 Dec 15:10: three errors found in the design screen, fixed; folding added (coordinator, main 9.1)
+Withdrawn: every chi in tables_eng.md before this commit, including siloxane:SiMe3:L4 chi(N2) 0.31, and all l12 from res/dim_*.json.
+1. dim energies were taken at GFN2 distances from 8 starts. N2-N2 came out unbound in DFT (-0.41 kJ/mol; +1.04 at +0.4 A), N2 reacted with P-N groups in
+   GFN2, and ethane missed its best minimum (2.6 vs 4.1 kJ GFN2). The calibration was then nearly flat (slope 0.09) and gave CH4-C2H6 0.097; the measured value is about 0.
+   Replaced by dim2 (40 starts, contact filter, rigid DFT distance scan, 55 pairs, now queued first), and by measured l12 for alkanes (gerg_l12.py, CoolProp reference mixture EOS).
+   The old 16 unfinished dim tasks are dropped.
+2. The silyl delta correction (-2.8, from TMS alone) was applied to every Si-containing backbone. PDMS, which is in the calibration, says backbones need none. Now shells only.
+3. Solute delta at 298 K was compared with solvent delta at 77-250 K. Now scaled to the solvent temperature (g = 1.17 at 94 K; g^2, small-alkane-like, as the worst case).
+Effect: the ranking flips. CH4 (111 K) and C2H6 (184 K) now pass, N2 and CO2 (220-250 K) fail. These choices were made after seeing the old results; the reasons are independent of
+them, but until dim2 is in, the l12 of silyl/fluoro/polar groups is ASSUMED equal to isobutane's, and no design is called robust.
+Folding (two_pop.py -> tables_fold.md): estimates only, group-additive delta, no explicit solvent, no competition with aggregation.
+Folding MD is container 8's; not queued here.

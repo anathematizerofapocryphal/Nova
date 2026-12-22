@@ -10,7 +10,9 @@ delta = sqrt(kp E_int / V), kp 1.082, V = 1.784 V_vdW, apolar-polymer bias +0.84
 | PIB | 14.1 | 16.0 (15.8-16.5) | -1.9 |
 | PFPE | 12.1 | 12.5 (12.0-13.0) | -0.4 |
 | FSi | 22.1 | 19.6 (18.5-20.0) | +2.5 |
-rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction of F- or Si-bearing groups): fluoro -0.56, silyl -2.77 MPa^0.5 (applied only if |mean error| > 0.5).
+rms 1.77 over 6 refs. Corrections, scaled by the SHELL volume fraction: CF3-alkyl -2.48 (at 0.5), SiMe3 -2.77, perfluoro +0.40. Changed 22 Dec: the silyl correction used to hit every Si-containing backbone, which contradicted PDMS and put the SiMe3/neopentyl designs about 3 MPa^0.5 too low.
+
+delta(T) = delta(298) x g, g = (V298/VT)^1.25 with alpha 8e-4 /K above 180 K and 2.5e-4 below (1.17 at 94 K). Measured small alkanes rise more (isopentane 1.39 at 113 K), so g is a lower bound for the solute.
 
 ## Solvents
 | liquid | V cm3/mol | delta |
@@ -27,158 +29,150 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | Titan mixed 94K | 40.9 | 16.6 |
 | Titan C2H6-rich 94K | 44.5 | 18.2 |
 
-## Test 2(b): l12 = 1 - e12/sqrt(e11 e22) from dimers, linearly calibrated on measured kij
-- eps_dft_kJ: l12 = 0.081 + 0.091 l_raw, 4 measured pairs, rms 0.039
-- eps_gfn2_kJ: l12 = 0.029 + -0.757 l_raw, 4 measured pairs, rms 0.011
-| group | N2 | CH4 | C2H6 | CO2 |
+## Test 2: l12
+(a) Measured: alkanes from reference mixture equations of state (GERG-2008 family, CoolProp), inverted with the same chi expression.
+(b) dim2 DFT scans: 0 of 12 calibration pairs finished; until 6 are in, non-alkyl groups take the measured isobutane value (flag 'assumed').
+The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdrawn; see HANDOFF.md 22 Dec.
+
+| group | N2 77K | CH4 111K | C2H6 184K | CO2 250K |
 |---|---|---|---|---|
-| TMS | 0.099 | 0.115 | 0.110 | - |
-| neoP | 0.039 | 0.112 | 0.116 | - |
-| CF3Me | 0.025 | 0.126 | 0.083 | - |
-| CF4 | -0.016 | 0.080 | 0.084 | - |
-| C2F6 | 0.012 | 0.079 | 0.071 | - |
-| HMDSO | 0.134 | 0.147 | 0.142 | - |
-| PNMe | 3.129 | 0.080 | 0.086 | - |
-| PBH3 | 0.274 | 0.110 | 0.100 | - |
-| TMP | 0.810 | 0.141 | 0.053 | - |
-| PAm | 0.557 | 0.123 | 0.106 | - |
-| DME | 0.065 | 0.105 | 0.096 | - |
-| acetone | 0.070 | 0.111 | 0.111 | - |
-| MeCN | 0.089 | 0.128 | 0.121 | - |
-| Me2S | 0.069 | 0.134 | 0.137 | - |
-| furan | 0.326 | 0.122 | 0.101 | - |
-| iBu | -0.045 | 0.079 | 0.096 | - |
-| N2 | 0.000 | 0.013 | -0.030 | 0.069 |
-| CH4 | 0.013 | 0.000 | 0.097 | 0.079 |
-| C2H6 | -0.030 | 0.097 | 0.000 | 0.097 |
-| CO2 | 0.069 | 0.079 | 0.097 | 0.000 |
+| CH4 | 0.027 (measured) | 0.000 (measured) | -0.001 (measured) | 0.070 (assumed) |
+| C2H6 | -0.006 (measured) | -0.015 (measured) | 0.000 (measured) | 0.058 (measured) |
+| iBu | 0.029 (measured) | 0.003 (measured) | 0.001 (measured) | 0.070 (measured) |
+| TMS | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| CF3Me | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| HMDSO | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| PNMe | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| MeCN | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| Me2S | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| furan | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 
 ## Test 3: designs (4-mers; L2.5-L3.5 rows interpolated between L4 and L2)
 | design | letter vol% | F / Si vol% | delta | letter exposure | crystallisation risk |
 |---|---|---|---|---|---|
-| siloxane:SiMe3:L4 | 29 | 0 / 56 | 11.4 | 0.51 | low |
-| siloxane:TFP:L4 | 34 | 20 / 33 | 17.5 | 0.54 | low |
-| siloxane:nPe:L4 | 30 | 0 / 30 | 11.0 | 0.48 | low |
-| siloxane:SiMe3:L2 | 10 | 0 / 65 | 10.5 | 0.30 BURIED | med |
-| siloxane:TFP:L2 | 14 | 30 / 33 | 17.3 | 0.34 BURIED | med |
-| carbosilane:SiMe3:L4 | 27 | 0 / 55 | 11.4 | 0.48 | low |
-| carbosilane:TFP:L4 | 32 | 19 / 34 | 18.2 | 0.50 | low |
-| carbosilane:nPe:L4 | 29 | 0 / 30 | 11.6 | 0.53 | low |
-| carbosilane:SiMe3:L2 | 10 | 0 / 64 | 11.2 | 0.30 BURIED | med |
-| carbosilane:TFP:L2 | 13 | 29 / 33 | 15.6 | 0.40 | med |
-| silane:SiMe3:L4 | 30 | 0 / 56 | 11.1 | 0.45 | low |
-| silane:TFP:L4 | 36 | 21 / 32 | 18.8 | 0.52 | low |
-| silane:nPe:L4 | 31 | 0 / 28 | 11.3 | 0.50 | low |
-| silane:SiMe3:L2 | 11 | 0 / 65 | 10.3 | 0.32 BURIED | med |
-| silane:TFP:L2 | 14 | 32 / 32 | 19.7 | 0.38 | med |
-| phosphazene:SiMe3:L4 | 30 | 0 / 35 | 11.3 | 0.45 | low |
-| phosphazene:TFE:L4 | 38 | 23 / 0 | 23.5 | 0.61 | low |
+| siloxane:SiMe3:L4 | 29 | 0 / 56 | 12.7 | 0.51 | low |
+| siloxane:TFP:L4 | 34 | 20 / 33 | 18.6 | 0.54 | low |
+| siloxane:nPe:L4 | 30 | 0 / 30 | 13.7 | 0.48 | low |
+| siloxane:SiMe3:L2 | 10 | 0 / 65 | 11.3 | 0.30 BURIED | med |
+| siloxane:TFP:L2 | 14 | 30 / 33 | 17.5 | 0.34 BURIED | med |
+| carbosilane:SiMe3:L4 | 27 | 0 / 55 | 12.8 | 0.48 | low |
+| carbosilane:TFP:L4 | 32 | 19 / 34 | 19.4 | 0.50 | low |
+| carbosilane:nPe:L4 | 29 | 0 / 30 | 14.4 | 0.53 | low |
+| carbosilane:SiMe3:L2 | 10 | 0 / 64 | 12.1 | 0.30 BURIED | med |
+| carbosilane:TFP:L2 | 13 | 29 / 33 | 16.0 | 0.40 | med |
+| silane:SiMe3:L4 | 30 | 0 / 56 | 12.4 | 0.45 | low |
+| silane:TFP:L4 | 36 | 21 / 32 | 19.8 | 0.52 | low |
+| silane:nPe:L4 | 31 | 0 / 28 | 13.8 | 0.50 | low |
+| silane:SiMe3:L2 | 11 | 0 / 65 | 11.0 | 0.32 BURIED | med |
+| silane:TFP:L2 | 14 | 32 / 32 | 19.8 | 0.38 | med |
+| phosphazene:SiMe3:L4 | 30 | 0 / 35 | 12.6 | 0.45 | low |
+| phosphazene:TFE:L4 | 38 | 23 / 0 | 21.9 | 0.61 | low |
 | phosphazene:nPe:L4 | 31 | 0 / 0 | 12.8 | 0.49 | low |
-| phosphazene:SiMe3:L2 | 11 | 0 / 49 | 10.9 | 0.23 BURIED | med |
-| phosphazene:TFE:L2 | 16 | 35 / 0 | 21.6 | 0.46 | med |
-| phosphinoborane:SiMe3:L4 | 28 | 0 / 33 | 11.2 | 0.51 | low |
-| phosphinoborane:TFP:L4 | 33 | 20 / 0 | 19.5 | 0.54 | low |
+| phosphazene:SiMe3:L2 | 11 | 0 / 49 | 11.7 | 0.23 BURIED | med |
+| phosphazene:TFE:L2 | 16 | 35 / 0 | 19.1 | 0.46 | med |
+| phosphinoborane:SiMe3:L4 | 28 | 0 / 33 | 12.6 | 0.51 | low |
+| phosphinoborane:TFP:L4 | 33 | 20 / 0 | 17.9 | 0.54 | low |
 | phosphinoborane:nPe:L4 | 29 | 0 / 0 | 13.9 | 0.47 | low |
-| siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
-| siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
-| siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
-| siloxane:TFP:L2.5 | 19 | 28 / 33 | 17.3 | - | med |
-| siloxane:TFP:L3.0 | 24 | 25 / 33 | 17.4 | - | low |
-| siloxane:TFP:L3.5 | 29 | 23 / 33 | 17.4 | - | low |
-| carbosilane:SiMe3:L2.5 | 14 | 0 / 62 | 11.2 | - | med |
-| carbosilane:SiMe3:L3.0 | 19 | 0 / 59 | 11.3 | - | low |
-| carbosilane:SiMe3:L3.5 | 23 | 0 / 57 | 11.3 | - | low |
-| carbosilane:TFP:L2.5 | 18 | 26 / 34 | 16.3 | - | med |
-| carbosilane:TFP:L3.0 | 23 | 24 / 34 | 16.9 | - | low |
-| carbosilane:TFP:L3.5 | 27 | 22 / 34 | 17.6 | - | low |
-| silane:SiMe3:L2.5 | 16 | 0 / 63 | 10.5 | - | med |
-| silane:SiMe3:L3.0 | 20 | 0 / 60 | 10.7 | - | low |
-| silane:SiMe3:L3.5 | 25 | 0 / 58 | 10.9 | - | low |
-| silane:TFP:L2.5 | 20 | 29 / 32 | 19.5 | - | med |
-| silane:TFP:L3.0 | 25 | 27 / 32 | 19.2 | - | low |
-| silane:TFP:L3.5 | 31 | 24 / 32 | 19.0 | - | low |
-| phosphazene:SiMe3:L2.5 | 16 | 0 / 45 | 11.0 | - | med |
-| phosphazene:SiMe3:L3.0 | 20 | 0 / 42 | 11.1 | - | low |
-| phosphazene:SiMe3:L3.5 | 25 | 0 / 39 | 11.2 | - | low |
-| phosphazene:TFE:L2.5 | 21 | 32 / 0 | 22.1 | - | med |
-| phosphazene:TFE:L3.0 | 27 | 29 / 0 | 22.5 | - | low |
-| phosphazene:TFE:L3.5 | 32 | 26 / 0 | 23.0 | - | low |
+| siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 11.6 | - | med |
+| siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 12.0 | - | low |
+| siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 12.4 | - | low |
+| siloxane:TFP:L2.5 | 19 | 28 / 33 | 17.8 | - | med |
+| siloxane:TFP:L3.0 | 24 | 25 / 33 | 18.0 | - | low |
+| siloxane:TFP:L3.5 | 29 | 23 / 33 | 18.3 | - | low |
+| carbosilane:SiMe3:L2.5 | 14 | 0 / 62 | 12.2 | - | med |
+| carbosilane:SiMe3:L3.0 | 19 | 0 / 59 | 12.4 | - | low |
+| carbosilane:SiMe3:L3.5 | 23 | 0 / 57 | 12.6 | - | low |
+| carbosilane:TFP:L2.5 | 18 | 26 / 34 | 16.9 | - | med |
+| carbosilane:TFP:L3.0 | 23 | 24 / 34 | 17.7 | - | low |
+| carbosilane:TFP:L3.5 | 27 | 22 / 34 | 18.5 | - | low |
+| silane:SiMe3:L2.5 | 16 | 0 / 63 | 11.4 | - | med |
+| silane:SiMe3:L3.0 | 20 | 0 / 60 | 11.7 | - | low |
+| silane:SiMe3:L3.5 | 25 | 0 / 58 | 12.0 | - | low |
+| silane:TFP:L2.5 | 20 | 29 / 32 | 19.8 | - | med |
+| silane:TFP:L3.0 | 25 | 27 / 32 | 19.8 | - | low |
+| silane:TFP:L3.5 | 31 | 24 / 32 | 19.8 | - | low |
+| phosphazene:SiMe3:L2.5 | 16 | 0 / 45 | 11.9 | - | med |
+| phosphazene:SiMe3:L3.0 | 20 | 0 / 42 | 12.1 | - | low |
+| phosphazene:SiMe3:L3.5 | 25 | 0 / 39 | 12.3 | - | low |
+| phosphazene:TFE:L2.5 | 21 | 32 / 0 | 19.8 | - | med |
+| phosphazene:TFE:L3.0 | 27 | 29 / 0 | 20.6 | - | low |
+| phosphazene:TFE:L3.5 | 32 | 26 / 0 | 21.2 | - | low |
 
-## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
+## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust means chi < 0.5 even with delta off by 1.5 or growing with cooling like a small alkane (g^2), and no assumed l12. Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
 ### N2 77K (delta 11.9)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.068 (DFT-cal(4)) | 1.02 | 0.73 / 0.60 / 0.50 | -0.52 | fails | low, 0.0 | exposed |
-| 2 | silane:SiMe3:L3.0 | 20 | 10.7 | 0.094 (DFT-cal(4)) | 1.39 | 0.72 / 0.59 / 0.50 | -0.89 | fails | low, 0.0 | interp |
-| 3 | silane:SiMe3:L2.5 | 16 | 10.5 | 0.094 (DFT-cal(4)) | 1.39 | 0.72 / 0.59 / 0.50 | -0.89 | fails | med, -6.6 | interp |
+| 1 | silane:SiMe3:L2 | 11 | 11.0 -> 12.8 | 0.027 (assumed+measured) | 0.49 (to 0.99) | 0.72 / 0.59 / 0.50 | +0.01 | marginal | med, -6.6 | BURIED |
+| 2 | siloxane:SiMe3:L2 | 10 | 11.3 -> 13.1 | 0.027 (assumed+measured) | 0.54 (to 1.13) | 0.71 / 0.59 / 0.50 | -0.04 | fails | med, -6.6 | BURIED |
+| 3 | silane:SiMe3:L2.5 | 16 | 11.4 -> 13.2 | 0.027 (assumed+measured) | 0.55 (to 1.16) | 0.72 / 0.59 / 0.50 | -0.05 | fails | med, -6.6 | interp |
 
 ### CH4 94K (delta 14.8)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | phosphinoborane:nPe:L4 | 29 | 13.9 | 0.112 (DFT-cal(4)) | 2.15 | 0.73 / 0.60 / 0.50 | -1.65 | fails | low, 0.0 | exposed |
-| 2 | carbosilane:nPe:L4 | 29 | 11.6 | 0.113 (DFT-cal(4)) | 2.25 | 0.73 / 0.60 / 0.50 | -1.75 | fails | low, 0.0 | exposed |
-| 3 | phosphazene:SiMe3:L4 | 30 | 11.3 | 0.110 (DFT-cal(4)) | 2.26 | 0.73 / 0.60 / 0.50 | -1.76 | fails | low, 0.0 | exposed |
+| 1 | phosphazene:SiMe3:L4 | 30 | 12.6 -> 14.5 | 0.015 (assumed+measured) | 0.30 (to 0.53) | 0.73 / 0.60 / 0.50 | +0.20 | marginal | low, 0.0 | exposed |
+| 2 | siloxane:SiMe3:L4 | 29 | 12.7 -> 14.7 | 0.015 (assumed+measured) | 0.31 (to 0.58) | 0.73 / 0.60 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
+| 3 | phosphinoborane:SiMe3:L4 | 28 | 12.6 -> 14.6 | 0.015 (assumed+measured) | 0.31 (to 0.54) | 0.72 / 0.59 / 0.50 | +0.19 | marginal | low, 0.0 | exposed |
 
 ### CH4 111K (delta 13.9)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | phosphazene:SiMe3:L4 | 30 | 11.3 | 0.110 (DFT-cal(4)) | 1.69 | 0.74 / 0.60 / 0.50 | -1.19 | fails | low, 0.0 | exposed |
-| 2 | phosphazene:SiMe3:L3.5 | 25 | 11.2 | 0.110 (DFT-cal(4)) | 1.70 | 0.73 / 0.60 / 0.50 | -1.20 | fails | low, 0.0 | interp |
-| 3 | carbosilane:nPe:L4 | 29 | 11.6 | 0.113 (DFT-cal(4)) | 1.70 | 0.74 / 0.60 / 0.50 | -1.20 | fails | low, 0.0 | exposed |
+| 1 | silane:SiMe3:L3.5 | 25 | 12.0 -> 13.8 | 0.002 (assumed+measured) | 0.03 (to 0.21) | 0.74 / 0.60 / 0.50 | +0.47 | passes, l12 assumed | low, 0.0 | interp |
+| 2 | phosphazene:SiMe3:L3.0 | 20 | 12.1 -> 13.9 | 0.002 (assumed+measured) | 0.03 (to 0.23) | 0.73 / 0.60 / 0.50 | +0.47 | passes, l12 assumed | low, 0.0 | interp |
+| 3 | siloxane:SiMe3:L3.0 | 20 | 12.0 -> 13.8 | 0.002 (assumed+measured) | 0.03 (to 0.20) | 0.73 / 0.60 / 0.50 | +0.47 | passes, l12 assumed | low, 0.0 | interp |
 
 ### C2H6 94K (delta 19.1)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.095 (DFT-cal(4)) | 4.00 | 0.78 / 0.62 / 0.50 | -3.50 | fails | med, -4.9 | interp |
-| 2 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.097 (DFT-cal(4)) | 4.01 | 0.78 / 0.62 / 0.50 | -3.51 | fails | low, 0.0 | interp |
-| 3 | carbosilane:TFP:L2 | 13 | 15.6 | 0.094 (DFT-cal(4)) | 4.06 | 0.78 / 0.62 / 0.50 | -3.56 | fails | med, -4.9 | exposed |
+| 1 | carbosilane:TFP:L2 | 13 | 16.0 -> 18.5 | 0.012 (assumed+measured) | 0.52 (to 0.87) | 0.78 / 0.62 / 0.50 | -0.02 | fails | med, -4.9 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.9 -> 19.5 | 0.012 (assumed+measured) | 0.53 (to 1.29) | 0.78 / 0.62 / 0.50 | -0.03 | fails | med, -4.9 | interp |
+| 3 | siloxane:TFP:L2 | 14 | 17.5 -> 20.2 | 0.012 (assumed+measured) | 0.61 (to 1.70) | 0.79 / 0.62 / 0.50 | -0.11 | fails | med, -4.9 | BURIED |
 
 ### C2H6 184K (delta 15.5)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.094 (DFT-cal(4)) | 1.64 | 0.81 / 0.63 / 0.50 | -1.14 | fails | med, -1.1 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.095 (DFT-cal(4)) | 1.76 | 0.81 / 0.63 / 0.50 | -1.26 | fails | med, -1.1 | interp |
-| 3 | phosphinoborane:nPe:L4 | 29 | 13.9 | 0.112 (DFT-cal(4)) | 1.82 | 0.79 / 0.62 / 0.50 | -1.32 | fails | low, 0.0 | exposed |
+| 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 15.5 | 0.001 (assumed+measured) | 0.01 (to 0.15) | 0.79 / 0.62 / 0.50 | +0.49 | passes, l12 assumed | low, 0.0 | exposed |
+| 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.1 | 0.001 (assumed+measured) | 0.02 (to 0.25) | 0.79 / 0.62 / 0.50 | +0.48 | passes, l12 assumed | low, 0.0 | exposed |
+| 3 | carbosilane:SiMe3:L4 | 27 | 12.8 -> 14.3 | 0.001 (assumed+measured) | 0.06 (to 0.26) | 0.78 / 0.62 / 0.50 | +0.44 | passes, l12 assumed | low, 0.0 | exposed |
 
 ### CO2 220K (delta 18.8)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | silane:TFP:L3.0 | 25 | 19.2 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.77 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
-| 2 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.75 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
-| 3 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2.5 | 18 | 16.9 -> 18.2 | 0.049 (assumed+measured) | 0.70 (to 0.77) | 0.75 / 0.61 / 0.50 | -0.20 | fails | med, -0.4 | interp |
+| 2 | carbosilane:TFP:L2 | 13 | 16.0 -> 17.3 | 0.049 (assumed+measured) | 0.70 (to 0.79) | 0.75 / 0.61 / 0.50 | -0.20 | fails | med, -0.4 | exposed |
+| 3 | siloxane:TFP:L2 | 14 | 17.5 -> 18.9 | 0.049 (assumed+measured) | 0.72 (to 0.83) | 0.76 / 0.61 / 0.50 | -0.22 | fails | med, -0.4 | BURIED |
 
 ### CO2 250K (delta 15.9)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing TMS)) | 0.20 | 0.77 / 0.61 / 0.50 | +0.30 | marginal | med, -0.0 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing TMS)) | 0.21 | 0.77 / 0.61 / 0.50 | +0.29 | marginal | med, -0.0 | interp |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing TMS)) | 0.24 | 0.77 / 0.61 / 0.50 | +0.26 | marginal | low, 0.0 | interp |
+| 1 | carbosilane:nPe:L4 | 29 | 14.4 -> 15.1 | 0.069 (assumed+measured) | 0.69 (to 0.75) | 0.75 / 0.61 / 0.50 | -0.19 | fails | low, 0.0 | exposed |
+| 2 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 14.5 | 0.069 (assumed+measured) | 0.69 (to 0.75) | 0.75 / 0.61 / 0.50 | -0.19 | fails | low, 0.0 | exposed |
+| 3 | carbosilane:SiMe3:L4 | 27 | 12.8 -> 13.4 | 0.069 (assumed+measured) | 0.73 (to 0.86) | 0.74 / 0.60 / 0.50 | -0.23 | fails | low, 0.0 | exposed |
 
 ### CO2 280K (delta 11.7)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.12 | 0.77 / 0.62 / 0.50 | +0.38 | marginal | low, 0.0 | exposed |
-| 2 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing TMS)) | 0.12 | 0.78 / 0.62 / 0.50 | +0.38 | marginal | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.020 (default 0.02 (missing TMS)) | 0.12 | 0.77 / 0.61 / 0.50 | +0.38 | marginal | low, 0.0 | exposed |
+| 1 | silane:SiMe3:L2 | 11 | 11.0 -> 11.2 | 0.081 (assumed+measured) | 0.46 (to 0.54) | 0.76 / 0.61 / 0.50 | +0.04 | marginal | med, 0.3 | BURIED |
+| 2 | siloxane:SiMe3:L2 | 10 | 11.3 -> 11.5 | 0.081 (assumed+measured) | 0.47 (to 0.56) | 0.76 / 0.61 / 0.50 | +0.03 | marginal | med, 0.3 | BURIED |
+| 3 | silane:SiMe3:L2.5 | 16 | 11.4 -> 11.6 | 0.081 (assumed+measured) | 0.47 (to 0.57) | 0.77 / 0.61 / 0.50 | +0.03 | marginal | med, 0.3 | interp |
 
 ### Titan CH4-rich 94K (delta 14.6)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.106 (DFT-cal(4)) | 2.16 | 0.74 / 0.60 / 0.50 | -1.66 | fails | low, 0.0 | exposed |
-| 2 | phosphinoborane:nPe:L4 | 29 | 13.9 | 0.110 (DFT-cal(4)) | 2.16 | 0.74 / 0.60 / 0.50 | -1.66 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.111 (DFT-cal(4)) | 2.28 | 0.73 / 0.60 / 0.50 | -1.78 | fails | low, 0.0 | exposed |
+| 1 | silane:SiMe3:L4 | 30 | 12.4 -> 14.3 | 0.017 (assumed+measured) | 0.34 (to 0.56) | 0.74 / 0.60 / 0.50 | +0.16 | marginal | low, 0.0 | exposed |
+| 2 | phosphazene:SiMe3:L4 | 30 | 12.6 -> 14.5 | 0.017 (assumed+measured) | 0.34 (to 0.61) | 0.73 / 0.60 / 0.50 | +0.16 | marginal | low, 0.0 | exposed |
+| 3 | phosphazene:SiMe3:L3.5 | 25 | 12.3 -> 14.3 | 0.017 (assumed+measured) | 0.34 (to 0.55) | 0.73 / 0.60 / 0.50 | +0.16 | marginal | low, 0.0 | interp |
 
 ### Titan mixed 94K (delta 16.6)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.100 (DFT-cal(4)) | 2.76 | 0.76 / 0.61 / 0.50 | -2.26 | fails | med, -4.9 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.101 (DFT-cal(4)) | 2.86 | 0.76 / 0.61 / 0.50 | -2.36 | fails | med, -4.9 | interp |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.102 (DFT-cal(4)) | 3.01 | 0.76 / 0.61 / 0.50 | -2.51 | fails | low, 0.0 | interp |
+| 1 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.015 (assumed+measured) | 0.42 (to 0.84) | 0.75 / 0.60 / 0.50 | +0.08 | marginal | low, 0.0 | exposed |
+| 2 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 16.0 | 0.015 (assumed+measured) | 0.42 (to 0.67) | 0.75 / 0.61 / 0.50 | +0.08 | marginal | low, 0.0 | exposed |
+| 3 | carbosilane:SiMe3:L4 | 27 | 12.8 -> 14.8 | 0.015 (assumed+measured) | 0.55 (to 0.91) | 0.74 / 0.60 / 0.50 | -0.05 | fails | low, 0.0 | exposed |
 
 ### Titan C2H6-rich 94K (delta 18.2)
-| rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
+| rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.095 (DFT-cal(4)) | 3.46 | 0.78 / 0.62 / 0.50 | -2.96 | fails | med, -4.9 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.096 (DFT-cal(4)) | 3.47 | 0.78 / 0.62 / 0.50 | -2.97 | fails | med, -4.9 | interp |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.098 (DFT-cal(4)) | 3.52 | 0.78 / 0.62 / 0.50 | -3.02 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 16.0 -> 18.5 | 0.013 (assumed+measured) | 0.50 (to 1.14) | 0.78 / 0.62 / 0.50 | +0.00 | marginal | med, -4.9 | exposed |
+| 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.013 (assumed+measured) | 0.59 (to 0.96) | 0.76 / 0.61 / 0.50 | -0.09 | fails | low, 0.0 | exposed |
+| 3 | carbosilane:TFP:L2.5 | 18 | 16.9 -> 19.5 | 0.013 (assumed+measured) | 0.61 (to 1.66) | 0.78 / 0.62 / 0.50 | -0.11 | fails | med, -4.9 | interp |
