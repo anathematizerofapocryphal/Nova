@@ -49,6 +49,15 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
   - IM2, PP3, SS1: all spectator bonds intact, no extra contacts. conncheck's FAILs are the intended breaking S-N/P-N bond, and for PP3 "lost N2-C11",
     which is a clash contact between two separate molecules in r0.xyz, not a bond (r0 is not a clean reference; use the RDKit bond list).
   - PP3: its ts_guess equals step 8 of a path with sound reactant and product. xTB reruns are not reproducible (a later rerun gave a wrong product).
-  - IM2: none of 8 seeds gives the intended product in xTB (N-S stays ~2.6 A). The DFT geometry is intact (N-S 2.02, S-N 2.28 A), so it keeps running,
+  - IM2: none of 8 seeds gives the intended product in xTB (reason: see the 05:10 entry; "N-S stays ~2.6 A" was true of seed 3 only). The DFT geometry is intact (N-S 2.02, S-N 2.28 A), so it keeps running,
     but its barrier counts only if the converged TS has one imaginary mode and relaxing along it, both ways, gives the reactant and MeNHSO2NHMe + imidazole.
     Same test for PP3, SS1 and the rest before anything goes into RESULTS.md.
+- **22 Dec 05:10, IM2 product end diagnosed** (tsopt/prodtest.py, endtest.py; xTB only). The reaction is well-posed:
+  - The product template is right and the product is bound: embedded directly, MeNHSO2NHMe + imidazole + NH3 relaxes intact from 4/4 seeds (new N-S 1.65-1.67 A).
+    The no-relay version of the same reaction also reaches it from the scan.
+  - The fault is soft_scan's product step (pulls N-S from 2.9 to 1.66 A and both protons at once). Seeds 5, 11, 13, 17, 23 are already scrambled in the
+    REACTANT step; 3, 7, 19 have a sound reactant and scramble in the product step (N-O insertion, methyl loss, N-N bond).
+  - The running DFT search is not affected: intact molecule, N-S 2.02 / S-N(im) 2.28 A.
+  - Limits of ANY barrier from this set-up: a single-NH3 cyclic relay forces attack from the side (N-S-N(im) about 76 deg in the DFT geometry), not in line with the
+    leaving group. So it is an upper bound: a low value shows the link is labile, a high one does NOT show it is stable. The same holds for PP3 and the other substitutions.
+  - It is also the barrier for MeNH2. The lifetime in liquid NH3 needs attack by NH3 itself (solvent, about 35 M): jobs IM2/PP3 + NH3 are not set up yet.
