@@ -54,6 +54,8 @@ Section 9.1 puts the chain-entropy bill for a 12-mer in NH3 at 240 K at 43-72 kJ
 - **Neutral letters pay almost nothing.** On Cu(II): imidazole +4, MeNH2 -7. On Cu(I): imidazole -1, MeNH2 -3. NH3 is itself a good ligand, so swapping it for another neutral donor gains little.
 - **A readable contact is capped.** The reader window needs a single contact between -50 and -21 kJ/mol, or it never lets go. So a fold held only by readable contacts needs about 1-3 of them.
 
+Burial is still in play: container 0 later corrected its figure for burying an alkyl group in NH3 from about 5 to roughly 9-17 kJ/mol. So one anionic metal contact (-40 to -54) is worth about 2-6 buried alkyl groups, and these numbers don't rule out a fold held by a buried core.
+
 These are rough comparisons. The dG values are for free letters, not letters tied to a chain, and they come from separate molecules exchanging one NH3. Tethering, strain and charge repulsion between several anionic letters are not included.
 
 ## 2. Readout in other solvents (readout2.py)
