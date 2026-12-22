@@ -46,6 +46,8 @@ for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exch
             job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
 for x in xw:
     job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
+for k in range(3):
+    job(f"fdh_help{k}", [PY, "fdh_help.py", os.path.join(HERE, "exchange/w_NMe3_x_NMe3-BMe3/fdh_guess"), str(k), "3"], 2.4)
 for j in J:
     if j["name"] == "exb_PEt3-GaMe3@CH4_111":
         j["mem"] = 7.6                    # OOM-killed three times at ~7 GB
