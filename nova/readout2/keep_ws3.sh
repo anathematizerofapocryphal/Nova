@@ -12,7 +12,7 @@ push() {
       -size -50M 2>/dev/null | xargs -r git add -f
     git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "WS3: checkpoint/results $(date -u +%H:%M)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vsokQNjFLkbAcZX5Q5S" >/dev/null 2>&1
     for t in 1 2 3 4; do git push -q origin ws3-readout 2>/dev/null && break; sleep $((t*15)); done
     echo "$(date -u +%H:%M) slots=$(pgrep -f 'ws3slo[t][0-9] [0-9]' | wc -l) results=$(ls $N/inorganic/readout/*.json $N/readout2/out/*.json $N/readout2/cu2fix/*.json 2>/dev/null | wc -l)"

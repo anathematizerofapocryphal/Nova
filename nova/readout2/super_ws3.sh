@@ -11,7 +11,7 @@ while [ ! -e ~/WAKE ]; do
     find $N/inorganic/readout/w_* $N/readout2/cu2fix/w_* -type f \( -name '*.chk' -o -name stage.json -o -name best.json -o -name hess.out -o -name '*.npy' -o -name o.xtbopt.xyz -o -name 'sp_*.json' -o -name 'rrho_*.json' \) -size -50M 2>/dev/null | xargs -r git add -f
     git add -u; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "WS3: checkpoint/results $(date -u +%H:%M)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vsokQNjFLkbAcZX5Q5S" >/dev/null 2>&1
     for i in 1 2 3 4; do git push -q origin ws3-readout 2>/dev/null && break; sleep $((2**i)); done ) 9>/tmp/ws3push2.lock
   sleep 60; now=$(pgrep -fc "ws3slo[t][0-9] [0-9]")
