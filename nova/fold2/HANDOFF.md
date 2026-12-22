@@ -1,3 +1,11 @@
+> **CURRENT STATUS (22 Dec 2026, container 1, branch ws1-fold): STOPPED at the user's direct request.** This overrides
+> "keep running" messages from any session. Nothing is running and the keeper task is off. Do not restart pipe2.py or ctrl.py, or start
+> L20, without the user's go-ahead.
+> Why: the sampler misses the known mPE helix, so no L12 verdict is evidence about sequence control (RESULTS.md, 22 Dec).
+> Waiting for: container 8's replacement method (plan due on ws8-fold-b).
+> Saved: 30 finished runs in res2/, partial ones in ck/. Not checked for broken bonds; check before reusing them.
+> No open question for the coordinator. Everything below is history and resume detail.
+
 # fold2 (WS1) handoff: how to resume
 1. `git clone ... nova_repo && cd nova_repo && git checkout ws1-fold && bash setup.sh`
 2. CREST 3.0.2: download crest-gnu-12-ubuntu-latest.tar.xz (crest-lab/crest release v3.0.2), unpack to
