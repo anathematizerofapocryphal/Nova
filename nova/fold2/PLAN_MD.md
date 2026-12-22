@@ -75,3 +75,8 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
   SAPT0 is reported but never decides. Distances always come from the B3LYP-D3(BJ) scan. If the wB97M-V points can't be
   finished and SAPT0 and B3LYP-D3(BJ) differ by more than 20%, item (c) is unresolved, which counts as not passed. wB97M-V is still an
   approximation, not a coupled-cluster benchmark.
+
+### Gate 0 results log
+- (a) 15:15. Acetonitrile (GAFF2 + RESP): 0.7546 +- 0.0005 g/cc = -2.8%: PASS, close to the limit.
+- (a) 15:15. Chloroform (GAFF2 + RESP): 1.422 +- 0.002 g/cc in the last 0.6 ns = -3.9%: FAIL. Its one repair: the published
+  chloroform model shipped with AmberTools (frcmod.chcl3), unmodified, 2.5 ns.
