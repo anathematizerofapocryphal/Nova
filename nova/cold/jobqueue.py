@@ -11,7 +11,7 @@ LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
 CORES, MEM = 4, 13.5
-EXTERNAL = {668: 'exb_py-BEt3@CH4_111'}   # pid -> job adopted from the previous scheduler; rerun (a no-op if its output exists) once the pid is gone
+EXTERNAL = {668: 'exb_py-BEt3@CH4_111', 802: 'exb_PMe3-BEt3@CH4_111', 805: 'cmp_OEt2-AlMe3', 1044: 'exc_task4', 1092: 'mp2_OEt2-BF3'}   # pid -> job adopted from the previous scheduler; rerun (a no-op if its output exists) once the pid is gone
 
 J = []                                    # (name, argv, cores, memGB, deps)
 def job(name, argv, mem=4.0, deps=()):
