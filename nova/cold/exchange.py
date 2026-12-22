@@ -131,8 +131,10 @@ def run(name):
 
 
 if __name__ == "__main__":
+    bad = False
     for n in (sys.argv[1:] or list(PAIRS)):
         try:
             r = run(n); print(n, r.get("mechanism"), r.get("dG_act_1M"), flush=True)
         except Exception as e:
-            import traceback; traceback.print_exc(); print("FAIL", n, repr(e), flush=True)
+            import traceback; traceback.print_exc(); print("FAIL", n, repr(e), flush=True); bad = True
+    sys.exit(1 if bad else 0)

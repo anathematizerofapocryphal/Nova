@@ -11,7 +11,7 @@ LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
 CORES, MEM = 4, 13.5
-EXTERNAL = [475, 476]                    # 22 Dec restart of the scheduler: exchange.py (task 4) and mp2 quin-BF3 left running
+EXTERNAL = {668: 'exb_py-BEt3@CH4_111'}   # pid -> job adopted from the previous scheduler; rerun (a no-op if its output exists) once the pid is gone
 
 J = []                                    # (name, argv, cores, memGB, deps)
 def job(name, argv, mem=4.0, deps=()):
@@ -60,7 +60,7 @@ def sh(cmd, t=900):
 def checkpoint():
     env = f"cd {HERE} && OMP_NUM_THREADS=1 {PY}"
     sh(f"{env} dative_window.py json > summary_dative.txt 2>&1; {env} lifetimes.py > /dev/null 2>&1")
-    sh("git add nova/cellmodels/dative/*.json nova/cold && git commit -qm 'cold: queue checkpoint' >/dev/null 2>&1; true")
+    sh("git add nova/cellmodels/dative/*.json nova/cold && git commit -qm 'cold: queue checkpoint' -m 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019c1vsnHDE3dyhJ7VL6pn1V' >/dev/null 2>&1; true")
     for i in range(4):
         if sh("git push -q origin ws7-cold", 300) == 0:
             break
@@ -81,6 +81,12 @@ def rss_gb(pid):
         return 0.0
 
 
+def has_output(n):
+    """dative_bulky/mp2_corr exit 0 when they skip a claimed species, so check the JSON is really there."""
+    d = {"cmp_": "dative_bulky", "mp2_": "mp2corr"}.get(n[:4])
+    return d is None or os.path.exists(os.path.join(HERE, d, n[4:] + ".json"))
+
+
 def main():
     st = json.load(open(STATE)) if os.path.exists(STATE) else dict(done=[], failed=[])
     run, tries, streak, last_ck = {}, {}, 0, 0
@@ -92,7 +98,7 @@ def main():
             if rc is None:
                 continue
             fh.close(); del run[n]
-            if rc == 0:
+            if rc == 0 and has_output(n):
                 st["done"].append(n); streak = 0
             elif tries.get(n, 1) < 2:
                 tries[n] = 2; J.insert(0, j)          # retry once, first in line
@@ -110,7 +116,7 @@ def main():
         for j in list(J):
             if cores < 1:
                 break
-            if j["name"] in run or any(d not in fin for d in j["deps"]):
+            if j["name"] in run or j["name"] in [EXTERNAL[p] for p in ext] or any(d not in fin for d in j["deps"]):
                 continue
             m = j["mem"] * (2 if tries.get(j["name"], 1) == 2 and j["name"].startswith("mp2_") else 1)
             if m > mem and (run or ext or m > MEM):

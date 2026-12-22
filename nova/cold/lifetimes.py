@@ -13,7 +13,7 @@ best = {}
 for f in sorted(glob.glob(os.path.join(HERE, "exchange", "*.json"))):
     j = json.load(open(f)); n = j["name"]; add = n.split("_x_")[1].split("@")[0]; nuc = n.split("_x_")[0]
     cond = n.split("@")[1] if "@" in n else TC.get(round(j["T"], 1))
-    g, src = (j["dG_act_1M"], "TS") if "dG_act_1M" in j else (j.get("dG_act_est_1M"), "scan est") if "dG_act_est_1M" in j else (None, "dissociative")
+    g, src = (j["dG_act_1M"], "TS") if "dG_act_1M" in j and ": 1 imaginary" in str(j.get("dft_hessian")) else (j.get("dG_act_est_1M"), "scan est") if "dG_act_est_1M" in j else (None, "dissociative")
     pe = [r["dE_svp"] for r in j.get("profile", []) if "dE_svp" in r]
     if src == "dissociative" and pe and max(pe) < 0:     # whole path below L + A-L: stable 5-coordinate adduct, no barrier
         g, src = 0.0, "barrierless"
