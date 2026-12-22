@@ -232,3 +232,5 @@ principle" for the backbone, not a prediction for a nova solvent.
 - Step 1 launched 22 Dec ~04:06: `cd nova/fold2 && python hold8.py > hold8.log` (rerun the same command to resume; checkpoints in
   hold8_ck/, needs f2work8/gdiag8 only for the start structures). Rule added before any result: the contact count flickers
   near its cutoff, so if it says "melts" while d6 stays < 7.5 A, call it MIXED, not melted.
+- 22 Dec 04:10: after step 1, go straight to the acetonitrile-vs-chloroform gate (PLAN_METHOD.md revision 2, rules fixed there).
+  Then send the coordinator step 1 + gate result in 5 lines or fewer. No nova sequences before the gate passes.

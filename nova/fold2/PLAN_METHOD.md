@@ -62,3 +62,22 @@ All steps fit 4 cores; only step 6 is long.
   confirm it, no solvent-dependent fold claim from this model can be trusted.
 - mPE is achiral, so both helix hands count as the same fold when measuring narrowness.
 - Step 6 is capped: after the mPE gate, propose one solvent and 2-3 sequences plus a scrambled control.
+
+## Revision 2 (22 Dec, 04:10; coordinator's decision): two-solvent gate comes straight after step 1, before everything else
+- Run the d6 umbrella set (step 3) for mPE in ALPB acetonitrile AND ALPB chloroform. Compare free energies, not single points.
+  ddG = dG(acetonitrile) - dG(chloroform), where dG < 0 favours the helix. Experiment (closely related mPE) wants ddG < 0.
+- Readings, fixed now. The error is that of ddG (block error or spread between starts, whichever is larger):
+  - RIGHT: ddG < 0 by more than 2 errors -> the solvent model is usable; carry on.
+  - BACKWARDS: ddG > 0 by more than 2 errors -> implicit solvent can't represent this folding. Stop.
+  - FLAT: |ddG| within 2 errors, with an error <= 5 kJ/mol -> also a stop.
+  - Within 2 errors but with a larger error -> not converged, no verdict; sample more.
+- Cheap cross-check with less noise: re-evaluate the saved acetonitrile frames in chloroform and reweight. The same frames are
+  used for both solvents, so the packing scatter mostly cancels. It must agree with the direct ddG.
+- Why it may fail: ALPB describes the solvent as a continuum. It has no explicit solvent-solvent structure, which is
+  thought to matter in solvophobic collapse.
+- If it stops here: the question needs explicit solvent (PLAN_MD.md). On this machine the mPE part would be slow but
+  possible (~16 days per solvent); the sequence screen would not fit.
+- Scope: every nova fold result so far used ALPB stand-ins. If the trend is backwards, that caveat applies to ALL of
+  them, not just mPE.
+- Cost: 36 core-h per start and solvent; 2 starts x 2 solvents = 144 core-h, ~36 h on 4 cores.
+- The meta/para isomer is accepted as the negative control for uniqueness (after this gate).
