@@ -1,6 +1,6 @@
 # Container 9 handoff: sulfur / S8 track (branch ws9-sulfur)
 
-## START HERE (22 Dec 2026, 15:00 UTC; for the new coordinator)
+## START HERE (22 Dec 2026, 19:55 UTC; for the new coordinator)
 **State:** nova/sulfur/runner.py works through queue5 on its own (log: runner.log; pushes every 30 min). A keep-awake subagent
 with watchdog.py restarts it if it dies. No open question for the coordinator.
 
@@ -10,13 +10,29 @@ with watchdog.py restarts it if it dies. No open question for the coordinator.
 - Phosphoramidate is the lead: P-N insertion +68, N-H attack +101 (both uphill), chi 0.30 with S8 letters.
 - Phosphazene fails on chi (2.56) and is downhill to P=S (-34).
 
-**Not decided:** kinetics. No barrier in S8 is final yet.
-- Do not quote the first B6/B7 numbers (dG# 162 and 152 at 400 K, now in ts/old_fwd/). The B7 "maximum" was a jump between
-  two S8 orientations in the one-way scan, not a saddle; its TS search slid back to the reactants (N-S 2.51 -> 3.25 A).
-- ts.py now adds outward scans after each jump, uses the lower envelope, and stops a TS search that slides off.
-  B6 and B7 are queued again. TS results will be in ts/RESULTS.md at the end, and in ts/<rxn>/result.json as they finish.
-- B6, B3, B4, B8 and B9 may be flagged max_at_end: still uphill where the scan stops, so not a located barrier.
-- The 400 K reactive MD screen has all 9 solutes (5 ps each, res_md/); the last one has not been read yet.
+**Kinetics: rough, still running** (updated 22 Dec 19:55 UTC). No true saddle has been located yet. dG# is taken at the highest point of
+the lowest scanned path (B3LYP TZVP+PCM energy, GFN2 thermal terms), to compare with the 202 (400 K) / 253 (500 K) floor:
+
+| reaction | dG# 400 K | dG# 500 K | note |
+|---|---|---|---|
+| B7: 2 Me2NH + S8 | 109 | 134 | TS search slid off |
+| B6: Me2NH + S8 | 162 | 177 | still uphill at end of scan |
+| B1: phosphazene N + S8 | 65 | 79 | N-S adduct only, still uphill at end; not the P=N cleavage step |
+| B5: phosphazene N + MeSS radical | 143 | 159 | TS search slid off |
+| B9: phosphazene P + MeSS anion | 226 | 241 | still uphill at end of scan |
+| B3, B4, B8 (phosphoramidate), B2 (PMe3 reference) | - | - | B3 running, the rest queued |
+
+- "Still uphill at end" means the barrier was not reached, so the number is not an upper bound.
+- Secondary amines look too reactive on this evidence, but the ion pair is about +17 at 400 K, so the step may just reverse.
+- The first B6/B7 run (ts/old_fwd/; B7 read 152) started from a scan artefact. Do not quote it.
+- Per-reaction files: ts/<rxn>/result.json; the full table goes to ts/RESULTS.md at the end.
+
+**Explicit-solvent sulfur runs: started, so the "never started" entry on the project list is wrong for sulfur.**
+- Done: reactive GFN2 MD of 9 small solutes in explicit S8, 400 K, 5 ps each (res_md/). No bond broke or formed in any of them. This only
+  excludes barriers below about 60-70 kJ/mol. Close S contacts at the end: phosphazene N 2.44 A, phosphoramidate O 2.24 A, thiazyl_phos O 2.40 A.
+- Queued after the barriers: the phosphoramidate 4-mer with S8 letters in 12 S8, 20 ps each at 400, 450, 500 and 550 K with repeat seeds;
+  and the 9 small solutes at 500 K.
+- Not planned here: classical or long explicit-solvent runs for solubility, folding or real polysulfide melts. The molten-salt runs were never this track's.
 
 **Copy-cycle windows for S8** (400 K: 129.0 / 201.7; 500 K: 162.2 / 253.1): nothing here tightens or contradicts them. This track
 only compares against them and has not re-derived them. The over-extension worry applies to the solvation side:
