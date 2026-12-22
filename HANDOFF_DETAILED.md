@@ -1602,7 +1602,27 @@ for any of the four classes would bound its barrier at ≥128 and settle more th
 ❗ **BN2 has passed two routes and is still NOT cleared** — the chain curling back to the cyclic trimer is untested
 (§9.4), and the acid-assisted route is running.
 
-❗ **PA1's acid route is the most dangerous number on the board.** At about 104 it sits at the bottom edge of the
-103-118 window, with an error of ±15 that straddles it. It gains **+4.6 kJ/mol per tenfold drop in [NH4+]**, so the
-verdict depends on how acidic the cell is. **PA1 is the same link as the `amm_PA_SN2` model, so this limits PA as well**
-— and PA was already borderline on both footings (§5.3). The two independent concerns now point at the same link.
+❗ **PA1's acid route, and why PA has a FLOOR that cannot be engineered away (C6, 22 Dec 16:25Z).**
+
+The acid route gains **+4.6 kJ/mol per tenfold drop in [NH4+]**, and C6 confirms this holds all the way down: the
+protonated link is a trace species (69 kJ/mol uphill), so it never saturates and the rate stays proportional to [NH4+].
+**But making the cell less acidic does not make PA safe, because a different route takes over.** NH3 attacking the
+O-CH3 carbon needs no NH4+ at all and sits at **113 raw**, so the overall barrier is the lower of the two:
+
+| free [NH4+] | acid route | carbon route | which limits PA |
+|---|---|---|---|
+| 1 M | ~104 | 113 | acid |
+| ~10 mM | ~113 | 113 | crossover |
+| 1 mM | ~118 | 113 | **carbon, fixed** |
+
+❗ **So PA is floored at about 113 raw (123–133 corrected) however dry of ammonium the cell is**, and it gets *worse*
+than that if the cell is more acidic than roughly 10 mM. Drying out the ammonium below the crossover buys nothing.
+- The ~10 mM crossover inherits the ±15, which is **about three decades either way**, so it could lie anywhere from
+  ~10 µM to ~10 M. The **floor itself does not depend on that**, which is why it is the more useful statement.
+- Ion pairing is not included and lowers free NH4+, which pushes towards the carbon-limited regime.
+- C6 is calibrating the proton step against amines of measured pKa (NH4+ → Me2NH, which has two N–H like the
+  protonated link), so the ±15 should tighten.
+
+**PA1 is the same link as the `amm_PA_SN2` model, so this governs PA as a whole** — and PA was already borderline on
+both footings of the method correction (§5.3). ⚠️ **Note the floor is the same 113 as §5.3's raw PA number**, so the
+two lines of work now agree on where PA sits rather than adding a new problem to it.
