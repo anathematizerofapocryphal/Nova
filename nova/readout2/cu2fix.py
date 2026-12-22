@@ -24,9 +24,10 @@ def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None, shift=0.0):
     if chk:                                                   # SCF checkpoint every cycle (15 Dec)
         mf.chkfile = chk
         if R.chk_ok(chk): mf.init_guess = "chk"
+    if shift: mf.max_cycle = 20 if chk and R.chk_ok(chk) else 40   # open d shell: short damped DIIS, then second order (22 Dec)
     e = mf.kernel(dm0) if dm0 is not None else mf.kernel()
     if not mf.converged:
-        mf = mf.newton(); e = mf.kernel()
+        mf.level_shift = 0.0; mf = mf.newton(); mf.max_cycle = 100; e = mf.kernel()
     return mf, float(e)
 
 
