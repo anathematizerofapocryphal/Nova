@@ -56,6 +56,11 @@ REACTIONS = {
     "amm_PA1_NH4": ("N", "CP(=O)(OC)NC", "subst:[P:1][N:2]C", 2),
     "amm_PN1_NH4": ("N", "CP(C)(C)=NP(C)(C)=NC", "subst:[P:1](=NC)[N:2]=P", 2),
     "amm_SA1_NH4": ("N", "CNS(=O)(=O)NC", "subst:[S:1][N:2]C", 2),
+    # 22 Dec (C0): does an ANIONIC backbone resist NH3 attack at the O-alkyl CARBON? Compare like with like.
+    # :1 = the methyl carbon attacked, :2 = the phosphate O that leaves. Same reaction in all three.
+    "sn2C_triester_neutral": ("N", "COP(=O)(OC)OC", "subst:[CH3:1][O:2]P", 1),
+    "sn2C_diester_anion":    ("N", "COP(=O)([O-])OC", "subst:[CH3:1][O:2]P", 1),
+    "sn2C_diester_NH4pair":  ("N", "COP(=O)([O-])OC", "subst:[CH3:1][O:2]P", 6),
 }
 
 
@@ -64,7 +69,8 @@ def env():
 
 
 CHARGE = 0   # total charge of the current system (set by ts_opt for cationic relays)
-SHUTTLE = {1: "N", 2: "[NH4+]", 3: "[NH2+]=CN", 4: "[NH2+]=C(N)N", 5: "N=CN"}   # 5 = neutral formamidine, bifunctional 8-ring relay   # relay: NH3, ammonium, formamidinium, guanidinium
+SHUTTLE = {1: "N", 2: "[NH4+]", 3: "[NH2+]=CN", 4: "[NH2+]=C(N)N", 5: "N=CN",
+    6: "N.[NH4+]"}   # 5 = neutral formamidine, bifunctional 8-ring relay   # relay: NH3, ammonium, formamidinium, guanidinium
 
 
 def xtb(args, wd):

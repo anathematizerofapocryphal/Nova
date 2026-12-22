@@ -184,7 +184,10 @@ def run(name):
     if os.path.exists(out):
         return name + " cached"
     t0 = time.time()
-    B.CHARGE = Chem.GetFormalCharge(Chem.MolFromSmiles(B.SHUTTLE[B.REACTIONS[name][3]])) if B.REACTIONS[name][3] else 0
+    # 22 Dec (C0): charge must come from EVERY fragment, not just the relay, or an anionic backbone is run as neutral.
+    nu_, el_, _k_, sh_ = B.REACTIONS[name]
+    B.CHARGE = sum(Chem.GetFormalCharge(Chem.MolFromSmiles(x)) for x in
+                   ([nu_, el_] + ([B.SHUTTLE[sh_]] if sh_ else [])))
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
     tsx = os.path.join(wd, "ts_dft.xyz")
     if os.path.exists(tsx):            # resume: DFT TS already optimised (e.g. a crash in the final single points)
