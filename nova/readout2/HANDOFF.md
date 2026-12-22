@@ -5,6 +5,8 @@
 
 **Done:** all NH3 letters for the metals in readout_all.py except C:Fe:imidazole, all 42 carrier-letter jobs, and the DFT re-optimisation of Cu(II)-HS-. Numbers are in RESULTS.md and analysis.txt.
 
+**Warning, 22 Dec 21:30 UTC: treat every Fe(II) exchange energy as provisional.** The M06-2X state of Fe(II)(NH3)6, the reference for all Fe(II) rows, failed the internal stability check (cu2fix), so it is not the lowest state. The older Fe(II) rows in inorganic/readout were never checked. diag_fe.py is measuring the size of the error (scratchpad logs/diag.log); C:Fe:NH3 is paused meanwhile, in slot 1.
+
 **Running, 3 DFT slots:**
 - C:Fe:NH3: geometry converged, final single points running. It is the reference for the DFT Fe(II) numbers.
 - C:Cu2:MeS-: optimisation with Cu-S held at 2.30 A, step 89, almost converged. The free optimisation comes next.
