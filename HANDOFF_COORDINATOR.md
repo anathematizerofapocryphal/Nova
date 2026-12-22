@@ -9,6 +9,10 @@ them. `HANDOFF_DETAILED.md` is the scientific record, organised by solvent, and 
 
 ---
 
+> ⚠️ **Before you trust this document's coverage, read §11.** It is a thorough record of the current frontier, not an
+> index of the project: twelve substantive files on `main` (1,800+ lines, including the 824-line `nova/HANDOFF.md`) are
+> not named anywhere in §§1–10, and the cell/replication layer is under-represented relative to the brief.
+
 ## 1. The project
 
 Design a non-water analogue of transcription and translation:
@@ -583,3 +587,61 @@ written that way.
 - **Dative pairs as folding contacts (C7, `ws7-cold` RESULTS 4d):** see `HANDOFF_DETAILED.md` §9.3. Suggested joint test for
   C5, C7 and C8: a non-dative backbone (e.g. siloxane) carrying R-BMe2 on some units and sulfide or picoline on others,
   checking folding against clumping. Nobody has been assigned it yet.
+
+---
+
+## 11. ⚠️ WHAT THIS HANDOFF DOES NOT COVER, AND THE FILE MAP IT NEEDS
+
+**Added 22 Dec ~18:00Z after an audit, because the user asked how comprehensive this document really is. The honest
+answer is that it is a thorough record of the CURRENT FRONTIER — link barriers, folding, solvent windows — and not an
+index of the project.** Four gaps, with evidence:
+
+### 11.1 ❗ Over 1,800 lines of project documents on `main` are never named in this handoff
+
+Every one of these is on `main` and none was written by me. A new coordinator reading only §§1–10 would not find them:
+
+| file | lines | what it is |
+|---|---|---|
+| `nova/HANDOFF.md` | **824** | ⭐ **The self-contained project handoff to 13 Dec**, written for a reader with no file access: goal, rules, methods, file map, results by workstream, caveats, open tasks. **Read this second, after §§1–10.** |
+| `nova/review/assumption_review_2.md` | 351 | Adversarial review of the project's assumptions, missed solvents and missed storage methods |
+| `nova/foldscreen/FINDINGS.md` | 227 | The original fold screen: 8-mers, six sequences per family, in an MeCN/NH3 proxy |
+| `PROMPTS.md` | 204 | The per-container briefing prompts, one per container |
+| `nova/cellmodels/RESULTS.md` | 188 | ⭐ Cell-level models A3/A4/A6/A8, including `copycycle.py` — **the source of every window in §5** |
+| `nova/CELL_GUIDELINES.md` | 167 | ⭐ The nova-cell design guidelines from the life-requirements analysis |
+| `nova/translation/NOTES.md` | 154 | Template fidelity and the release problem |
+| `nova/lit/MIT_solvents.md` | 125 | The Seager/Petkowski/Bains non-water-solvent literature |
+| `nova/inorganic/FINDINGS_polytype.md` | 124 | Stacking-sequence (polytype) genes in solids |
+| `WORKSTREAMS.md` | 94 | ⭐ The shared brief, **including the owner's standing rules** (§1 repeats them, but this is the original) |
+| `nova/screen/inorganic_and_unusual.md` | 88 | Molten fluorides, chloroaluminates and other little-studied solvents |
+| `nova/heredity/FINDINGS.md` | 85 | ⭐ Heredity without pairing: whole-face stacking, and 2D cation-pattern copying |
+
+### 11.2 ❗❗ The cell and replication layer is thin, and it is what the user said matters most
+
+The brief says "complexity and self-replication matter most". Word counts in this handoff: **division ×1,
+compartment ×0, self-replication ×1, heredity ×1.** By contrast the link chemistry runs to hundreds of mentions.
+**This is a real imbalance, not an artefact of counting** — it reflects where 22 Dec's work went, not where the project's
+priorities lie. `nova/cellmodels/RESULTS.md`, `nova/CELL_GUIDELINES.md` and `nova/heredity/FINDINGS.md` hold that layer
+and are summarised here only through the copy-cycle windows they produce.
+
+### 11.3 An outstanding promise to the user is recorded in `nova/HANDOFF.md` and nowhere in these two documents
+
+> "Promised to the user, not yet done: a test of separate short pieces held together by metal ions against one
+> continuous chain."
+
+⭐ **This is also the one idea that would sidestep §9.6 entirely** — if the information carrier need not be one
+continuous chain, a weak linking carbon matters much less. **Worth raising with the user early.**
+
+### 11.4 Smaller gaps
+
+- **C1's work is barely represented** (10 mentions in the detailed record) and **CREST, its conformer-search method,
+  appears nowhere in either document**, though C1 was running multi-hour CREST jobs.
+- **Coverage is skewed by who talked to me today**: C6 appears 108 times, C3 five, C9 and C10 seven each. That tracks
+  correspondence volume, not importance.
+- **The session task list has ten items still marked in progress** (checkpoint-1 write-up, the kinetic-criterion fix,
+  the recognition-and-heredity screen, the second assumption review, heredity without pairing, inorganic genes,
+  foldscreen, translation, cell models, molten-salt and sulfur explicit-solvent runs) **with no recorded disposition.**
+  Some are genuinely stale. Someone should go through them against the files above and close or revive each.
+- **C2, C3 and C9 were still committing after this handoff was written** (17:56, 18:16, 18:08). Their post-15:00 commits
+  are responses to §9.1 rather than new primary data — C9 adds δ(S8) ≈ 25.6 at 400 K and a sulfur burial budget of 16–26
+  alkyl groups or 8–14 fluorocarbon groups per 12-mer, which is **not otherwise recorded here** — but **check their
+  branches for anything newer before trusting §3.**
