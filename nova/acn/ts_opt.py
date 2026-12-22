@@ -75,7 +75,10 @@ def soft_scan(name, wd, tries=6):
     nuH = []
     if sh in (2, 3, 4):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
         nuH = [brk[0]]; form = [form[0]] + form[2:]; brk = brk[1:]
-    frags = Chem.GetMolFrags(rmol); pre = [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
+    frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
+    pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
+    # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
+    line = [(a, brk[0][1], 4.33, 4.10)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
     syms, X = B.embed(rmol, 3)
     for k, f in enumerate(frags): X[list(f)] += np.array([20.0 * k, 0, 0]) - X[list(f)].mean(0)
     B.write_xyz(os.path.join(wd, "f0.xyz"), syms, X)                        # fragments far apart: their own geometries
@@ -95,25 +98,26 @@ def soft_scan(name, wd, tries=6):
         sy, Y, _ = B.read_xyz(os.path.join(wd, f)); h, y = bond_errors(sy, Y, keep, allowed); return h + y
     why = []
     for t in range(tries):
-        X0, c = place(syms, Xf, frags, pre, 3 + t); B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
+        X0 = B.embed(rmol, 3 + t)[1] if one else place(syms, Xf, frags, pre, 3 + t)[0]; B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
         own = [(i, j, float(np.linalg.norm(Xf[i] - Xf[j]))) for i, j in brk]  # bonds that break later are still whole here
         con("c.inp", pre + own, 0.5)
         opt("r0.xyz", "c.inp", "r")
         e = bad("r.xtbopt.xyz")
         if e: why.append(f"try {t}: reactant complex {e[:3]}"); print(why[-1], flush=True); continue
         _, Xr, _ = B.read_xyz(os.path.join(wd, "r.xtbopt.xyz"))
-        con("pc.inp", [(i, j, d) for i, j, d in form] + [(i, j, 2.6) for i, j in brk], 1.0)
+        con("pc.inp", [(i, j, d) for i, j, d in form] + [(i, j, 2.6) for i, j in brk] + [(i, j, d1) for i, j, _, d1 in line], 1.0)
         opt("r.xtbopt.xyz", "pc.inp", "p")
         e = bad("p.xtbopt.xyz")
         if e: why.append(f"try {t}: product {e[:3]}"); print(why[-1], flush=True); continue
         _, Xp, _ = B.read_xyz(os.path.join(wd, "p.xtbopt.xyz"))
-        pairs = [(i, j) for i, j, _ in form] + list(brk); dist = lambda Y: [float(np.linalg.norm(Y[i] - Y[j])) for i, j in pairs]
+        pairs = [(i, j) for i, j, _ in form] + list(brk) + [x[:2] for x in line]; dist = lambda Y: [float(np.linalg.norm(Y[i] - Y[j])) for i, j in pairs]
         d_r, d_p, prev, scan, N, errs = dist(Xr), dist(Xp), "r.xtbopt.xyz", [], 20, []
         for k in range(N + 1):
             f = k / N
             con(f"s{k}.inp", [(i, j, dr + f * (dp - dr)) for (i, j), dr, dp in zip(pairs, d_r, d_p)], 0.5)
             opt(prev, f"s{k}.inp", f"s{k}")
             prev = f"s{k}.xtbopt.xyz"; errs.append(bad(prev))
+            if one: errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{a}" in re.split("[ -]", e))]   # the moving H may brush past a neighbour
             if not os.path.exists(os.path.join(wd, prev)): break
             # energy without the restraint penalty: single point
             o = B.xtb(f"{prev} --sp --namespace e{k}", wd)
@@ -134,6 +138,9 @@ def path_check(name, syms, X):
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
     heavy, hyd = bond_errors(syms, X, *bond_sets(rmol, pmol, form, brk))
     d = float(np.linalg.norm(X[a] - X[b])); lim = 1.9 * (RCOV[syms[a]] + RCOV[syms[b]])
+    if kind.startswith("sn2:"):
+        i, j = brk[0]; u, v = X[a] - X[i], X[j] - X[i]; ang = float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
+        if ang < 140: raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
     if heavy or d > lim:
         raise RuntimeError(f"wrong reaction: attacking atom {d:.2f} A from its target (limit {lim:.2f}); {heavy}")
     return dict(attack_dist=round(d, 2), h_path="as intended" if not hyd else hyd,
@@ -306,7 +313,7 @@ def separated_G(name):
         g = analyze.G_solvent("NH3")
         if g is None: raise RuntimeError("G_solvent('NH3') is None: solvolysis gas/PCM energy files for NH3 are missing")
         return g
-    for s in [nu, el]:
+    for s in [x for x in (nu, el) if x]:
         g = nh3() if s == "N" else analyze.G_solute(s, "NH3")
         if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
             d = analyze.load(s); gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
@@ -355,6 +362,8 @@ def run(name):
     t0 = time.time()
     B.CHARGE = Chem.GetFormalCharge(Chem.MolFromSmiles(B.SHUTTLE[B.REACTIONS[name][3]])) if B.REACTIONS[name][3] else 0
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
+    ion = B.REACTIONS[name][2].startswith("sn2:")   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
+    B.SOLV = " --alpb acetonitrile" if ion else ""
     Gsep = separated_G(name)           # first, so that missing energies stop the job now and not after days
     tsx = os.path.join(wd, "ts_dft.xyz")
     if os.path.exists(tsx):            # resume: DFT TS already optimised (e.g. a crash in the final single points)
@@ -370,6 +379,7 @@ def run(name):
             sy, Xg, _ = B.read_xyz(os.path.join(wd, f"s{k}.xtbopt.xyz"))
         syms_t, Xt, log = ts_dft(sy, Xg, wd, name=name)
         B.write_xyz(tsx, syms_t, Xt)
+    B.SOLV = ""                        # RRHO as for every other species
     ts = B.dft_points(syms_t, Xt, B.EPS_NH3)
     Gt, hout = B.g_rrho(wd, "ts_dft.xyz", "tsh")
     corr = B.R * B.T * math.log(0.0831446 * B.T)
