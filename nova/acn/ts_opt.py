@@ -297,10 +297,13 @@ def cat_G(smi):
     if os.path.exists(p):
         return json.load(open(p))["G"]
     wd = os.path.join(B.HERE, "work_tsopt", "cat_" + re.sub(r"[^A-Za-z0-9]", "_", smi)); os.makedirs(wd, exist_ok=True)
-    m = Chem.AddHs(Chem.MolFromSmiles(smi)); AllChem.EmbedMolecule(m, randomSeed=7); AllChem.MMFFOptimizeMolecule(m)
-    B.write_xyz(os.path.join(wd, "c0.xyz"), [a.GetSymbol() for a in m.GetAtoms()], m.GetConformer().GetPositions())
-    old = B.CHARGE; B.CHARGE = Chem.GetFormalCharge(m)
-    B.xtb("c0.xyz --opt tight --namespace c", wd)
+    m = Chem.AddHs(Chem.MolFromSmiles(smi)); old = B.CHARGE; B.CHARGE = Chem.GetFormalCharge(m); best = None
+    # lowest of 8 GFN2 conformers, as solvolysis/run.py does for the neutral species (one conformer was 6.2 kJ/mol too high for (MeO)2PO2-)
+    for c in AllChem.EmbedMultipleConfs(m, numConfs=1 if m.GetNumAtoms() <= 5 else 8, randomSeed=7):
+        B.write_xyz(os.path.join(wd, "c0.xyz"), [a.GetSymbol() for a in m.GetAtoms()], m.GetConformer(c).GetPositions())
+        o = re.findall(r"TOTAL ENERGY\s+(-?\d+\.\d+)", B.xtb(f"c0.xyz --opt tight --namespace c{c}", wd))
+        if o and (best is None or float(o[-1]) < best[0]): best = (float(o[-1]), c)
+    os.replace(os.path.join(wd, f"c{best[1]}.xtbopt.xyz"), os.path.join(wd, "c.xtbopt.xyz"))
     sy, X, _ = B.read_xyz(os.path.join(wd, "c.xtbopt.xyz"))
     d = B.dft_points(sy, X, B.EPS_NH3); Gr, _ = B.g_rrho(wd, "c.xtbopt.xyz", "ch")
     B.CHARGE = old
@@ -324,6 +327,8 @@ def separated_G(name):
         if g is None: raise RuntimeError("G_solvent('NH3') is None: solvolysis gas/PCM energy files for NH3 are missing")
         return g
     for s in [x for x in (nu, el) if x]:
+        if Chem.GetFormalCharge(Chem.MolFromSmiles(s)):   # the solvolysis cache holds neutral species only
+            Gsep += cat_G(s); continue
         g = nh3() if s == "N" else analyze.G_solute(s, "NH3")
         if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
             d = analyze.load(s); gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
