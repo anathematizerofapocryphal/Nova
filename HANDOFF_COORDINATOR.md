@@ -295,7 +295,9 @@ the folding bill in CH4 and C2H6. See `HANDOFF_DETAILED.md` §9.2 for the number
 - **O-alkyl sweep: 7 for 7 downhill at 240 K**, so no neutral O-alkyl backbone resists NH3 at carbon
   thermodynamically.
 - **Cold liquids (C7):** the free base is a hard ceiling only if ligation has to be slowed. The MP2 shift is
-  not uniform (−17 to +19 across 46 links) and the four failing links are +2.0, −3.5, −5.1, −7.2 — no rescue.
+  not uniform (−17 to +19 across 46 links) and ⚠️ **the four "failing" links are ON HOLD
+  (C7, 22 Dec 15:24Z): do not quote them as failures.** Their swap barriers used a small basis set. For Me2O-BF3 a bigger
+  one gives 18 kJ/mol (MP2 19–25) against a limit of 14.3, so that failure is withdrawn; the others are being recomputed.
 - **Currency (C4):** ⚠️ **The "wrong concentration" issue is FIXED and must not be re-raised.** C4 reports
   that since 05:12 the running jobs use **NH3, referenced to the pure liquid**, so **nobody should apply the
   factor of 35 again**; the MeNH2 jobs are paused. Line 1244 of `HANDOFF_DETAILED.md` and my earlier message
@@ -541,3 +543,6 @@ written that way.
   Use `HANDOFF_DETAILED.md` and `HANDOFF_C0.md`.
 - **Best next step for the cold liquids:** C5's 55 dimer pairs, then an aggregation test of the siloxane/SiMe3 designs in
   CH4 111 K and C2H6 184 K. These are the first designs that are soluble and foldable together, on paper only.
+- **Dative pairs as folding contacts (C7, `ws7-cold` RESULTS 4d):** see `HANDOFF_DETAILED.md` §9.3. Suggested joint test for
+  C5, C7 and C8: a non-dative backbone (e.g. siloxane) carrying R-BMe2 on some units and sulfide or picoline on others,
+  checking folding against clumping. Nobody has been assigned it yet.

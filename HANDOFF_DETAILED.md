@@ -540,7 +540,7 @@ Sources: ws0-melt melt.log 3dffcd25; res/NaAl2Cl7__phosphoramidate.json 735a5f30
 
 **So free base is a hard ceiling for boron links only if ligation has to be slowed** (capped monomers, for instance). This makes the cold-liquid architecture question concrete: whether the design needs a slow, controlled joining step decides whether its own base groups poison its links.
 
-⚠️ **And "upper bound" for the humps holds only within B3LYP (C7).** MP2 strengthens the Me3N-BMe3 bond by 19 kJ/mol, so the real exchange barrier could be higher as well as lower, and the 2.2e9 yr lifetime could be wrong in either direction. An MP2 check of that hump is queued. **The MP2 shift is NOT uniform (C7, 22 Dec):** over 46 links it runs from -17 to +19 kJ/mol on the bond, and the +19 is specific to trialkylamines on BMe3/BEt3. For the four links that fail the barrierless case it is Et3N-GaMe3 +2.0, Me2O-BF3 -3.5, Me2S-GaMe3 -5.1, Me2S-AlMe3 -7.2, so there is no sign MP2 rescues them by the 13-15 they need. These are bond shifts, not barrier shifts, so the four are "very likely out" rather than settled; a direct MP2 check of the Me2O-BF3 hump is queued beside the Me3N-BMe3 one.
+❗ **Al, Ga and BF3-ether free-base failures are ON HOLD (C7, 22 Dec): small-basis artefact at least for Me2O-BF3; see section 9.3.** ⚠️ **And "upper bound" for the humps holds only within B3LYP (C7).** MP2 strengthens the Me3N-BMe3 bond by 19 kJ/mol, so the real exchange barrier could be higher as well as lower, and the 2.2e9 yr lifetime could be wrong in either direction. An MP2 check of that hump is queued. **The MP2 shift is NOT uniform (C7, 22 Dec):** over 46 links it runs from -17 to +19 kJ/mol on the bond, and the +19 is specific to trialkylamines on BMe3/BEt3. For the four links that fail the barrierless case it is Et3N-GaMe3 +2.0, Me2O-BF3 -3.5, Me2S-GaMe3 -5.1, Me2S-AlMe3 -7.2, so there is no sign MP2 rescues them by the 13-15 they need. These are bond shifts, not barrier shifts, so the four are "very likely out" rather than settled; a direct MP2 check of the Me2O-BF3 hump is queued beside the Me3N-BMe3 one.
 
 C7 is NOT affected by the soft_scan bug:  exchange.py builds its own guess, and the bonding was checked in every frame of all 12 finished scans.
 
@@ -1483,3 +1483,21 @@ Nothing tried so far does both in N2 or CO2.
 - **Cold is cheap but slow.** One bond rotation with a 20 kJ/mol barrier takes about 20 s at 77 K and 1 ms at 111 K; with
   30 kJ/mol, about 3 years and 1 minute (C0 rechecked the 20 kJ/mol cases). Only low-barrier backbones can fold there.
   Siloxane is known for very easy rotation, which is a point in its favour.
+
+---
+
+## 9.3 Cold dative links: free-base correction, and dative pairs as folding contacts (C7, 22 Dec, PROVISIONAL)
+
+Source: `nova/cold/RESULTS.md` sections 4c and 4d on `ws7-cold` (c3eeb276).
+
+**Free-base test corrected.** The swap barriers were computed in def2-SVP, which makes crowded swap geometries look too
+stable. For Me2O-BF3 at 77 K the barrier goes from about 2 to 18 (TZVP) or 19-25 (with MP2), against a limit of 14.3, so
+**its failure is withdrawn**. Et3N-GaMe3, Me2S-GaMe3 and Me2S-AlMe3 are undecided until recomputed. MP2 raises the barrier by up to
+6 (Me2O-BF3) and up to 9 (Me3N-BMe3), and does not follow the shift in bond strength.
+
+**A pair can be too weak for a link and still hold a fold, on best estimates.** With four contacts, a 12-mer at 77-94 K
+needs about 3-8 kJ/mol from each. MeCN-BF3, Me2S-BMe3, 2-picoline-BMe3, Me2S-BF3 and Et3N-BMe3 give about 15-23.
+- **Upper limit too:** above about 26 kJ/mol (77 K) or 32 (94 K), a wrong contact takes over a year to let go.
+- **Not robust:** the solvent-loss term comes from hexane at 298 K; doubling it puts Me2S-BMe3 right at the bar.
+- **Main problem:** the bases in dative backbone links also grab the contact acids. A non-dative backbone avoids this.
+- **Fast joining needs bare acid ends.** A base capping them (water, ammonia, ether) makes joining too slow at 77 K.
