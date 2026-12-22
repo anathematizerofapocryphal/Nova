@@ -11,7 +11,7 @@ LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
 CORES, MEM = 4, 13.5
-EXTERNAL = []                            # after the 16 Dec container restart those runs are queued as jobs below
+EXTERNAL = [475, 476]                    # 22 Dec restart of the scheduler: exchange.py (task 4) and mp2 quin-BF3 left running
 
 J = []                                    # (name, argv, cores, memGB, deps)
 def job(name, argv, mem=4.0, deps=()):
@@ -33,7 +33,7 @@ for m in NEWMONO:
 def adduct_jobs(k):
     b, a = k.split("-", 1)
     job("cmp_" + k, [PY, "dative_bulky.py", k], 3.8, ["cmp_" + x for x in (a, b) if x in NEWM])
-    job("mp2_" + k, [PY, "mp2_corr.py", k], 7.0, ["cmp_" + k])
+    job("mp2_" + k, [PY, "mp2_corr.py", k], 5.5, ["cmp_" + k])
 xw = iter(XWIN)
 for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exchange scan on an in-window link
     adduct_jobs(k)
