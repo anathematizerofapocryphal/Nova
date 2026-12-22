@@ -250,3 +250,5 @@ principle" for the backbone, not a prediction for a nova solvent.
 - 22 Dec 17:15: gate 0 nearly done: (a) passes (MeCN -2.8%, CHCl3 repaired to -0.8%), (b) passes (twist term added), (c) on track (5-8% shallow of 20% allowed);
   waiting for the 3.2 A points, SAPT0 and wB97M-V (gate0/tail8.sh; results in qm.log/qm.jsonl). Gate-1 systems are BUILT, not run:
   gate1/build.py (output in SCRATCH/g1), gate1/{em,nvt,md}.mdp. Do not start gate 1 before (c) is final.
+- 22 Dec 19:13: GATE 0 PASSED (PLAN_MD.md results log). GATE 1 RUNNING: `bash gate1/run1.sh SCRATCH >> gate1/run1.log` from nova/fold2. After a container
+  reset: rebuild tools (PLAN_MD.md Setup), gate0 dens.sh inputs, gate1/build.py + em.mdp + posres.py, copy md.* from branch ws8-ckpt, rerun run1.sh.

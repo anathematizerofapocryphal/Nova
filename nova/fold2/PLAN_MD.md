@@ -91,3 +91,12 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
 - (c) 17:12, 6 of 7 distances: force field 7.7% (parallel-displaced) and 5.4% (antiparallel) too shallow, best distance 3.4 A in both methods.
   Not final: the 3.2 A points and the wB97M-V depth check are still to come.
 - (c) 17:48. SAPT0 agrees with B3LYP-D3(BJ) at the well bottoms: parallel-displaced -21.3 (3.45 A), antiparallel -23.1 (3.40 A) kJ/mol. wB97M-V running.
+- (c) 19:11, FINAL. Well depth, kJ/mol (parallel-displaced / antiparallel): B3LYP-D3(BJ) -23.6 / -22.4; wB97M-V -22.9 / -21.5; SAPT0 -21.3 / -23.1;
+  force field -21.7 / -21.4. wB97M-V is within 5% of B3LYP-D3(BJ), so B3LYP-D3(BJ) stays the reference. Force field 8.1% / 4.4% too shallow, best distance
+  0.02 / 0.08 A too short: PASS.
+- **GATE 0 PASSES (19:11).** (a) densities -2.8% / -0.8% (chloroform by its repair); (b) torsions 0.99 and 0.02 kJ/mol (alkyne by its repair; 1.70 before);
+  (c) as above. None of the repairs touches another item. Weak spots: acetonitrile is close to its limit; the solvent-stacking balance is untested.
+### Gate 1 (started 22 Dec 19:13; rules in SCREEN_AND_GATE1.md section 4)
+- gate1/run1.sh SCRATCH: 2 x 50 ns acetonitrile (~28 h), then 2 x 50 ns chloroform (~14 h). Rerun the same command to resume.
+  Checkpoints: branch ws8-ckpt (md.cpt, md.tpr, trajectory; put back under SCRATCH/g1/<run>/). Results: gate1/gate1.json, gate1/run1.log.
+  Solute restrained only while the solvent settles (50 ps + 200 ps), then free.
