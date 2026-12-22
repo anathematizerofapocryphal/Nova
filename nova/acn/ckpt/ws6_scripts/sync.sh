@@ -15,7 +15,7 @@ git add -A nova/acn/ckpt nova/acn/ts HANDOFF.md 2>/dev/null || true
 git add nova/acn/ts_*.log 2>/dev/null || true
 git diff --cached --quiet || git commit -qm "ws6: checkpoint sync $(date -u +%H:%MZ)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vsmmKdr5yamRNL4TGso"
 for i in 1 2 3 4; do git -c push.negotiate=true push -q -u origin ws6-barriers >/tmp/claude-0/s/960124325837/scratchpad/push.out 2>&1 && break; sleep $((2**i)); done; grep -iE "error|rejected" /tmp/claude-0/s/960124325837/scratchpad/push.out || true
 git log --oneline -1
