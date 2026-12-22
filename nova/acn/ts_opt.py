@@ -167,14 +167,23 @@ def fd_hess(syms, Xa, d, h=1.0e-3):
             os.rename(d, f"{d}.stale{int(time.time())}"); os.makedirs(d)
             print(f"fd_hess {d}: geometry changed, old gradients set aside", flush=True)
     np.save(fx, x0)
-    H = np.zeros((n, n))
+    H = np.zeros((n, n)); dm0 = None
+    have = lambda i, t: os.path.exists(os.path.join(d, f"{i:03d}{t}.npy"))
     for i in range(n):
         g = []
+        # Start both displaced SCFs from the density at x0: 25-45% less time per gradient, Hessian elements equal to the
+        # cold ones within 8e-5 (22 Dec, 2 rows of PA1). A half-finished row is completed cold, so + and - always match.
+        warm = not have(i, "p") and not have(i, "m")
+        if warm and dm0 is None:
+            m0 = _mf(syms, x0.reshape(-1, 3)); m0.kernel(); dm0 = m0.make_rdm1()
         for sgn, t in ((1, "p"), (-1, "m")):
             f = os.path.join(d, f"{i:03d}{t}.npy")
             if not os.path.exists(f):
                 x = x0.copy(); x[i] += sgn * h
-                mf = _mf(syms, x.reshape(-1, 3)); mf.kernel()
+                mf = _mf(syms, x.reshape(-1, 3))
+                if warm: mf.conv_tol_grad = 1e-6
+                mf.kernel(dm0 if warm else None)
+                if not mf.converged: raise RuntimeError(f"SCF not converged in {d}, row {i}{t}")
                 gr = mf.nuc_grad_method().kernel()
                 np.save(f[:-4] + ".tmp.npy", gr); os.replace(f[:-4] + ".tmp.npy", f)
             g.append(np.load(f).ravel())
