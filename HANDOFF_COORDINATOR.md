@@ -126,7 +126,17 @@ and reports, with no gate 1.**
 Gate 1 does that — the helix should hold in acetonitrile and loosen in chloroform. So passing gate 0 does not
 mean the force field gets the physics that matters right; it means it is not obviously broken.
 
-Still outstanding from C8: the **thermodynamic budget table** the user's condition asked for.
+✅ **The thermodynamic screen is done** (C8, 22 Dec 15:00Z): `nova/fold2/SCREEN_AND_GATE1.md` on `ws8-fold-b`
+(680ebca), with the gate-1 rules fixed in the same file before any gate-1 run.
+- **Burial pay / entropy bill, best case, in NH3 at 240 K:** aminoborane 2.3, phosphoramidate 1.5, mixPA_BN_one 1.5,
+  thiazyl_phos 1.2 (peptide 2.6). C8 wants about 2 for a chain with no strong specific contacts.
+- **C8's plan:** aminoborane first, in explicit ammonia; phosphoramidate and mixPA_BN_one in reserve; thiazyl_phos dropped.
+- ⚠️ **The screen cannot rule out chains held by stacking, metals or dative bonds:** mPE scores 0.51 in acetonitrile and
+  still folds. Solubility parameters are partly from memory, so 1.2 against 1.5 is not a firm difference.
+- ❗ **The lead candidate has a B-N backbone, the bond type whose splitting barrier is still unknown** (section 5.7).
+  Get C6's `split_BN2` answer before spending the gate-3 compute (boron parameters plus explicit ammonia).
+- **Gate 1** (mPE, 2 x 50 ns acetonitrile + 2 x 50 ns chloroform, last 25 ns): HOLDS if both acetonitrile runs are folded
+  at least 50% of the time; both at or below 10% = STOP; in between, one more run decides. Checkpoints every 5 min, copied to `ws8-ckpt`.
 
 ### Containers 2, 4, 5, 7 — continuing
 C2 on H2SO4 calibration. C4 on IM2+NH3 and PP3+NH3, then two-relay IM2. C5 on soluble engineered backbones
