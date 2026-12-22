@@ -53,3 +53,4 @@ A detached push loop (pushloop.sh, nohup) keeps pushing results until the contai
 - eng_analyze.py (run at every push) gives the scripted Tests 1-3: ref validation with class corrections, l12 calibration, design table
   with L2-L4 interpolation, top-3 per liquid incl. Titan mixtures, and mdx table. Final ranking prose: Sunday.
 - Test 2(a): a Haiku subagent writes lit_l12.md. Keep-awake: a Haiku subagent loop (~11 h per launch); the 3-hourly scheduled task stays disabled.
+- 22 Dec 03:37: resumed after the weekly reset. The container had been idle since 16 Dec 12:53 (keep-awake agent hit the usage limit, then the container was reclaimed). State at resume: refs 6/6, eng 11/34, dim 42/90. queue.sh relaunched, Haiku keep-awake restarted.
