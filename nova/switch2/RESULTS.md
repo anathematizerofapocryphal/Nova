@@ -109,8 +109,8 @@ buffer. H2SO4: not determinable with this method.
 | too weak | BN1/BN3/BN4 B-N dehydrocoupling | -15.2 / -5.2 / -10.1 |
 | too weak / uphill | PP1 +7.8, PP2 -12.8, IM3 +1.5, SS2 +10.6, SS3 -2.6, BN5 +49.1, BN6 +26.9, SN1 +53.6 | |
 LG deprotonation correction (+-10) changes no ranking except SS1, where it could not be computed.
-Kinetic stability: DFT TS (copy of acn/ts_opt.py from main 7be06d7, NH3-shuttle, MeNH2 nucleophile) for IM2 and PP3,
-running in tsopt/ (results -> tsopt/ts/*.json).
+Kinetic stability: DFT TS for IM2 and PP3 attacked by solvent NH3 (pure liquid; one- and two-NH3 relay), running in tsopt/ with the shared
+ts_opt.py (results -> tsopt/ts/*.json). The MeNH2 versions (the useful reaction, 1 M) follow. Every TS is an upper bound on the barrier.
 
 ## 4. Liquid-CO2 carbamate switch (eps 1.6, 240 K; CO2 as pure liquid), dG kJ/mol
 | reaction | in CO2 | in NH3 |
@@ -131,4 +131,4 @@ Amine -> carbamic acid (C1, C3) lies within +-5 kJ/mol: a reversible CO2 switch 
   they are kinetically stable.
 
 ## Pending
-- ts_opt barriers IM2, PP3: no converged TS yet (22 Dec). The first IM2 search hit its step limit; both continue with fresh Hessians (see HANDOFF.md)
+- Barriers IM2, PP3 (+ NH3 and + MeNH2): no converged TS yet (22 Dec 14:55); searches continue with fresh DFT Hessians (see HANDOFF.md)

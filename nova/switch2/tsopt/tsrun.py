@@ -1,4 +1,4 @@
-"""WS4 task 2: DFT barriers of the energy currencies and the CO2 switch, with a copy of ts_opt.py from ws6-barriers (f3825777: checked soft_scan)
+"""WS4 task 2: DFT barriers of the energy currencies and the CO2 switch, with a copy of the shared ts_opt.py (main bf057ab4, C6 owns it)
 plus small extensions in barrier.py (thiol nucleophile, S-S distance, kind "co2", two-NH3 relay = shuttle 7).
 Usage: python tsrun.py NAME [...]   -> ts/NAME.json"""
 import os, sys, math
@@ -7,6 +7,7 @@ import barrier as B
 sys.path.insert(0, "/home/user/nova/solvolysis"); import run as RUN
 RUN.DATA = os.path.join(os.path.dirname(HERE), "edata")      # switch2 composite cache (energy.py / carbamate.py)
 RUN.SOLVENTS["CO2"] = ("O=C=O", 240.0, 1.6, 14.0, "O=C=O")
+B.APART, B.SOLV = {}, ""                                       # read by the shared ts_opt.py; not needed by the reactions here
 B.SHUTTLE[7] = "N.N"                                           # two NH3 in a chain
 B.SHUTTLE[6] = "NC"                                            # second methylamine as relay (N first)
 B.REACTIONS.update({"IM2_NH3_shuttle": ("N", "CNS(=O)(=O)n1ccnc1", "subst:[S:1]-[n:2]", 1),     # lifetime in liquid NH3

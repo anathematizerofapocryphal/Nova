@@ -66,23 +66,41 @@ def place(syms, X, frags, pre, seed, nstart=12):
     return geo(best.x), float(best.fun)
 
 
+syms0 = lambda m, i: m.GetAtomWithIdx(i).GetSymbol()
+
+
 def soft_scan(name, wd, tries=6):
     """xTB restrained scan from reactant complex to product. Every bond that should not change is restrained too, and
     a start whose geometry stops being the intended molecules (H included) is rejected (22 Dec fix)."""
     nu, el, kind, sh = B.REACTIONS[name]
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
+    if kind.startswith("subst:") and rmol.GetAtomWithIdx(b).GetSymbol() == "C" and rmol.GetAtomWithIdx(b).GetDegree() == 4:
+        raise ValueError(f"{name}: 'subst:' moves the proton in the same step, which keeps the attacker off the back of a saturated carbon; use 'sn2:'")
     keep, allowed = bond_sets(rmol, pmol, form, brk)
     nuH = []
-    if sh in (2, 3, 4):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
+    if sh in (2, 3, 4) and not kind.startswith("sn2:"):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
         nuH = [brk[0]]; form = [form[0]] + form[2:]; brk = brk[1:]
-    frags = Chem.GetMolFrags(rmol); pre = [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
+    frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
+    pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
+    # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
+    line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) == "C" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
+    if line and sh == 2:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
+        o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
+        pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
+    else: pair = []
     syms, X = B.embed(rmol, 3)
     for k, f in enumerate(frags): X[list(f)] += np.array([20.0 * k, 0, 0]) - X[list(f)].mean(0)
     B.write_xyz(os.path.join(wd, "f0.xyz"), syms, X)                        # fragments far apart: their own geometries
     open(os.path.join(wd, "lb.inp"), "w").write("$opt\n engine=lbfgs\n$end\n")
     B.xtb("f0.xyz --opt --input lb.inp --namespace f", wd)
     _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
-    hold = "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
+    far = ""
+    if name in B.APART:
+        q = Chem.MolFromSmarts(B.APART[name]); mp = {z.GetAtomMapNum(): z.GetIdx() for z in q.GetAtoms() if z.GetAtomMapNum()}
+        i, j = (rmol.GetSubstructMatches(q)[0][mp[k]] for k in (1, 2)); far = f" distance: {i+1}, {j+1}, 3.6\n"
+        open(os.path.join(wd, "f.inp"), "w").write("$constrain\n force constant=0.5\n" + far + "$end\n$opt\n engine=lbfgs\n$end\n")
+        B.xtb("f0.xyz --opt --input f.inp --namespace f", wd); _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
+    hold = far + "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
     def con(fn, pairs, fc):
         open(os.path.join(wd, fn), "w").write(f"$constrain\n force constant={fc}\n" + hold + "".join(
             f" distance: {i+1}, {j+1}, {d:.4f}\n" for i, j, d in pairs) + "$end\n$opt\n engine=lbfgs\n$end\n")
@@ -95,25 +113,26 @@ def soft_scan(name, wd, tries=6):
         sy, Y, _ = B.read_xyz(os.path.join(wd, f)); h, y = bond_errors(sy, Y, keep, allowed); return h + y
     why = []
     for t in range(tries):
-        X0, c = place(syms, Xf, frags, pre, 3 + t); B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
+        X0 = B.embed(rmol, 3 + t)[1] if one else place(syms, Xf, frags, pre + pair, 3 + t)[0]; B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
         own = [(i, j, float(np.linalg.norm(Xf[i] - Xf[j]))) for i, j in brk]  # bonds that break later are still whole here
         con("c.inp", pre + own, 0.5)
         opt("r0.xyz", "c.inp", "r")
         e = bad("r.xtbopt.xyz")
         if e: why.append(f"try {t}: reactant complex {e[:3]}"); print(why[-1], flush=True); continue
         _, Xr, _ = B.read_xyz(os.path.join(wd, "r.xtbopt.xyz"))
-        con("pc.inp", [(i, j, d) for i, j, d in form] + [(i, j, 2.6) for i, j in brk], 1.0)
+        con("pc.inp", [(i, j, d) for i, j, d in form] + [(i, j, 2.6) for i, j in brk] + [(i, j, d1) for i, j, _, d1 in line], 1.0)
         opt("r.xtbopt.xyz", "pc.inp", "p")
         e = bad("p.xtbopt.xyz")
         if e: why.append(f"try {t}: product {e[:3]}"); print(why[-1], flush=True); continue
         _, Xp, _ = B.read_xyz(os.path.join(wd, "p.xtbopt.xyz"))
-        pairs = [(i, j) for i, j, _ in form] + list(brk); dist = lambda Y: [float(np.linalg.norm(Y[i] - Y[j])) for i, j in pairs]
+        pairs = [(i, j) for i, j, _ in form] + list(brk) + [x[:2] for x in line]; dist = lambda Y: [float(np.linalg.norm(Y[i] - Y[j])) for i, j in pairs]
         d_r, d_p, prev, scan, N, errs = dist(Xr), dist(Xp), "r.xtbopt.xyz", [], 20, []
         for k in range(N + 1):
             f = k / N
             con(f"s{k}.inp", [(i, j, dr + f * (dp - dr)) for (i, j), dr, dp in zip(pairs, d_r, d_p)], 0.5)
             opt(prev, f"s{k}.inp", f"s{k}")
             prev = f"s{k}.xtbopt.xyz"; errs.append(bad(prev))
+            if one: errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{a}" in re.split("[ -]", e))]   # the moving H may brush past a neighbour
             if not os.path.exists(os.path.join(wd, prev)): break
             # energy without the restraint penalty: single point
             o = B.xtb(f"{prev} --sp --namespace e{k}", wd)
@@ -122,6 +141,13 @@ def soft_scan(name, wd, tries=6):
         k = int(np.argmax(scan)); bads = [i for i in range(k + 1) if errs[i]]
         if bads: why.append(f"try {t}: scan step {bads[0]} {errs[bads[0]][:3]}"); print(why[-1], flush=True); continue
         if k in (0, N): why.append(f"try {t}: no maximum inside the scan (step {k})"); print(why[-1], flush=True); continue
+        # Does the lowest mode of the guess lead to the reactants on one side? If not, the search would follow something else
+        # (amm_PN1_NH4, 22 Dec: a proton hopping between two N while the link stood still). Tested on 5 good guesses and that bad one.
+        sy, Xg, _ = B.read_xyz(os.path.join(wd, f"s{k}.xtbopt.xyz")); dh = downhill(name, sy, Xg, xtb_hess(sy, Xg, wd), wd)
+        if kind.startswith("sn2:"):
+            try: path_check(name, sy, Xg)      # attack angle: a frontside path also joins reactants to products, so the test above misses it
+            except RuntimeError as e: why.append(f"try {t}: {e}"); print(why[-1], flush=True); continue
+        if not dh["connects_reactant"]: why.append(f"try {t}: guess mode leads to {dh['dplus']} / {dh['dminus']}"); print(why[-1], flush=True); continue
         print(f"scan ok on try {t}: maximum at step {k}, {(scan[k] - scan[0]) * 627.5095:.1f} kcal/mol", flush=True)
         json.dump(dict(k=k, scan=scan), open(os.path.join(wd, "scan.json"), "w"))
         return syms, Xr, k, scan, (nu, el, sh)
@@ -134,6 +160,9 @@ def path_check(name, syms, X):
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
     heavy, hyd = bond_errors(syms, X, *bond_sets(rmol, pmol, form, brk))
     d = float(np.linalg.norm(X[a] - X[b])); lim = 1.9 * (RCOV[syms[a]] + RCOV[syms[b]])
+    if kind.startswith("sn2:"):
+        i, j = brk[0]; u, v = X[a] - X[i], X[j] - X[i]; ang = float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
+        if ang < 155: raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
     if heavy or d > lim:
         raise RuntimeError(f"wrong reaction: attacking atom {d:.2f} A from its target (limit {lim:.2f}); {heavy}")
     return dict(attack_dist=round(d, 2), h_path="as intended" if not hyd else hyd,
@@ -167,14 +196,23 @@ def fd_hess(syms, Xa, d, h=1.0e-3):
             os.rename(d, f"{d}.stale{int(time.time())}"); os.makedirs(d)
             print(f"fd_hess {d}: geometry changed, old gradients set aside", flush=True)
     np.save(fx, x0)
-    H = np.zeros((n, n))
+    H = np.zeros((n, n)); dm0 = None
+    have = lambda i, t: os.path.exists(os.path.join(d, f"{i:03d}{t}.npy"))
     for i in range(n):
         g = []
+        # Start both displaced SCFs from the density at x0: 25-45% less time per gradient, Hessian elements equal to the
+        # cold ones within 8e-5 (22 Dec, 2 rows of PA1). A half-finished row is completed cold, so + and - always match.
+        warm = not have(i, "p") and not have(i, "m")
+        if warm and dm0 is None:
+            m0 = _mf(syms, x0.reshape(-1, 3)); m0.kernel(); dm0 = m0.make_rdm1()
         for sgn, t in ((1, "p"), (-1, "m")):
             f = os.path.join(d, f"{i:03d}{t}.npy")
             if not os.path.exists(f):
                 x = x0.copy(); x[i] += sgn * h
-                mf = _mf(syms, x.reshape(-1, 3)); mf.kernel()
+                mf = _mf(syms, x.reshape(-1, 3))
+                if warm: mf.conv_tol_grad = 1e-6
+                mf.kernel(dm0 if warm else None)
+                if not mf.converged: raise RuntimeError(f"SCF not converged in {d}, row {i}{t}")
                 gr = mf.nuc_grad_method().kernel()
                 np.save(f[:-4] + ".tmp.npy", gr); os.replace(f[:-4] + ".tmp.npy", f)
             g.append(np.load(f).ravel())
@@ -277,16 +315,25 @@ def cat_G(smi):
     if os.path.exists(p):
         return json.load(open(p))["G"]
     wd = os.path.join(B.HERE, "work_tsopt", "cat_" + re.sub(r"[^A-Za-z0-9]", "_", smi)); os.makedirs(wd, exist_ok=True)
-    m = Chem.AddHs(Chem.MolFromSmiles(smi)); AllChem.EmbedMolecule(m, randomSeed=7); AllChem.MMFFOptimizeMolecule(m)
-    B.write_xyz(os.path.join(wd, "c0.xyz"), [a.GetSymbol() for a in m.GetAtoms()], m.GetConformer().GetPositions())
-    old = B.CHARGE; B.CHARGE = Chem.GetFormalCharge(m)
-    B.xtb("c0.xyz --opt tight --namespace c", wd)
+    m = Chem.AddHs(Chem.MolFromSmiles(smi)); old = B.CHARGE; B.CHARGE = Chem.GetFormalCharge(m); best = None
+    # lowest of 8 GFN2 conformers, as solvolysis/run.py does for the neutral species (one conformer was 6.2 kJ/mol too high for (MeO)2PO2-)
+    for c in AllChem.EmbedMultipleConfs(m, numConfs=1 if m.GetNumAtoms() <= 5 else 8, randomSeed=7):
+        B.write_xyz(os.path.join(wd, "c0.xyz"), [a.GetSymbol() for a in m.GetAtoms()], m.GetConformer(c).GetPositions())
+        o = re.findall(r"TOTAL ENERGY\s+(-?\d+\.\d+)", B.xtb(f"c0.xyz --opt tight --namespace c{c}", wd))
+        if o and (best is None or float(o[-1]) < best[0]): best = (float(o[-1]), c)
+    os.replace(os.path.join(wd, f"c{best[1]}.xtbopt.xyz"), os.path.join(wd, "c.xtbopt.xyz"))
     sy, X, _ = B.read_xyz(os.path.join(wd, "c.xtbopt.xyz"))
     d = B.dft_points(sy, X, B.EPS_NH3); Gr, _ = B.g_rrho(wd, "c.xtbopt.xyz", "ch")
     B.CHARGE = old
     G = (d["E_tz"] + d["E_d3"] + d["dG_pcm"] + Gr) * B.H2KJ + B.R * B.T * math.log(0.0831446 * B.T)
     json.dump(dict(smi=smi, G=G, **d, G_rrho=Gr), open(p, "w"), indent=1)
     return G
+
+
+def total_charge(name):
+    """Nucleophile + electrophile + relay (it used to be the relay alone, which was wrong for charged links)."""
+    nu, el, _, sh = B.REACTIONS[name]
+    return sum(Chem.GetFormalCharge(Chem.MolFromSmiles(x)) for x in (nu, el, B.SHUTTLE[sh] if sh else None) if x)
 
 
 def separated_G(name):
@@ -297,7 +344,9 @@ def separated_G(name):
         g = analyze.G_solvent("NH3")
         if g is None: raise RuntimeError("G_solvent('NH3') is None: solvolysis gas/PCM energy files for NH3 are missing")
         return g
-    for s in [nu, el]:
+    for s in [x for x in (nu, el) if x]:
+        if Chem.GetFormalCharge(Chem.MolFromSmiles(s)):   # the solvolysis cache holds neutral species only
+            Gsep += cat_G(s); continue
         g = nh3() if s == "N" else analyze.G_solute(s, "NH3")
         if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
             d = analyze.load(s); gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
@@ -344,8 +393,10 @@ def run(name):
     if os.path.exists(out):
         return name + " cached"
     t0 = time.time()
-    B.CHARGE = Chem.GetFormalCharge(Chem.MolFromSmiles(B.SHUTTLE[B.REACTIONS[name][3]])) if B.REACTIONS[name][3] else 0
+    B.CHARGE = total_charge(name)
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
+    ion = B.REACTIONS[name][2].startswith("sn2:")   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
+    B.SOLV = " --alpb acetonitrile" if ion else ""
     Gsep = separated_G(name)           # first, so that missing energies stop the job now and not after days
     tsx = os.path.join(wd, "ts_dft.xyz")
     if os.path.exists(tsx):            # resume: DFT TS already optimised (e.g. a crash in the final single points)
@@ -361,6 +412,7 @@ def run(name):
             sy, Xg, _ = B.read_xyz(os.path.join(wd, f"s{k}.xtbopt.xyz"))
         syms_t, Xt, log = ts_dft(sy, Xg, wd, name=name)
         B.write_xyz(tsx, syms_t, Xt)
+    B.SOLV = ""                        # RRHO as for every other species
     ts = B.dft_points(syms_t, Xt, B.EPS_NH3)
     Gt, hout = B.g_rrho(wd, "ts_dft.xyz", "tsh")
     corr = B.R * B.T * math.log(0.0831446 * B.T)
@@ -371,6 +423,10 @@ def run(name):
                xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)),
                dft_imag=open(os.path.join(wd, "dft_nimag.txt")).read() if os.path.exists(os.path.join(wd, "dft_nimag.txt")) else None, sec=time.time() - t0,
                k_240K_per_s_at_1M=(1.380649e-23 * B.T / 6.62607015e-34) * math.exp(-dG / (B.R * B.T)))
+    if not res["valid"]:   # never store a point that is not a proven barrier under the barrier's name
+        res = {"NOT_A_BARRIER": "wrong number of imaginary modes, or the path does not start from the reactants",
+               "dG_of_this_point_kJ": res.pop("dG_act"), **{k: v for k, v in res.items() if k != "k_240K_per_s_at_1M"}}
+        json.dump(res, open(out, "w"), indent=1); return f"{name}: NOT A BARRIER, energy of this point {dG:.0f} kJ/mol"
     json.dump(res, open(out, "w"), indent=1)
     return f"{name}: dG_act = {dG:.0f} kJ/mol (1 M, 240 K) [{res['sec']:.0f}s]"
 

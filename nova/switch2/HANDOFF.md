@@ -71,7 +71,7 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
     accepted only with one imaginary mode that relaxes to the right reactant AND product. Results: work_guess/*/res.json, `python guessreport.py`.
   - To do for shuttle2 in ts_opt: Gsep must use 2 x G_solvent("NH3") (cat_G would treat "N.N" as one species at 1 M).
   - A two-NH3 relay still gives an upper bound, not a floor: any single TS only bounds the lowest barrier from above.
-- **22 Dec 05:35, NH3-attack jobs RUNNING** (supersedes the 05:20 entry; tsguess.py dropped, it never produced a validated TS).
+- **22 Dec 05:12, NH3-attack jobs RUNNING** (supersedes the 05:20 entry; tsguess.py dropped, it never produced a validated TS).
   - tsopt/ts_opt.py = C6's version (origin/ws6-barriers f3825777; not on main yet). xTB test on 7 of my reactions: 7/7 pass on the first try, incl. IM2,
     where 0 of 8 seeds passed with the old scan. My own bond check/seed loop in tsrun.py is removed.
   - Queue order: IM2+NH3, PP3+NH3, then both with two NH3, then the MeNH2 jobs (paused, checkpoints kept), SS1, C1 in CO2, IM4, PP4, C1 in NH3, IM2 direct.
@@ -82,3 +82,16 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
 - **22 Dec 05:25:** tsopt/ts_opt.py updated to C6's 5f98b02 (agreed shared version, C6 owns it): GFN2 Hessian to start round 0 (seconds instead of hours),
   reference energies checked before any DFT, and a verdict in the result json (one imaginary mode + downhill run back to the reactant).
   NH3 jobs restarted with it; the few DFT guess gradients are in work_tsopt/*/unused_fdh_guess. "valid" does not require the product on the other side: read the verdict.
+
+### STATE FOR THE NEW COORDINATOR, 22 Dec 14:55 UTC
+- **No barrier is finished.** Running (3 DFT slots): IM2 + NH3, PP3 + NH3, IM2 + NH3 with a two-NH3 relay. Next: PP3 with the two-NH3 relay, then the
+  MeNH2 jobs (IM2, PP3; paused, checkpoints kept), SS1, C1 in CO2, IM4, PP4, C1 in NH3, IM2 direct.
+- All three hit the 80-step limit of round 0 (GFN2 start Hessian) without converging; molecules and H path still as intended. Round 1 = fresh DFT Hessian at
+  the last geometry: 20 of 150 (IM2), 11 of 162 (PP3), 0 of 174 (IM2, two relays) gradients at 14:46, 7-9 min each before the warm start below.
+  So roughly 12-26 h per Hessian, then more search steps and a final Hessian. PP3 was still sliding downhill (about -1 mEh/step), so it is the least settled.
+- **Which lifetime: decided, not open.** The old MeNH2-at-1-M jobs give the useful reaction. The running NH3 jobs give loss to the solvent: nucleophile and
+  relay NH3 are referenced to PURE LIQUID NH3 (activity 1, vapour-pressure convention, C6's agreed set), so the rate is per molecule in liquid NH3.
+  Do NOT multiply by 35 again. (The result key "k_240K_per_s_at_1M" refers to the 1 M solute only.)
+- Reading them: each TS is an upper bound on the barrier, so its half-life is the LONGEST the currency can last, never proof that it lasts.
+- tsopt/ts_opt.py = main bf057ab4 since 14:55 (was 5f98b02): warm-started Hessian gradients, guess-mode check, and a bad TS is stored as NOT_A_BARRIER.
+- Nothing is waiting on the coordinator or the user.
