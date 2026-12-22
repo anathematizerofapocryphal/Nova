@@ -293,3 +293,8 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   What would change this: SA1's real acidity in liquid NH3 (measured or explicit-NH3 model). It is the biggest unknown.
   Same root cause as PA: two heteroatoms on one carbon. The same fix should help: two carbons between the N atoms (S-NH-CH2-CH2-NH-S), or N-methyl instead of N-H (no proton to lose). NEITHER COMPUTED.
 - New tool nova/acn/bondaudit.py (seconds): checks every reference species still has its bonds. 43 species: all PA and SA1 references intact. Broken/rearranged ones are all BN: the 2- and 3-unit mid-chain anions (end amine lost; the +110.3 is affected too) and two cations with a bridging H (known).
+- 23:39Z: BN2 CORRECTED LONGER MODEL (Me-BH2-NHMe-BH2-NHMe-BH2-NMe3), proton off the first N, xTB only:
+  gas phase: the REAL chain bond (B-N, 3.3-6.4 A) opens by itself in 5 of 5 shapes; the freed piece then loses its NMe3 in 4 of 5 (starts unzipping).
+  polar solvent (ALPB): from random shapes 4 of 5 throw off a hydride and 1 cuts the chain; starting from the intact chain, an intact anion does exist. All cat_G reference shapes are relaxed in the GAS phase, which is why the check failed (no free energy reported).
+  So xTB says BN2 is fragile once deprotonated; xTB is poor for this and real amidoborane salts exist, so not a verdict. The deciding numbers are (1) how hard it is to take the proton in liquid NH3 and (2) whether the anion survives in DFT: relaxation running (an/bn4min.log).
+  amm_PAC2_SN2 (PA fix): 9 steps, on path, flattening. SAchain_anion 34 steps, still creeping down (28.1 below start; reading was 49.8 at 26.3).
