@@ -35,7 +35,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | TMS | 0.099 | 0.115 | 0.110 | - |
 | neoP | 0.039 | 0.112 | 0.116 | - |
 | CF3Me | 0.025 | 0.126 | 0.083 | - |
-| CF4 | -0.016 | 0.080 | - | - |
+| CF4 | -0.016 | 0.080 | 0.084 | - |
 | C2F6 | 0.012 | 0.079 | - | - |
 | HMDSO | 0.134 | 0.147 | - | - |
 | PNMe | 3.129 | 0.080 | - | - |
