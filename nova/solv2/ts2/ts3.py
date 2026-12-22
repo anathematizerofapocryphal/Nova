@@ -8,7 +8,7 @@ import sys, os, json, numpy as np
 import guess2, barrier as B, ts_opt as T, precx as P, conn
 from pyscf.data import elements
 name = sys.argv[1]; wd = f"{B.HERE}/work_tsopt/{name}"; out = f"{T.OUT}/{name}.json"
-if os.path.exists(out): sys.exit(0)
+if os.path.exists(out) or os.path.exists(f"{B.HERE}/PAUSED"): sys.exit(0)
 s, X, _ = B.read_xyz(f"{wd}/ts_guess_in.xyz")
 rm, pm, *_ = B.build(*B.REACTIONS[name]); MR, MP = conn.mol_bonds(rm), conn.mol_bonds(pm)
 st, Xt, txt = T.ts_dft(s, np.array(X), wd); H = T.fd_hessian(st, Xt, wd, "conv"); ni, low = T.n_imag(st, Xt, H)

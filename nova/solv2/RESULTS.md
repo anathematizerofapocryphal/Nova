@@ -115,7 +115,7 @@ fails, link protonation in H2SO4 will be reported as "not computable", with lite
 - Main solvolysis queue: finished. The xTB steps are short (< 15 min) and skipped when done.
 - Restarts so far did not wipe the local disk, so checkpoints stay local. Results are pushed at every check.
 
-## HF barriers: 15-16 Dec runs WITHDRAWN, new runs in progress (22 Dec 04:45)
+## HF barriers: 15-16 Dec runs WITHDRAWN, new runs prepared but paused (22 Dec 04:46)
 None of the 15-16 Dec TS searches converged (80-step limit accepted as converged), and a bond check shows that none was on
 the intended reaction path. No barrier or verdict from them stands; JSONs are in ts2/ts/unconverged/.
 

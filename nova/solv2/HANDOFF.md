@@ -56,3 +56,7 @@ the lanes run ext.py (trace water, IL eps). No amide/sulfenamide barriers in HF:
 The stop was retracted. Old HF geometries are on wrong paths: do not resume them (precx.py is obsolete). Lanes: calibration;
 ts3.py HF_PN2; ts3.py HF_POC2 (both resume), then shared calibration and ext.py. B-N needs no TS run (see RESULTS.md).
 Restart after a container loss: queue.sh + ckpt_loop.sh.
+
+## 22 Dec 04:46 UTC: HF barriers paused again, H2SO4 calibration first (coordinator)
+ts3.py HF_PN2 / HF_POC2 stopped at their first Hessian, with the new guesses saved. To resume: delete ts2/PAUSED, run both. Old HF runs stay obsolete.
+Reply owed to the coordinator at the next H2SO4 break (5 lines max): amide-in-HF firm-up calculation yes/no; P-CH3 model rows are P-N and P-O-C, in every solvent.
