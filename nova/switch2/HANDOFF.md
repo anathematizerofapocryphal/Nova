@@ -99,3 +99,7 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
   fd_hess, folder fdh_final), and the search saves every step. Shown 22 Dec 14:48: jobs killed and restarted, 20 and 11 gradients kept, resumed at the next row.
   Worst case: about 10 min per job if the disk survives, about 30-40 min if the container is lost (push_ckpt.sh pushes every 30 min).
   The jobs do not restart by themselves after a container reset: relaunch queue.sh and push_ckpt.sh.
+- **How to tell from outside that this container has stopped:** ws4-switch gets a "results + checkpoints" commit every 30 min while the jobs run.
+  No commit for over an hour = message Container 4 to relaunch.
+- Hessian progress 22 Dec 19:51 (about 5 h on the new script): IM2 71/150, PP3 56/162, IM2 two relays 38/174. At the measured 6-8 min per gradient they
+  finish about 04:00, 08:00 and 15:00 UTC on 23 Dec; then more search steps and a final Hessian each. No barrier yet.
