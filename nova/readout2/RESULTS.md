@@ -53,8 +53,8 @@ All 69 jobs finished with DFT converged everywhere, but the GFN2 geometries fail
 now applies (VOID = metal CN more than 1 away from nominal, or an SO2 that no longer has exactly 2 O). VOID gets no dG.
 - **SO2, Mg/Zn/Ca: all VOID or UNBOUND.** GFN2 scrambles SO2 around a dication: O atoms move between S atoms
   (sulfite/sulfate-like fragments), with M–O at 1.5–1.8 Å and apparent CN of 7–12. The resulting "dG" values ran to
-  −3500 kJ/mol. Only Cu(I) in SO2 survives, and its acetate entry still disagrees by 130 kJ/mol between bare and
-  cluster-continuum, so the K:SO2 clusters are suspect too.
+  −3500 kJ/mol. Only Cu(I) in SO2 survives. Its acetate entry disagreed by 130 kJ/mol between bare and
+  cluster-continuum because of a broken reference cluster, since fixed (see 2c).
 - **H2S, Ca: all VOID.** Ca(H2S)6 is a 10th-order saddle point, and in every Ca letter complex 5 of the 6 H2S leave
   (CN 1). Mg–HS- and Mg–MeS- show the same loss (CN 1). The parent and the complex then differ in how many solvent
   molecules are bound, so the number is not a substitution energy.
@@ -62,9 +62,36 @@ now applies (VOID = metal CN more than 1 away from nominal, or an SO2 that no lo
   MeSH), SO2 for Cu, and HF for Ca (all FORMAL).
 - Reader-speed rows (section 3) exist only for H2S, and their spans (days to 1e41 yr) mostly show that bare anions in
   eps 9.3 stick far beyond the window. Do not read anything into them beyond that.
-- Fix in progress (15 Dec): reopt2.py re-optimises only SO2–Zn and H2S–Mg (HS-, MeS-, parent) at DFT. The coordinator
-  dropped SO2–Ca/Mg and H2S–Ca, which stay VOID-untested. Original proposal: DFT re-optimisation like cu2fix (M06-2X/def2-SVP + PCM, geomeTRIC), starting
-  SO2 from an η1-O geometry, for the VOID parents and complexes. That is about 20 species and roughly 40–60 core-h.
+- Fixed at DFT for SO2–Zn and H2S–Mg (HS-, MeS-): see 2c. SO2–Ca, SO2–Mg and H2S–Ca were dropped by the coordinator and
+  stay **VOID-untested**: we have no number for them, which is not the same as "does not bind".
+
+## 2c. DFT re-optimised species (container 10, 22 Dec): final for this set
+M06-2X/def2-SVP + PCM geometries, GFN2 RRHO at that geometry, same M06-2X/def2-TZVP + PCM single point as everywhere else.
+Complex and parent are always both DFT. All optimisations converged, every ligand stayed on (nothing is LABILE) and every
+SO2 is intact. dG(S -> letter), kJ/mol; F = FORMAL, * = one imaginary mode in the Zn(SO2)4 parent (GFN2 Hessian on a DFT geometry).
+
+| solvent, metal | letter | bare PCM | cluster-continuum | window |
+|---|---|---|---|---|
+| SO2, Zn | acetate | −216.5* | −156.1* | −50..−21 |
+| SO2, Zn | imidazole (F) | −121.3* | – | −50..−21 |
+| SO2, Zn | AcOH | −56.5* | – | −50..−21 |
+| H2S, Mg | HS- | −162.6 | −172.4 | −42..−18 |
+| H2S, Mg | MeS- (F) | −182.4 | −158.3 | −42..−18 |
+
+- **The SO2 cluster-continuum reference was wrong and is fixed.** GFN2 had fused (SO2)2 into an S2O2 ring (S–O 1.69 Å),
+  119 kJ/mol above two free SO2; the intact DFT pair is at +29. Both SO2 clusters were redone at DFT from three starts
+  each (one acetate start ended with a broken SO2 and is rejected). Acetate holds one SO2 per oxygen (S···O 2.15–2.19 Å).
+  Corrected acetate values: Zn −86.4 -> **−156.1**, Cu(I) +44.0 -> **−25.7**. Do not use the old ones. The H2S clusters are intact.
+- The remaining bare-vs-cluster gap (60 kJ/mol) is mostly real SO2–acetate binding. Referencing two separate SO2 at 23 M
+  instead of the pair gives about −172 (Zn) and −41 (Cu), so allow ~15 kJ/mol for the choice of cycle.
+- **Reading, SO2:** acetate on Zn is far too strong to release (still ~3x the window edge). Neutral AcOH on Zn sits just past the
+  strong edge, within error of it. On Cu(I), acetate (−26 to −41) and AcOH (−36) are both in the window but too
+  close to tell apart (ddG needed: 18). The Cu(I) complexes still have GFN2 geometries.
+- **Reading, H2S:** HS- on Mg is far beyond the window, like every anion there. Acetate stays the strongest Mg letter
+  (−243, GFN2 route) by ~70 kJ/mol. That comparison mixes geometry routes: DFT lowered the Mg(H2S)6 parent by 23 kJ/mol, so
+  allow ~20 kJ/mol across the row. The order survives it.
+- Reader speed (section 3): the HS-/acetate rows with Mg now exist, but their 1e53-yr times only restate that bare anions do
+  not let go at eps 9.3. SO2 gets no reader row (no S-type letter in its set).
 
 ## 3. Reader speed and error per solvent
 translation/processive.py is used with the solvent molarity in place of [NH3] and the water-exchange k_ex values

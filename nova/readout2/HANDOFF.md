@@ -75,6 +75,17 @@ Decisions (C10, with reasons):
   the six out_dft/K_SO2_*.json exist, `ANALYSIS_JSON=analysis_ws10.json python analyze2.py > analysis_ws10.txt`, then
   update RESULTS.md 2b and push. C5's Test 2(b) is NOT taken unless the coordinator says so.
 
+- 22 Dec 16:35 UTC DONE. The six K:SO2 jobs finished and all converged. analysis_ws10.txt/json regenerated; RESULTS.md 2b
+  updated and new 2c is the final write-up (this supersedes the RESUME lines above). No jobs are left in any queue here.
+  SUMMARY FOR THE NEW COORDINATOR:
+  1. readout2 69/69 and DFT re-opt 7/7 are done; no ligand loss at DFT (nothing LABILE).
+  2. Zn in SO2: acetate -156, AcOH -57, imidazole -121 (FORMAL). Mg in H2S: HS- -172, MeS- -158 (FORMAL). Anions are far too sticky.
+  3. The old SO2 cluster-continuum acetate values (Zn -86, Cu +44) were wrong (fused reference cluster); now -156 and -26.
+  4. VOID-untested: SO2 Ca, SO2 Mg, H2S Ca.
+  5. All 4 cores are free. C5's Test 2(b) was put off at the 15 Dec budget cut: should C10 take it now? (open question)
+  C0's 22 Dec notes (H2S link values down 12-13 kJ/mol; HF "fails" verdicts withdrawn; folding bill uses each solvent's own
+  mismatch) concern links and folding, not metal readout, so no number here changes.
+
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine
 1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
