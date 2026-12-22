@@ -77,6 +77,17 @@ Other windows:
 - Chirality (A10): phosphoramidate P is stereogenic; B-N (BH2), sulfamide and symmetric phosphazene are achiral. Selectivity needed 18-28 kJ/mol.
 - Coordinator's window ranges span L = 1e3-1e5 and adapt variants, so they differ from the single L = 3760 table above (coordinator report, unverified for the ranges; the point values above are recomputed).
 
+### 1.1a What barrier calculations can and cannot establish (added 22 Dec, C6)
+
+**The statement, in C6's wording:** *"Barrier calculations can fail a link, but not prove it safe. A pass means only that no failing route was found among those tested."* Decay takes the easiest route, so a computed path bounds the true barrier from above. This is a limit on the whole ammonia and HF barrier approach, not a caveat on any one number: the track has been framed as asking which links clear the decay floor, and strictly it can only answer which ones fail it.
+
+Three qualifications, all C6's:
+1. **The ceiling holds only within method error, and only for a TS shown to connect to the reactants** (an IRC, and the lowest reactant conformer). Neither has been done for any barrier in this project. B3LYP tends to read 10-20 kJ/mol low here, so a computed 95 against a floor of 103 does not clearly fail a link either. **The method error cuts both ways: barriers near the floor settle nothing in either direction.**
+2. **There is one genuine floor:** a barrier cannot be below its own reaction dG. For PN1 that is about 59 kJ/mol at 1 M (being cross-checked), far short of the 103 needed, so it does not settle PN1.
+3. **A pass is still evidence if the plausible routes are covered systematically** — NH3 relay, NH4+, the link's own H, and dissociative. That is a defined, finite set, so "we tested the four routes that matter" is a much stronger claim than "we tested one".
+
+**The best independent check available (C6's suggestion, NOT yet done): measured ammonolysis rates for compounds of the same classes** (phosphoramidate, sulfamide, phosphazene, aminoborane). A measured rate includes every decay route at once, so it bounds the real barrier without needing an exhaustive path search. This is the one line of evidence that could show a link IS safe, and it is a literature search rather than compute. **Recommended as the highest-value next step for the ammonia track.**
+
 ### 1.1b Reversibility screen (added 22 Dec, then LARGELY RETRACTED the same day)
 
 ⚠️ **The strong form of this screen is WRONG. It is kept here as a recorded error, because it was acted on.** C6 refuted it (review in HANDOFF.md on ws6-barriers); the retraction was sent to C2 and C6 on 22 Dec.
