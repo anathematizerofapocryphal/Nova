@@ -66,11 +66,16 @@ def place(syms, X, frags, pre, seed, nstart=12):
     return geo(best.x), float(best.fun)
 
 
+syms0 = lambda m, i: m.GetAtomWithIdx(i).GetSymbol()
+
+
 def soft_scan(name, wd, tries=6):
     """xTB restrained scan from reactant complex to product. Every bond that should not change is restrained too, and
     a start whose geometry stops being the intended molecules (H included) is rejected (22 Dec fix)."""
     nu, el, kind, sh = B.REACTIONS[name]
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
+    if kind.startswith("subst:") and rmol.GetAtomWithIdx(b).GetSymbol() == "C" and rmol.GetAtomWithIdx(b).GetDegree() == 4:
+        raise ValueError(f"{name}: 'subst:' moves the proton in the same step, which keeps the attacker off the back of a saturated carbon; use 'sn2:'")
     keep, allowed = bond_sets(rmol, pmol, form, brk)
     nuH = []
     if sh in (2, 3, 4) and not kind.startswith("sn2:"):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
@@ -78,8 +83,8 @@ def soft_scan(name, wd, tries=6):
     frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
     pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
     # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
-    line = [(a, brk[0][1], 4.33, 4.10)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
-    if line and sh:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
+    line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) == "C" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
+    if line and sh == 2:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
         o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
         pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
     else: pair = []
@@ -89,7 +94,13 @@ def soft_scan(name, wd, tries=6):
     open(os.path.join(wd, "lb.inp"), "w").write("$opt\n engine=lbfgs\n$end\n")
     B.xtb("f0.xyz --opt --input lb.inp --namespace f", wd)
     _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
-    hold = "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
+    far = ""
+    if name in B.APART:
+        q = Chem.MolFromSmarts(B.APART[name]); mp = {z.GetAtomMapNum(): z.GetIdx() for z in q.GetAtoms() if z.GetAtomMapNum()}
+        i, j = (rmol.GetSubstructMatches(q)[0][mp[k]] for k in (1, 2)); far = f" distance: {i+1}, {j+1}, 3.6\n"
+        open(os.path.join(wd, "f.inp"), "w").write("$constrain\n force constant=0.5\n" + far + "$end\n$opt\n engine=lbfgs\n$end\n")
+        B.xtb("f0.xyz --opt --input f.inp --namespace f", wd); _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
+    hold = far + "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
     def con(fn, pairs, fc):
         open(os.path.join(wd, fn), "w").write(f"$constrain\n force constant={fc}\n" + hold + "".join(
             f" distance: {i+1}, {j+1}, {d:.4f}\n" for i, j, d in pairs) + "$end\n$opt\n engine=lbfgs\n$end\n")
@@ -130,6 +141,13 @@ def soft_scan(name, wd, tries=6):
         k = int(np.argmax(scan)); bads = [i for i in range(k + 1) if errs[i]]
         if bads: why.append(f"try {t}: scan step {bads[0]} {errs[bads[0]][:3]}"); print(why[-1], flush=True); continue
         if k in (0, N): why.append(f"try {t}: no maximum inside the scan (step {k})"); print(why[-1], flush=True); continue
+        # Does the lowest mode of the guess lead to the reactants on one side? If not, the search would follow something else
+        # (amm_PN1_NH4, 22 Dec: a proton hopping between two N while the link stood still). Tested on 5 good guesses and that bad one.
+        sy, Xg, _ = B.read_xyz(os.path.join(wd, f"s{k}.xtbopt.xyz")); dh = downhill(name, sy, Xg, xtb_hess(sy, Xg, wd), wd)
+        if kind.startswith("sn2:"):
+            try: path_check(name, sy, Xg)      # attack angle: a frontside path also joins reactants to products, so the test above misses it
+            except RuntimeError as e: why.append(f"try {t}: {e}"); print(why[-1], flush=True); continue
+        if not dh["connects_reactant"]: why.append(f"try {t}: guess mode leads to {dh['dplus']} / {dh['dminus']}"); print(why[-1], flush=True); continue
         print(f"scan ok on try {t}: maximum at step {k}, {(scan[k] - scan[0]) * 627.5095:.1f} kcal/mol", flush=True)
         json.dump(dict(k=k, scan=scan), open(os.path.join(wd, "scan.json"), "w"))
         return syms, Xr, k, scan, (nu, el, sh)
@@ -144,7 +162,7 @@ def path_check(name, syms, X):
     d = float(np.linalg.norm(X[a] - X[b])); lim = 1.9 * (RCOV[syms[a]] + RCOV[syms[b]])
     if kind.startswith("sn2:"):
         i, j = brk[0]; u, v = X[a] - X[i], X[j] - X[i]; ang = float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
-        if ang < 140: raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
+        if ang < 155: raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
     if heavy or d > lim:
         raise RuntimeError(f"wrong reaction: attacking atom {d:.2f} A from its target (limit {lim:.2f}); {heavy}")
     return dict(attack_dist=round(d, 2), h_path="as intended" if not hyd else hyd,
@@ -405,6 +423,10 @@ def run(name):
                xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)),
                dft_imag=open(os.path.join(wd, "dft_nimag.txt")).read() if os.path.exists(os.path.join(wd, "dft_nimag.txt")) else None, sec=time.time() - t0,
                k_240K_per_s_at_1M=(1.380649e-23 * B.T / 6.62607015e-34) * math.exp(-dG / (B.R * B.T)))
+    if not res["valid"]:   # never store a point that is not a proven barrier under the barrier's name
+        res = {"NOT_A_BARRIER": "wrong number of imaginary modes, or the path does not start from the reactants",
+               "dG_of_this_point_kJ": res.pop("dG_act"), **{k: v for k, v in res.items() if k != "k_240K_per_s_at_1M"}}
+        json.dump(res, open(out, "w"), indent=1); return f"{name}: NOT A BARRIER, energy of this point {dG:.0f} kJ/mol"
     json.dump(res, open(out, "w"), indent=1)
     return f"{name}: dG_act = {dG:.0f} kJ/mol (1 M, 240 K) [{res['sec']:.0f}s]"
 
