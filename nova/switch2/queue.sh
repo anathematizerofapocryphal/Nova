@@ -6,7 +6,7 @@
 cd "$(dirname "$0")"; mkdir -p logs qclaim
 . /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited
-JOBS="IM2_MeNH2_shuttle PP3_MeNH2_shuttle SS1_MeSH_shuttle C1_MeNH2_CO2_amine IM4_MeNH2_shuttle PP4_MeNH2_shuttle C1_MeNH2_NH3_shuttle IM2_MeNH2_direct"
+JOBS="IM2_NH3_shuttle PP3_NH3_shuttle IM2_NH3_shuttle2 PP3_NH3_shuttle2 IM2_MeNH2_shuttle PP3_MeNH2_shuttle SS1_MeSH_shuttle C1_MeNH2_CO2_amine IM4_MeNH2_shuttle PP4_MeNH2_shuttle C1_MeNH2_NH3_shuttle IM2_MeNH2_direct"
 rm -rf qclaim/*; echo 0 > logs/failstreak
 wake() { echo "$(date -u +%d.%H:%M) $1" > ~/WAKE; }
 guard() { while sleep 300; do
