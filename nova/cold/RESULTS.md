@@ -133,3 +133,41 @@ Not covered: exposed letter bases on single strands are free bases too, at high 
 - Tying up base ends (protonation, coordination to stray acids or AlMe3) slows joining and exchange by the same factor, so the ratio survives. Joining only becomes too slow if almost every end is tied up.
 - It breaks if joining runs the other way round (strand base end onto a monomer's acid end), because then the two rates depend on different ends. It also breaks if a base that isn't part of the monomers is present.
 - **The more serious threat is a base sitting on the acid ends** (trace ammonia, water or ethers, or other monomers). Joining a capped acid end is itself an exchange, not a barrierless step. If the cap binds like the link's own base, the step costs dG_ex: 38.6 kJ/mol for Me3N-BMe3 against a joining limit of 23.8 at 77 K, and 60.3 for quinuclidine-BMe3 against 34.8 at 111 K. The first is over the limit by about the assumed error, the second by more. So the scheme needs bare acid ends, or a cap that comes off more easily than the link itself. None of this has been simulated for a real contaminant.
+
+## 4d. Can a pair fail as a link but still hold a fold? (22 Dec; contacts.py, summary_contacts.txt; answers main's section 9.1)
+
+**Yes on the best estimates, but not robustly, and the contact chemistry has to be kept apart from the link chemistry, which is hard.**
+
+**The bar.** For a 12-mer held by n contacts, I worked out what each contact must supply in two independent ways: (A) sharing out the 15-25 J/mol/K per residue bill in main 9.1, plus enough to be 99% folded; (B) loop closure with an effective concentration of 0.01-1 M, which uses no polypeptide number. For four contacts (8 of the 12 residues):
+
+| solvent | A, kJ/mol each | B, kJ/mol each | must let go within a year: at most |
+|---|---|---|---|
+| N2 77 K | 4.2-6.5 | 2.8-5.7 | 26 |
+| CH4 94 K | 5.1-7.9 | 3.4-7.0 | 32 |
+| CH4 111 K | 6.1-9.4 | 4.0-8.3 | 38 |
+
+With only two contacts, route A asks for about 8-13, 10-16 and 12-19.
+
+**There is a ceiling as well as a floor.** A chain finds its fold by trying contacts and dropping wrong ones. In these liquids a contact above ~26-38 kJ/mol takes over a year to let go, so the chain sets in whatever tangle forms first. That rules out most of the strong pairs as contacts. The exceptions are Al, Ga and BF3-ether pairs, which swap partners almost without a barrier (section 4), provided a spare base end is nearby.
+
+**What clears both limits** (strength inside a chain, kJ/mol, at 77 / 94 / 111 K):
+
+| contact | in-chain strength | note |
+|---|---|---|
+| MeCN-BF3 | 15 / 19 / 19 | weakest that passes |
+| Me2S-BMe3 | 17 / 18 / 18 | both halves can be put on a chain |
+| 2-picoline-BMe3 | 21 / 21 / 21 | same |
+| Me2S-BF3 | 21 / 23 / 24 | |
+| Et3N-BMe3 | 23 / 23 / 23 | same; rests on a +19 MP2 correction |
+| MeCN-BCl3 | 24 / 29 / 29 | just too slow to let go at 77 K |
+
+None of these is strong enough for the strict link window in any of the three solvents. Me2O-BMe3 (2-3) is too weak. Nothing I've computed lies between 3 and 15, so the exact lower limit is the calculated bar of about 4-9, not a measured pair.
+
+**Why this isn't robust.**
+- Section 2 leaves out the solvent contact lost when two groups press together. For links between separate molecules it nearly cancels (net -6 to +5 kJ/mol in xTB's hexane model), so section 2 stands. Inside a chain it doesn't, and each contact loses 7-17. The strengths above include that loss, but from hexane at 298 K, because no such model exists for liquid N2 or CH4. If the real loss is twice as big, Me2S-BMe3 falls to 5-6 kJ/mol, right at the bar, and a further 5 kJ/mol of method error removes it.
+- BF3 and BCl3 can't be attached to a chain; a real unit would be R-BF2 or R-BCl2, which isn't computed and is probably a weaker acid. **The same applies to the BF3 links in sections 2-4.** Only the BMe3 rows are fair stand-ins for a side group (R-BMe2).
+- Free monomers and other chains can make the same contacts. If they do, the chains clump instead of folding. Nothing here tests that.
+
+**The harder problem: contacts must ignore the links.** A link needs a stronger base or acid than a contact does, and a strong base is strong towards nearly every acid. So free monomer ends tend to cap the contact groups. Of the links in the strict windows at 77-111 K, only one set stays sorted with a wide margin: **Me2O-BF3 as the link with Me2S-BMe3 as the contact at 77 K** (39 kJ/mol against swapping partners). It works because BF3 prefers oxygen and BMe3 prefers sulfur. But Me2O-BF3 fails the free-base test in 4c, loose BF3 ends would compete evenly for the sulfur, and BF3 can't sit in a chain. Boron-amine and boron-phosphine links, the ones that survive 4c, have no such partner among the pairs computed: their free base ends would take the contact acid by 41 kJ/mol or more.
+
+**What I'd do with this.** The clean version is a backbone that isn't dative at all (container 5's apolar chains), with R-BMe2 and sulfide or hindered-pyridine side groups as the contacts. That removes the clash. It still needs a covalent joining step that runs in the cold, and a check of folding against clumping.
