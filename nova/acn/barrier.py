@@ -74,6 +74,7 @@ REACTIONS = {
     # acid route to PA1 in two steps: NH4+ protonates the bridging N first (a separate dG), then NH3 attacks P in line with it
     "amm_PA1H_SN2": ("N", "CP(=O)(OC)[NH2+]C", "sn2:[P:1][NH2+:2]C", 0),
     "amm_PA1H_SN2base": ("N", "CP(=O)(OC)[NH2+]C", "sn2:[P:1][NH2+:2]C", 1),
+    "amm_SA1H_SN2": ("N", "CNS(=O)(=O)[NH2+]C", "sn2:[S:1][NH2+:2]C", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
