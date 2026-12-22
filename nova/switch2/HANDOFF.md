@@ -45,3 +45,10 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
   - tsrun.py now requires all intended bonds in the scan's reactant and product before DFT starts. The other 5 jobs pass (seed 3).
   - Caveat: IM2 fails that product check (N-S 2.60 A in the xTB product), and both IM2/PP3 guess Hessians had 8 and 11 imaginary modes.
     Before using either barrier, check one imaginary mode AND that the mode connects reactant and product.
+- **22 Dec 05:00, connectivity check** (main's conncheck.py plus my own check that includes H and the relay; geometries in use only):
+  - IM2, PP3, SS1: all spectator bonds intact, no extra contacts. conncheck's FAILs are the intended breaking S-N/P-N bond, and for PP3 "lost N2-C11",
+    which is a clash contact between two separate molecules in r0.xyz, not a bond (r0 is not a clean reference; use the RDKit bond list).
+  - PP3: its ts_guess equals step 8 of a path with sound reactant and product. xTB reruns are not reproducible (a later rerun gave a wrong product).
+  - IM2: none of 8 seeds gives the intended product in xTB (N-S stays ~2.6 A). The DFT geometry is intact (N-S 2.02, S-N 2.28 A), so it keeps running,
+    but its barrier counts only if the converged TS has one imaginary mode and relaxing along it, both ways, gives the reactant and MeNHSO2NHMe + imidazole.
+    Same test for PP3, SS1 and the rest before anything goes into RESULTS.md.
