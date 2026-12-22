@@ -400,7 +400,7 @@ def run(name):
     t0 = time.time()
     B.CHARGE = total_charge(name)
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
-    ion = B.REACTIONS[name][2].startswith(("sn2:", "elim:", "e2:", "h2:", "cyc:", "ret:"))   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
+    ion = B.REACTIONS[name][2].startswith(("sn2:", "elim:", "e2:", "h2:", "cyc:", "ret:", "frag:"))   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
     B.SOLV = " --alpb acetonitrile" if ion else ""
     Gsep = separated_G(name)           # first, so that missing energies stop the job now and not after days
     tsx = os.path.join(wd, "ts_dft.xyz")

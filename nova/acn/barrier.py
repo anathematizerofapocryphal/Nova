@@ -85,6 +85,8 @@ REACTIONS = {
     "SAchain_self": (None, "CS(=O)(=O)NCNS(=O)(=O)C", "ret:[O:3]=S[NH:2][CH2:1][NH:4]S", 0),   # same idea, S=O takes the proton
     # calibration: same six-ring split in the N-acyloxymethyl amide family, whose half-lives in water ARE measured (Bundgaard & Rasmussen 1991)
     "cal_acyloxy_self": (None, "CC(=O)OCNC(C)=O", "ret:[O:3]=C(C)[O:2][CH2:1][NH:4]C", 0),
+    # base route of the SA1 chain, second step: the chain that has lost an N-H proton throws out the other sulfonamide
+    "SAchain_anion": (None, "CS(=O)(=O)[N-]CNS(=O)(=O)C", "frag:[N-:4][CH2:1][NH:2]S", 0),
     # possible fix for PA: two carbons between O and N, so the attacked carbon has no N on it
     "amm_PAC2_SN2": ("N", "CP(C)(=O)OCCNP(C)(C)=O", "sn2:[CH2:1]([CH2])[O:2]P", 0),
     # the fix's own weak point: its N curls round and pushes the O off (three-ring), no NH3 needed
@@ -138,6 +140,10 @@ def build(nu, el, kind, shuttle):
         rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[4:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}
         m = rmol.GetSubstructMatches(patt)[0]; X, L_, D_ = m[mp[1]], m[mp[2]], m[mp[3]]; pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.AddBond(D_, X, Chem.BondType.SINGLE)
         return rmol, pr.GetMol(), (D_, X), [(D_, X, 1.50)], [(X, L_)]
+    if kind.startswith("frag:"):    # one molecule: X (:1)-L (:2) breaks, N (:4) makes a double bond to X; no H moves
+        rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[5:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}
+        m = rmol.GetSubstructMatches(patt)[0]; X, L_, N_ = (m[mp[k]] for k in (1, 2, 4)); pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_)
+        return rmol, pr.GetMol(), (N_, X), [(N_, X, 1.28)], [(X, L_)]
     if kind.startswith("ret:"):     # one molecule, six-ring: acceptor O (:3) takes H from N (:4), C (:1)-O (:2) breaks, C=N forms
         rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[4:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}
         m = rmol.GetSubstructMatches(patt)[0]; X, L_, D_, N_ = (m[mp[k]] for k in (1, 2, 3, 4)); H_ = next(q.GetIdx() for q in rmol.GetAtomWithIdx(N_).GetNeighbors() if q.GetSymbol() == "H")
