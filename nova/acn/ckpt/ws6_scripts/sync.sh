@@ -1,4 +1,5 @@
 #!/bin/bash
+exec 9>/tmp/claude-0/s/960124325837/scratchpad/sync.lock; flock -w 50 9   # one sync at a time
 # Copy small checkpoint files from work_tsopt into nova/acn/ckpt, then commit and push ws6-barriers.
 set -e
 R=/home/user/Nova; A=$R/nova/acn
