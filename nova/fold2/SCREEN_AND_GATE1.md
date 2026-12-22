@@ -59,3 +59,10 @@ Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 
 - The coordinator withdrew two of its rule-outs (burial at 240 K; aggregation always wins). This screen never used them: it takes each
   group's own volume and each solvent's own mismatch, and section 3 already argued against both. The ranking is unchanged.
 - No candidate is ruled out by this screen. It only sets the order: aminoborane, then mixPA_BN_one / phosphoramidate, then thiazyl_phos.
+
+## 6. Hold on aminoborane (coordinator, 22 Dec 15:01)
+- Its -[NHR-BH2]- backbone is C6's BN2. The coordinator reports that the chain can split without any NH3 at about +5.2 kJ/mol (1 M), so a
+  dilute long chain would fall apart at equilibrium unless the splitting barrier is high. That barrier is not known yet.
+- So: NO boron parameters and no explicit-ammonia setup until C6's split_BN2 result is in. A stable fold is moot if the chain isn't stable.
+- If BN2 fails: mixPA_BN_one is mostly the same backbone, so it is in doubt too. Next would be phosphoramidate, then thiazyl_phos.
+- Gates 0-2 use mPE only and are not affected.
