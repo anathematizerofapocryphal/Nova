@@ -78,6 +78,8 @@ REACTIONS = {
     "amm_BN2_SN2_NH4": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 2),
     # NH4+ meets a B-H: H2 leaves and NH3 takes the hydride's place on that B (middle BH2, not the BH3 end, which a chain does not have)
     "BN2_H2_NH4": ("[NH4+]", "C[NH2+][BH2-][NH+](C)[BH3-]", "h2:[BH2-:1]", 0),
+    # base route: NH3 pulls the proton off the middle N while the neighbouring B-N bond opens (N=B forms, amine leaves)
+    "amm_BN2_E2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "e2:[NH2+:2](C)[BH2-:1][NH+:3](C)[BH3-]", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
@@ -127,6 +129,11 @@ def build(nu, el, kind, shuttle):
         h = [n.GetIdx() for n in rmol.GetAtomWithIdx(D_).GetNeighbors() if n.GetSymbol() == "H"][0]
         pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.RemoveBond(D_, h); pr.AddBond(h, L_, Chem.BondType.SINGLE)
         return rmol, pr.GetMol(), (h, L_), [(h, L_, 1.03)], [(D_, h), (X, L_)]
+    if kind.startswith("e2:"):      # Nu + H-N(:3)-X(:1)-L(:2) -> Nu-H(+) + N=X + L
+        a = Chem.AddHs(Chem.MolFromSmiles(nu)); b = Chem.AddHs(Chem.MolFromSmiles(el)); rmol = Chem.CombineMols(a, b); n0 = a.GetNumAtoms(); Chem.SanitizeMol(rmol)
+        patt = Chem.MolFromSmarts(kind[3:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}; m = b.GetSubstructMatches(patt)[0]; X, L_, D_ = (n0 + m[mp[i]] for i in (1, 2, 3))
+        h = [n.GetIdx() for n in rmol.GetAtomWithIdx(D_).GetNeighbors() if n.GetSymbol() == "H"][0]; pr = Chem.RWMol(rmol); pr.RemoveBond(D_, h); pr.RemoveBond(X, L_); pr.AddBond(0, h, Chem.BondType.SINGLE)
+        return rmol, pr.GetMol(), (0, h), [(0, h, 1.04)], [(D_, h), (X, L_)]
     if kind.startswith("h2:"):      # N-H(+) + H-B -> H2 + N-B
         a = Chem.AddHs(Chem.MolFromSmiles(nu)); b = Chem.AddHs(Chem.MolFromSmiles(el)); rmol = Chem.CombineMols(a, b); n0 = a.GetNumAtoms(); Chem.SanitizeMol(rmol)
         X = n0 + b.GetSubstructMatches(Chem.MolFromSmarts(kind[3:]))[0][0]; hy = lambda i: [n.GetIdx() for n in rmol.GetAtomWithIdx(i).GetNeighbors() if n.GetSymbol() == "H"][0]
