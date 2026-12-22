@@ -28,6 +28,19 @@ def G(d, name):
     return j["G"], flag
 
 
+def GK(sv, L):
+    """(S)k and L-(S)k clusters. SO2: GFN2 fused (SO2)2 into an S2O2 ring, so use the DFT re-opts (lowest G of 3 starts)."""
+    if sv != "SO2": return G(os.path.join(HERE, "out"), f"K:{sv}:{L}")
+    c = []
+    for i in range(3):
+        n = f"K:{sv}:{L}:s{i}"; g = G(os.path.join(HERE, "out_dft"), n)
+        if not isinstance(g, tuple): continue
+        j = json.load(open(os.path.join(HERE, "out_dft", n.replace(":", "_") + ".json"))); X = np.array(j["X"]); y = j["syms"]
+        if all(sum(1 for k, b in enumerate(y) if b == "O" and np.linalg.norm(X[k] - X[q]) < 1.7) == 2
+               for q, a in enumerate(y) if a == "S"): c.append(g)       # every SO2 must still be SO2
+    return min(c) if c else None
+
+
 def out(*a): print(*a, flush=True)
 res = {}
 # ---- 1. redox switch in NH3
@@ -87,7 +100,7 @@ for sv, (eps, T, cS) in SOLV.items():
     RT = R_ * T; corr = RT * np.log(0.08206 * T) + RT * np.log(cS / K)   # (S)k: 1 atm->1 M and [S]/k
     out(f"\n## 2. {sv}  (eps {eps}, {T:.0f} K)   dG(S -> letter), kJ/mol; anions: bare PCM / cluster-continuum (k={K})")
     out(f"{'M':4s} " + " ".join(f"{l:>14s}" for l in LETTERS) + "   best  ddG(2nd)")
-    gS = G(D2, f"L:{sv}:{sv}"); gK0 = G(D2, f"K:{sv}:-")
+    gS = G(D2, f"L:{sv}:{sv}"); gK0 = GK(sv, "-")
     for M in METALS:
         gP = G(D2, f"C:{sv}:{M}:S"); row = []; vals = {}
         for L in LETTERS:
@@ -99,7 +112,7 @@ for sv, (eps, T, cS) in SOLV.items():
             bare = gC[0] + gS[0] - gP[0] - gL[0]; fl = ("*" if (gC[1] or gP[1]) else "") + ("F" if (sv, L) in FORMAL else "")
             cc = None
             if L in ANIONS:
-                gK = G(D2, f"K:{sv}:{L}")
+                gK = GK(sv, L)
                 if gK and gK0: cc = gC[0] + gS[0] + gK0[0] + corr - gK[0] - gP[0]
             v = cc if cc is not None else bare; vals[L] = v
             row.append(f"{bare:6.1f}/{cc:6.1f}{fl}".rjust(14) if cc is not None else f"{bare:6.1f}{fl}".rjust(14))
@@ -117,10 +130,10 @@ for sv, (eps, T, cS) in SOLV.items():
 # DFT parent (same M06-2X/SVP+PCM geometry route); free S, L and the (S)k / L-(S)k clusters keep GFN2 geometries.
 DD = os.path.join(HERE, "out_dft"); dft_rows = {}
 out("\n## 2c. DFT re-opt (M06-2X/def2-SVP+PCM geometry, GFN2 RRHO at that geometry, same TZVP+PCM single point)")
-out("complex and parent both DFT-optimised; free molecules/clusters from readout2 (GFN2 geometry). kJ/mol, bare / cluster-continuum")
+out("complex and parent both DFT-optimised; free molecules and H2S clusters from readout2 (GFN2 geometry), SO2 clusters DFT. kJ/mol, bare / cluster-continuum")
 for sv, M in (("SO2", "Zn"), ("H2S", "Mg")):
     eps, T, cS = SOLV[sv]; RT = R_ * T; corr = RT * np.log(0.08206 * T) + RT * np.log(cS / K)
-    gP, gP0 = G(DD, f"C:{sv}:{M}:S"), G(D2, f"C:{sv}:{M}:S"); gS = G(D2, f"L:{sv}:{sv}"); gK0 = G(D2, f"K:{sv}:-")
+    gP, gP0 = G(DD, f"C:{sv}:{M}:S"), G(D2, f"C:{sv}:{M}:S"); gS = G(D2, f"L:{sv}:{sv}"); gK0 = GK(sv, "-")
     if not isinstance(gP, tuple): out(f"{sv:4s} {M:3s} parent: {gP or 'pending'}"); continue
     off = f"{gP[0] - gP0[0]:+.1f}" if isinstance(gP0, tuple) else str(gP0)
     out(f"{sv:4s} {M:3s} parent DFT{' *' if gP[1] else ''}; G(DFT parent) - G(GFN2 parent) = {off} kJ/mol")
@@ -129,7 +142,7 @@ for sv, M in (("SO2", "Zn"), ("H2S", "Mg")):
         if not isinstance(gC, tuple): out(f"     {L:10s} {gC or 'pending'}"); continue
         bare = gC[0] + gS[0] - gP[0] - gL[0]; cc = None
         if L in ANIONS:
-            gK = G(D2, f"K:{sv}:{L}")
+            gK = GK(sv, L)
             if isinstance(gK, tuple) and isinstance(gK0, tuple): cc = gC[0] + gS[0] + gK0[0] + corr - gK[0] - gP[0]
         fl = ("*" if (gC[1] or gP[1]) else "") + ("F" if (sv, L) in FORMAL else "")
         v = cc if cc is not None else bare; dft_rows[f"{sv}|{M}|{L}"] = dict(bare=bare, cc=cc, flag=fl)

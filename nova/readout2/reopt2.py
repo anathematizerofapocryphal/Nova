@@ -18,10 +18,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out
 # k2 test) and H2S-Ca are dropped and reported as VOID-untested. The k2 start builder is kept in start() for later use.
 SO2 = [f"C:SO2:Zn:{L}" for L in ("S", "acetate", "imidazole", "AcOH")]
 H2S = ["C:H2S:Mg:S", "C:H2S:Mg:HS-", "C:H2S:Mg:MeS-"]
+# C10 22 Dec: GFN2 fused K:SO2:- into an S2O2 ring (+119 kJ/mol vs 2 SO2), so the SO2 cluster-continuum numbers were wrong.
+# Both SO2 clusters are redone here from the 3 readout2 start geometries (:s0-:s2); analyze2 takes the lowest G.
+KSO2 = [f"K:SO2:{L}:s{i}" for L in ("-", "acetate") for i in range(3)]
 
 
 def start(name):
     p = name.split(":"); base = ":".join(p[:4])
+    if p[0] == "K":
+        i = int(p[3][1:]); S, Xs, q, upe, solv = r2.geom(":".join(p[:3])); return S[i], np.array(Xs[i], float), q, upe, solv
     S, Xs, q, upe, solv = r2.geom(base); s, X = S[0], np.array(Xs[0], float)
     if len(p) > 4 and p[4] == "k2":                       # ligand 0 (atoms 1-3: O,S,O) turned to chelate kappa2-O,O
         O1, Sx, O2 = X[1].copy(), X[2].copy(), X[3].copy(); m = (O1 + O2) / 2
@@ -92,11 +97,11 @@ def job(name):
         m = re.search(r"# imaginary freq\.\s+(\d+)", o)
         json.dump([G, int(m.group(1)) if m else 0], open(hf, "w"))
     G, nimag = json.load(open(hf))
-    lig = name.split(":")[3]; bound = None
-    if lig != "S":
+    lig = name.split(":")[3]; bound = None; isK = name.startswith("K:")
+    if lig != "S" and not isK:
         d = R.LIGANDS[lig][1]; bound = float(np.linalg.norm(X[1 + d] - X[0]))
     rr = np.linalg.norm(X[1:] - X[0], axis=1)
-    cn_now = int(sum((rr < 2.9) & np.array([a not in ("H", "C") for a in s[1:]])))
+    cn_now = None if isK else int(sum((rr < 2.9) & np.array([a not in ("H", "C") for a in s[1:]])))
     e = R.dft(s, X, q, upe, wd)
     Gr = G if G is not None else float("nan")
     json.dump(dict(name=name, method="DFT-opt M06-2X/SVP+PCM", solvent=solv, T=T, eps=eps, charge=q, upe=upe,
@@ -112,7 +117,7 @@ def size(name):
 
 
 if __name__ == "__main__":
-    J = sys.argv[1:] or sorted(SO2 + H2S, key=size)          # smallest first
+    J = sys.argv[1:] or sorted(SO2 + H2S + KSO2, key=size)          # smallest first
     for j in J:
         if os.path.exists(os.path.join(OUT, j.replace(":", "_") + ".json")): continue
         cl = os.path.join(OUT, "claim_" + j.replace(":", "_"))

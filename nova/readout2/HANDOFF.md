@@ -53,22 +53,27 @@ Decisions (C10, with reasons):
   run_reopt2.sh now takes OMP, default 1) and restarted the pusher loop. The dead claim was taken over as designed.
 - analyze2.py section 2c: each DFT complex is paired with its DFT parent. Free S, free L and the clusters keep their
   readout2 GFN2 geometries; all species get the same TZVP+PCM single point. DFT values fill only the GFN2-VOID cells
-  that section 3 reads, so no cell mixes a DFT complex with a GFN2 parent. Across a row they do mix: in H2S/Mg the
-  DFT parent is 23.4 kJ/mol below the GFN2 parent, so the HS-/MeS- values sit ~23 kJ/mol less negative than
-  acetate/imidazole on the same row. That is noted, not corrected. The output JSON goes to analysis_ws10.json via
+  that section 3 reads, so no cell mixes a DFT complex with a GFN2 parent. Across a row they do mix routes: in H2S/Mg the
+  DFT parent is 23.4 kJ/mol below the GFN2 parent. (Corrected 22 Dec: this is the size of the GFN2 geometry error in one
+  species, NOT a 23 kJ/mol shift of HS-/MeS- against the rest of the row. Each dG is complex minus its own parent, so
+  the error partly cancels; how much is unknown without DFT complexes. Treat it as ~20 kJ/mol row uncertainty.)
+  The output JSON goes to analysis_ws10.json via
   ANALYSIS_JSON, so C3's analysis.json is untouched. The SO2/Zn parent has one imaginary mode in the GFN2 Hessian at
   the DFT geometry (method mismatch); its rows carry *.
 
 - 22:23 UTC PAUSED on coordinator's budget cut (user-approved). C5's Test 2(b) is NOT taken. The last DFT job
   (C:H2S:Mg:MeS-) finished just before the pause: 7/7 done, analysis_ws10.txt/json regenerated and pushed. No workers
   or Claude keep-awake are running.
-  RESUME (after Sun 20 Dec 12:00 UTC, when messaged):
-  1. If a fresh machine: clone, `git checkout ws10-readout-b && bash setup.sh` (scratch path /tmp/claude-0/s/494505667444).
-     No checkpoints are needed any more; all 7 results are in out_dft/*.json.
-  2. Update RESULTS.md section 2b with the section 2c numbers in analysis_ws10.txt (SO2/Zn and H2S/Mg rows; SO2 Ca/Mg
-     and H2S Ca stay VOID-untested; note the 23 kJ/mol DFT-vs-GFN2 parent offset in H2S/Mg and the 130 kJ/mol
-     bare-vs-cluster gap for SO2 acetate). Push, then send the coordinator one <=5-line message.
-  3. Do not offer cores to C5 unless the coordinator says so.
+- 22 Dec ~15:00 UTC RESUMED (user's request; the weekly limit has reset). Checks made before writing up:
+  all 7 opts did converge ("Converged!" in each log; opt_conv is just not recorded) and every SO2 ligand is intact.
+  The GFN2 reference cluster K:SO2:- is not (SO2)2 but a fused S2O2 ring, ~119 kJ/mol above 2 SO2. That caused most of
+  the 130 kJ/mol bare-vs-cluster gap for acetate in SO2 (Zn and Cu). Both SO2 clusters are being redone at DFT from the
+  3 readout2 starts: jobs K:SO2:{-,acetate}:s0-s2 in queue_reopt2.txt (small, 6 and 13 atoms). analyze2.GK() takes the
+  lowest intact one. H2S clusters were checked and are intact. Note: scf_opt pins PySCF to 1 thread, so OMP=4 only
+  speeds up the single point.
+  RESUME if interrupted: `bash nova/readout2/run_reopt2.sh`, `setsid nohup bash nova/readout2/push_ws10.sh loop &`; when
+  the six out_dft/K_SO2_*.json exist, `ANALYSIS_JSON=analysis_ws10.json python analyze2.py > analysis_ws10.txt`, then
+  update RESULTS.md 2b and push. C5's Test 2(b) is NOT taken unless the coordinator says so.
 
 # (C3's original handoff below: still valid for the NH3 queue on ws3-readout)
 # WS3 handoff: how to resume on a fresh machine
