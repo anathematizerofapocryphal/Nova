@@ -63,3 +63,21 @@ Review of the screen. The algebra is right, but it holds only if ligation and de
 5. Separate: translation/NOTES.md gives BN0 as -21 in neat NH3. NH3 is a PRODUCT there, so the correction is +7.1, giving -7.0. (BN0 loading is still downhill.)
 What stands: if the same (or no) catalysis acts on both directions, PA1/SA1/BN2 condensation fails and PN1 passes. PN1 first is a good call either way.
 - 04:43Z: the coordinator retracted the 1.1b rule-outs (main a554af00). PA1_NH4 is unpaused and now runs beside PN1_shuttle, BN2_shuttle and linkchem2. PN1_NH4 is next, once PA1_NH4 or BN2_shuttle finishes (memory).
+
+## 22 Dec 04:55Z: third ts_opt.py bug (guess geometries), checked and fixed
+soft_scan never checked that the molecules stayed intact, and embed() could place fragments on top of each other. All-atom check (ckpt/ws6_scripts/hcheck.py, H included):
+
+| job | verdict |
+|---|---|
+| amm_PA1_shuttle (200) | PASS: intended molecule and intended H path |
+| amm_SA1 (252) | right molecule and S-N cleavage, but the H comes from the sulfamide's own N-H. Renamed ts/amm_SA1_ownH.json, upper bound only. The relay path (amm_SA1_shuttle) is requeued. |
+| amm_PN1_shuttle | INVALID start: NH3 embedded on top of a methyl, P-N chain rearranged. Rerunning. |
+| amm_BN2_shuttle | INVALID: attacking N 3.9 A from B. Requeued. |
+| NH3+cyanamide_NH4 | INVALID: complex came apart. Requeued. |
+| amm_PA1_NH4 | right molecule; the acid H goes via P=O. Still running. |
+| older network barriers (8 files without dft_imag) | UNVERIFIABLE: no geometry and no final mode count saved |
+
+Fix: clash-free placement; all unchanged bonds restrained; any wrong geometry rejected in the scan and again after the TS search (path_check, stored as "path" in the JSON). Bad runs are in work_tsopt_bad/ (not in git).
+Acid (NH4+) jobs were also set up wrongly: NH4+ was made to accept a proton while donating one, which only swaps protons with NH3. Now it only donates to the leaving N.
+amm_SA1_NH4: xTB finds no maximum on the scan (energy rises to the end), so it will fail and be skipped; it needs a different guess.
+Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kcal/mol (gas-phase xTB, no solvent), against 88 for PN1 with the NH3 relay. PN1 may be weak to acid, so PN1_NH4 matters as much as PN1_shuttle.
