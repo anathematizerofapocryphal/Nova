@@ -87,6 +87,8 @@ REACTIONS = {
     "cal_acyloxy_self": (None, "CC(=O)OCNC(C)=O", "ret:[O:3]=C(C)[O:2][CH2:1][NH:4]C", 0),
     # base route of the SA1 chain, second step: the chain that has lost an N-H proton throws out the other sulfonamide
     "SAchain_anion": (None, "CS(=O)(=O)[N-]CNS(=O)(=O)C", "frag:[N-:4][CH2:1][NH:2]S", 0),
+    # BN2 base route on a 3-unit chain: a mid-chain N that has lost its proton pushes out the next unit (a real cut)
+    "BN3_anion": (None, "C[NH2+][BH2-][N](C)[BH2-][NH+](C)[BH3-]", "frag:[N;X3;+0:4][BH2-:1][NH+:2](C)[BH3-]", 0),
     # possible fix for PA: two carbons between O and N, so the attacked carbon has no N on it
     "amm_PAC2_SN2": ("N", "CP(C)(=O)OCCNP(C)(C)=O", "sn2:[CH2:1]([CH2])[O:2]P", 0),
     # the fix's own weak point: its N curls round and pushes the O off (three-ring), no NH3 needed
