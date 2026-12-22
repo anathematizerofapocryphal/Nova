@@ -78,6 +78,8 @@ REACTIONS = {
     "amm_BN2_SN2_NH4": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 2),
     # NH4+ meets a B-H: H2 leaves and NH3 takes the hydride's place on that B (middle BH2, not the BH3 end, which a chain does not have)
     "BN2_H2_NH4": ("[NH4+]", "C[NH2+][BH2-][NH+](C)[BH3-]", "h2:[BH2-:1]", 0),
+    # real sulfamide chain is N-S(O2)-N-CH(R)-N: the carbon sits between two N, which the small SA1 model leaves out
+    "amm_SAchain_SN2": ("N", "CS(=O)(=O)NCNS(=O)(=O)C", "sn2:[CH2:1]([NH])[NH:2]S", 0),
     # base route: NH3 pulls the proton off the middle N while the neighbouring B-N bond opens (N=B forms, amine leaves)
     "amm_BN2_E2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "e2:[NH2+:2](C)[BH2-:1][NH+:3](C)[BH3-]", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
