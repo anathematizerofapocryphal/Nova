@@ -5,7 +5,7 @@
 S=/tmp/claude-0/s/960124325837/scratchpad; A=/home/user/nova/acn; Q=$S/q; mkdir -p $Q
 . /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate
 export OMP_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited
-JOBS="amm_PN1_shuttle amm_PN1_NH4 amm_BN2_shuttle amm_PA1_NH4 amm_SA1_NH4 amm_BN2_NH4
+JOBS="amm_PN1_shuttle amm_PA1_NH4 amm_PN1_NH4 amm_BN2_shuttle amm_SA1_NH4 amm_BN2_NH4
  NH3+cyanamide_NH4 NH3+cyanoacetylene_NH4 formamidine+HCN_NH4 NH3+HCN_formamidinium NH3+cyanamide_guanidinium
  NH3+cyanamide_amidine formamidine+cyanoacetylene_shuttle NH3+HCN NH3+cyanamide NH3+cyanoacetylene formamidine+HCN"
 CAP=13000; MAXJ=4; last_sync=0; consec=0
@@ -13,7 +13,7 @@ log() { echo "$(date -u +%FT%TZ) $*" >> $S/events.log; }
 wake() { [ -f ~/WAKE ] || { echo "$*" > ~/WAKE; log "WAKE $*"; }; }
 key() { echo "$1" | tr '+' 'p'; }
 pid_of() { pgrep -f "ts_opt.py $(echo "$1" | sed 's/+/\\+/g')\$" | head -1; }
-default_est() { case $1 in *PN1*) echo 4700;; amm_*) echo 3500;; *) echo 2500;; esac; }
+default_est() { case $1 in *PN1*) echo 4700;; amm_*) echo 3200;; *) echo 2500;; esac; }
 declare -A running started
 while true; do
   date +%s > $S/heartbeat
@@ -38,7 +38,7 @@ while true; do
       $S/sync.sh >> $S/sync.log 2>&1; last_sync=$(date +%s)
     fi
   done
-  pgrep -f linkchem2.py >/dev/null && { used=$((used+3500)); nrun=$((nrun+1)); }   # PN1 thermochemistry cross-check
+  pgrep -f linkchem2.py >/dev/null && { used=$((used+2100)); nrun=$((nrun+1)); }   # PN1 thermochemistry cross-check
   pending=0
   for n in $JOBS; do
     k=$(key "$n")
