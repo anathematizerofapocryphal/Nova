@@ -1112,6 +1112,20 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ---
 
+## 8.9 AUDIT OF EVERY STORED dG_act (C6 audited, C0 ruled, 22 Dec)
+
+C6 went through every stored dG_act in `nova/acn/ts`. **PN1_NH4 never wrote one**, so nothing had to be retracted there. C6 relabelled one of its own withdrawn files, NH3+cyanamide_NH4.unconverged1 (6), as NOT_A_BARRIER. **Two are checked and valid: PA1_shuttle (200) and SA1_ownH (252)** - both still upper bounds, and SA1_ownH is the internal-H route rather than the relay.
+
+Nine older network files carry a dG_act that nobody has checked for the right molecule or the right motion, and no geometries survive. C6 did not make them and left the ruling to the coordinator. **Ruling:**
+
+**WITHDRAWN, relabel NOT_A_BARRIER (2):**
+- **NH3+HCN_NH4 (176)** - built with the acid setup now known to be broken (the NH4+ was set up to accept a proton while donating one, so it merely swapped protons with NH3). This is not unverified, it is a known-wrong setup, which is a stronger objection.
+- **NH3+HCN_amidine.unconverged1 (139)** - unconverged by its own filename. An unconverged search is not a barrier.
+
+**UNVERIFIED, retained with that label, NOT withdrawn (7):** NH3+HCN_shuttle 129, NH3+cyanamide_shuttle 132, NH3+HCN_amidine 137, formamidine+HCN_shuttle 139, formamidine+cyanamide_shuttle 148, aminoacrylonitrile_imine+NH3_shuttle 151, NH3+cyanoacetylene_shuttle 169. They may well be right; we simply cannot check them, and withdrawing a number on suspicion would overstate what we know in the opposite direction from the errors made earlier today.
+
+⚠️ **What this does to the autocatalysis claim.** "No autocatalysis by the core product" rested on comparing 137 (amidine relay) against 129 (solvent NH3). Both are in the unverified seven, and **an 8 kJ/mol difference between two unverified numbers is inside their uncertainty even before the verification problem is counted.** So that comparison was never sound on its own terms, independently of whether the geometries were ever right. The claim stays unsupported.
+
 ## 9. Known-bad data and failed simulations
 
 > **16 Dec update (coordinator, C8 ws8-fold-b).** The folding screen is now a method failure, not just a sampling bug. (a) A built mPE helix lies up to 59 kJ/mol BELOW the lowest of 205 MTD minima (~1.8 ns), so GFN-FF/ALPB does favour the fold and the 450 ps search simply never reaches it. (b) The built-fold workaround does not converge: 19 valid mPE helices span 153 kJ/mol in G (SD 36), and after a restrained side-chain search 4 helices still span 43 kJ/mol in E and 76 in G, against a 10-20 kJ/mol signal. One apparent minimum had 3 imaginary modes (-1440 cm-1). (c) No earlier G(RRHO) was checked for imaginary frequencies, so every fold8/rrho8 G is suspect. ⚠️ INVALID: all folding verdicts, the L=12 re-screen and the built-fold scores. **Diagnostic complete (C8 gdiag8, ws8-fold-b 105f2d4): NOT salvageable.** All 8 structures re-optimised vtight, 0 imaginary modes. Helix minus best MTD minimum, kJ/mol (helix-set spread in brackets): GFN-FF -55 (48), GFN2 -42 (52), GFN-FF+mRRHO100 -29 (51), GFN2+mRRHO100 -18 (48). A helix wins on every measure, so "a fold is favoured" survives; but the spread stays ~50 kJ/mol whatever the energy method or low-mode cutoff (mRRHO at 100 cm-1 only shifts all values by ~25), and GFN-FF and GFN2 disagree on which helix is lowest. **So: whether a fold is favoured = probably yes; whether the SEQUENCE controls the fold = unanswerable at this level of theory.** C8's recommendation for a restart: population-based enhanced-sampling MD (REMD/REST2) in explicit solvent, with the potential validated on the mPE control first; the nova backbones would need fitted parameters or a validated ML potential. Aminoborane never scored; screen not restarted.
