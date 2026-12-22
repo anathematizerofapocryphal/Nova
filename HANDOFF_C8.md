@@ -252,3 +252,4 @@ principle" for the backbone, not a prediction for a nova solvent.
   gate1/build.py (output in SCRATCH/g1), gate1/{em,nvt,md}.mdp. Do not start gate 1 before (c) is final.
 - 22 Dec 19:13: GATE 0 PASSED (PLAN_MD.md results log). GATE 1 RUNNING: `bash gate1/run1.sh SCRATCH >> gate1/run1.log` from nova/fold2. After a container
   reset: rebuild tools (PLAN_MD.md Setup), run gate1/restore.sh SCRATCH (pulls branch ws8-ckpt), rerun run1.sh. No rebuild of the systems needed.
+- 22 Dec 19:55: off-machine restore TESTED: restore.sh pulled ws8-ckpt into an empty folder and acn_1 resumed from its checkpoint (0.74 -> 0.77 ns). A reset costs at most ~25 min of MD plus tool reinstall.
