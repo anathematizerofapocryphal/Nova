@@ -40,3 +40,25 @@ Everything is GFN-FF + ALPB acetonitrile at 298 K: a stand-in for the nova solve
    have no known fold, so "folded" must be defined first. Without that, only contact-map populations can be compared
    between sequences. Settle this at the gate.
 All steps fit 4 cores; only step 6 is long.
+
+## Revision 1 (22 Dec, 04:10; agreed with the coordinator except where marked "proposal")
+- Coordinator's reading: because the ~50 kJ/mol spread is in the bare energies too, step 1 is a real test of the potential.
+- Nova question changed. No reference fold is chosen. A sequence passes only if (a) it has a compact basin separated from
+  the extended state (coordinate: Rg), (b) that basin is structurally narrow (pairwise RMSD spread, cluster count at a
+  fixed cutoff), and (c) the narrowness depends on the sequence. Compact but broad = molten globule, a real negative.
+- Rg is used for mPE as well, next to d6. Rg alone does not identify the helix: helices 8.4-10.1 A, unfolded minima 8.4-19.0 A.
+- Rg can be biased exactly in this xtb (rgtest8.py): restraints with target 0 on all 66 ring pairs equal k*N^2*Rg^2
+  of the 12 ring atoms, and xtb's restraint energy is k*(r-r0)^2 to all printed digits (2 structures, targets 0 and 10 A).
+  This Rg is over ring atoms only, not the mass-weighted all-atom Rg in cv8.py.
+- Negative control. Scrambled mPE does not exist: mPE is 12 identical units, and it is also an all-identical chain that does
+  fold. So neither suggested control works for mPE. Proposal, both through the identical protocol:
+  1. A mixed meta/para-linked isomer of the same chain (same formula, regular helix blocked). Sets the scale for
+     "broad". No experimental data known to me for it.
+  2. mPE in ALPB chloroform, where a closely related mPE is unfolded in experiment (PMC122720). Tests the potential.
+  Scrambling still works for the nova sequences, which have mixed letters.
+- WARNING on control 2: single points at the acetonitrile geometries (helix8_s5 vs MTD minimum mtd_0) put the helix 40.5 kJ/mol
+  lower in acetonitrile but 102.5 lower in chloroform. Experiment goes the other way. One pair, no relaxation, no
+  entropy, so not a verdict, but it suggests GFN-FF/ALPB may have the solvent trend backwards. If the sampled free energies
+  confirm it, no solvent-dependent fold claim from this model can be trusted.
+- mPE is achiral, so both helix hands count as the same fold when measuring narrowness.
+- Step 6 is capped: after the mPE gate, propose one solvent and 2-3 sequences plus a scrambled control.
