@@ -69,6 +69,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | silane:SiMe3:L4 | 30 | 0 / 56 | 11.1 | 0.45 | low |
 | silane:TFP:L4 | 36 | 21 / 32 | 18.8 | 0.52 | low |
 | silane:nPe:L4 | 31 | 0 / 28 | 11.3 | 0.50 | low |
+| silane:SiMe3:L2 | 11 | 0 / 65 | 10.3 | 0.32 BURIED | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
@@ -81,6 +82,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:TFP:L2.5 | 18 | 26 / 34 | 16.3 | - | med |
 | carbosilane:TFP:L3.0 | 23 | 24 / 34 | 16.9 | - | low |
 | carbosilane:TFP:L3.5 | 27 | 22 / 34 | 17.6 | - | low |
+| silane:SiMe3:L2.5 | 16 | 0 / 63 | 10.5 | - | med |
+| silane:SiMe3:L3.0 | 20 | 0 / 60 | 10.7 | - | low |
+| silane:SiMe3:L3.5 | 25 | 0 / 58 | 10.9 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -88,8 +92,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.068 (DFT-cal(4)) | 1.02 | 0.73 / 0.60 / 0.50 | -0.52 | fails | low, 0.0 | exposed |
-| 2 | carbosilane:SiMe3:L2 | 10 | 11.2 | 0.094 (DFT-cal(4)) | 1.39 | 0.71 / 0.59 / 0.50 | -0.89 | fails | med, -6.6 | BURIED |
-| 3 | carbosilane:SiMe3:L2.5 | 14 | 11.2 | 0.094 (DFT-cal(4)) | 1.40 | 0.71 / 0.59 / 0.50 | -0.90 | fails | med, -6.6 | interp |
+| 2 | silane:SiMe3:L3.0 | 20 | 10.7 | 0.094 (DFT-cal(4)) | 1.39 | 0.72 / 0.59 / 0.50 | -0.89 | fails | low, 0.0 | interp |
+| 3 | silane:SiMe3:L2.5 | 16 | 10.5 | 0.094 (DFT-cal(4)) | 1.39 | 0.72 / 0.59 / 0.50 | -0.89 | fails | med, -6.6 | interp |
 
 ### CH4 94K (delta 14.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
