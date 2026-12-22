@@ -66,6 +66,9 @@ def place(syms, X, frags, pre, seed, nstart=12):
     return geo(best.x), float(best.fun)
 
 
+syms0 = lambda m, i: m.GetAtomWithIdx(i).GetSymbol()
+
+
 def soft_scan(name, wd, tries=6):
     """xTB restrained scan from reactant complex to product. Every bond that should not change is restrained too, and
     a start whose geometry stops being the intended molecules (H included) is rejected (22 Dec fix)."""
@@ -78,8 +81,8 @@ def soft_scan(name, wd, tries=6):
     frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
     pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
     # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
-    line = [(a, brk[0][1], 4.33, 4.10)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
-    if line and sh:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
+    line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) == "C" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
+    if line and sh == 2:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
         o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
         pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
     else: pair = []
@@ -89,7 +92,13 @@ def soft_scan(name, wd, tries=6):
     open(os.path.join(wd, "lb.inp"), "w").write("$opt\n engine=lbfgs\n$end\n")
     B.xtb("f0.xyz --opt --input lb.inp --namespace f", wd)
     _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
-    hold = "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
+    far = ""
+    if name in B.APART:
+        q = Chem.MolFromSmarts(B.APART[name]); mp = {z.GetAtomMapNum(): z.GetIdx() for z in q.GetAtoms() if z.GetAtomMapNum()}
+        i, j = (rmol.GetSubstructMatches(q)[0][mp[k]] for k in (1, 2)); far = f" distance: {i+1}, {j+1}, 3.6\n"
+        open(os.path.join(wd, "f.inp"), "w").write("$constrain\n force constant=0.5\n" + far + "$end\n$opt\n engine=lbfgs\n$end\n")
+        B.xtb("f0.xyz --opt --input f.inp --namespace f", wd); _, Xf, _ = B.read_xyz(os.path.join(wd, "f.xtbopt.xyz"))
+    hold = far + "".join(f" distance: {i+1}, {j+1}, {np.linalg.norm(Xf[i] - Xf[j]):.4f}\n" for i, j in sorted(keep) + nuH)
     def con(fn, pairs, fc):
         open(os.path.join(wd, fn), "w").write(f"$constrain\n force constant={fc}\n" + hold + "".join(
             f" distance: {i+1}, {j+1}, {d:.4f}\n" for i, j, d in pairs) + "$end\n$opt\n engine=lbfgs\n$end\n")
@@ -130,6 +139,10 @@ def soft_scan(name, wd, tries=6):
         k = int(np.argmax(scan)); bads = [i for i in range(k + 1) if errs[i]]
         if bads: why.append(f"try {t}: scan step {bads[0]} {errs[bads[0]][:3]}"); print(why[-1], flush=True); continue
         if k in (0, N): why.append(f"try {t}: no maximum inside the scan (step {k})"); print(why[-1], flush=True); continue
+        # Does the lowest mode of the guess lead to the reactants on one side? If not, the search would follow something else
+        # (amm_PN1_NH4, 22 Dec: a proton hopping between two N while the link stood still). Tested on 5 good guesses and that bad one.
+        sy, Xg, _ = B.read_xyz(os.path.join(wd, f"s{k}.xtbopt.xyz")); dh = downhill(name, sy, Xg, xtb_hess(sy, Xg, wd), wd)
+        if not dh["connects_reactant"]: why.append(f"try {t}: guess mode leads to {dh['dplus']} / {dh['dminus']}"); print(why[-1], flush=True); continue
         print(f"scan ok on try {t}: maximum at step {k}, {(scan[k] - scan[0]) * 627.5095:.1f} kcal/mol", flush=True)
         json.dump(dict(k=k, scan=scan), open(os.path.join(wd, "scan.json"), "w"))
         return syms, Xr, k, scan, (nu, el, sh)
