@@ -481,8 +481,9 @@ produced a wrong verdict today.
 1. **Ask the user about the ammonolysis literature search** (§4.1). It is the only route to a *positive*
    safety result and it is cheap. I never got an answer and I think that is the biggest gap.
 2. **Check whether C6's `soft_scan` fix reached main** (§7.5). If not, main is unsafe for new guesses.
-3. **Confirm C6 picked up the three BN2 jobs** from `nova/acn/ckpt/` on `ws0-anion`, and that it is
-   resuming rather than restarting.
+3. **Ask C6 how its better BN2 starts are going.** Do NOT ask it to resume the checkpoints on `ws0-anion`:
+   C6 found all three searches had slid to products and is deliberately rebuilding from better guesses
+   instead (§3). BN2 still has no barrier of any kind, so this remains the largest hole in the link table.
 4. **Hold C8 to its pre-registered gate** before the ~3-day run starts, and make sure the run is
    checkpointed well enough to survive a reset. Get the budget table first.
 5. **Follow up §6 conclusion 2 with C7 and C5.** The cold liquids being ~3× cheaper for folding is the most
