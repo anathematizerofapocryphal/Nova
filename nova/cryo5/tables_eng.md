@@ -44,9 +44,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | PAm | 0.557 | 0.123 | - | - |
 | DME | 0.065 | 0.105 | - | - |
 | acetone | 0.070 | 0.111 | - | - |
-| MeCN | 0.089 | - | - | - |
-| Me2S | 0.069 | - | - | - |
-| furan | 0.326 | - | - | - |
+| MeCN | 0.089 | 0.128 | - | - |
+| Me2S | 0.069 | 0.134 | - | - |
+| furan | 0.326 | 0.122 | - | - |
 | iBu | -0.045 | - | - | - |
 | N2 | 0.000 | 0.013 | -0.030 | 0.069 |
 | CH4 | 0.013 | 0.000 | 0.097 | 0.079 |
@@ -103,16 +103,16 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### CH4 94K (delta 14.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing Me2S)) | 0.45 | 0.75 / 0.60 / 0.50 | +0.05 | marginal | med, -4.9 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing Me2S)) | 0.54 | 0.75 / 0.60 / 0.50 | -0.04 | fails | med, -4.9 | interp |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing Me2S)) | 0.67 | 0.75 / 0.60 / 0.50 | -0.17 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing iBu)) | 0.45 | 0.75 / 0.60 / 0.50 | +0.05 | marginal | med, -4.9 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing iBu)) | 0.54 | 0.75 / 0.60 / 0.50 | -0.04 | fails | med, -4.9 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing iBu)) | 0.67 | 0.75 / 0.60 / 0.50 | -0.17 | fails | low, 0.0 | interp |
 
 ### CH4 111K (delta 13.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing Me2S)) | 0.47 | 0.74 / 0.60 / 0.50 | +0.03 | marginal | low, 0.0 | exposed |
-| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing Me2S)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -3.7 | exposed |
-| 3 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing Me2S)) | 0.51 | 0.74 / 0.60 / 0.50 | -0.01 | fails | low, 0.0 | exposed |
+| 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.020 (default 0.02 (missing iBu)) | 0.47 | 0.74 / 0.60 / 0.50 | +0.03 | marginal | low, 0.0 | exposed |
+| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing iBu)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -3.7 | exposed |
+| 3 | siloxane:SiMe3:L4 | 29 | 11.4 | 0.020 (default 0.02 (missing iBu)) | 0.51 | 0.74 / 0.60 / 0.50 | -0.01 | fails | low, 0.0 | exposed |
 
 ### C2H6 94K (delta 19.1)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
@@ -152,20 +152,20 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### Titan CH4-rich 94K (delta 14.6)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing Me2S)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -4.9 | exposed |
-| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing Me2S)) | 0.59 | 0.75 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | interp |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing Me2S)) | 0.73 | 0.75 / 0.61 / 0.50 | -0.23 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing iBu)) | 0.48 | 0.75 / 0.61 / 0.50 | +0.02 | marginal | med, -4.9 | exposed |
+| 2 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing iBu)) | 0.59 | 0.75 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | interp |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing iBu)) | 0.73 | 0.75 / 0.61 / 0.50 | -0.23 | fails | low, 0.0 | interp |
 
 ### Titan mixed 94K (delta 16.6)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing Me2S)) | 0.57 | 0.76 / 0.61 / 0.50 | -0.07 | fails | med, -4.9 | interp |
-| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing Me2S)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | exposed |
-| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing Me2S)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L2.5 | 18 | 16.3 | 0.020 (default 0.02 (missing iBu)) | 0.57 | 0.76 / 0.61 / 0.50 | -0.07 | fails | med, -4.9 | interp |
+| 2 | carbosilane:TFP:L2 | 13 | 15.6 | 0.020 (default 0.02 (missing iBu)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | med, -4.9 | exposed |
+| 3 | carbosilane:TFP:L3.0 | 23 | 16.9 | 0.020 (default 0.02 (missing iBu)) | 0.59 | 0.76 / 0.61 / 0.50 | -0.09 | fails | low, 0.0 | interp |
 
 ### Titan C2H6-rich 94K (delta 18.2)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing Me2S)) | 0.75 | 0.78 / 0.62 / 0.50 | -0.25 | fails | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing Me2S)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing Me2S)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
+| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing iBu)) | 0.75 | 0.78 / 0.62 / 0.50 | -0.25 | fails | low, 0.0 | interp |
+| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing iBu)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing iBu)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
