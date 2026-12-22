@@ -6,7 +6,7 @@ The useful spare-core work is the explicit-solvent MD of the shell designs in th
 
 - Branch `ws5-cryo`, file `nova/cryo5/jobs_c10.txt`: 24 jobs `mdx:<backbone>:<shell>:L4:<solvent>:<seed>` (8-mer, one chain).
 - Level: GFN-FF (xtb 6.7.1), CH4 at 111 K and C2H6 at 184 K, spherical wall, 400 ps. No DFT. Geometries are built by the script (run.py task_md, eng.py).
-- Time: about 1 h per CH4 job on one core (first job timed over 10 ps); C2H6 not timed, expect longer. Memory well under 1 GB each.
+- Time: about 1.5 h per CH4 job on one core (4.4 ps per minute measured on the first job); C2H6 not timed, expect longer. Memory well under 1 GB each.
 
 Run (in a separate worktree or clone, after `bash setup.sh` at the repo root):
 
