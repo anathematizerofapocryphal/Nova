@@ -238,3 +238,5 @@ principle" for the backbone, not a prediction for a nova solvent.
   surviving runs, contacts mostly down to 0-3 of 6. helix8_s5 re-formed to 5 of 6 at 75-100 ps, then opened again. helix8_s8 ended at 43 ps (bond check).
   solv8.py (same frames in ALPB chloroform; resumable): first pass, 161 frames, ddG between -0.6 and +7.8 kJ/mol depending on
   the estimator, runs disagree in sign -> no verdict. To rerun denser when step 1 ends: `python solv8.py SCRATCH 4`.
+- 22 Dec 07:55: STEP 1 VERDICT = MELTS (details in PLAN_METHOD.md). Stopped by the pre-set rule. Two-solvent gate and nova sequences not
+  started. Nothing is running. Waiting for the coordinator/user: explicit solvent (PLAN_MD.md gates 0-1, ~3 days), or stop here.

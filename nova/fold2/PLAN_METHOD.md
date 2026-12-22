@@ -81,3 +81,24 @@ All steps fit 4 cores; only step 6 is long.
   them, not just mPE.
 - Cost: 36 core-h per start and solvent; 2 starts x 2 solvents = 144 core-h, ~36 h on 4 cores.
 - The meta/para isomer is accepted as the negative control for uniqueness (after this gate).
+
+## Step 1 result (22 Dec, 07:53): MELTS -> stop, by the rule fixed above
+| start helix | length | contacts, last 100 ps (of 6) | d6, last 100 ps (A) | folded (d6 < 7.5 A) in last 250 ps |
+|---|---|---|---|---|
+| fold8b | 500 ps | 0.01 | 23.3 | 0% |
+| helix8_s11 | 500 ps | 0.74 | 14.1 | 0% |
+| helix8_s5 | 500 ps | 1.41 | 16.2 | 0% |
+| helix8_s8 | 43 ps, then a bond-check failure | 2.87 (over 43 ps) | 9.6 | - |
+- Contacts and d6 agree, so the MIXED exception does not apply. Three independent runs, same outcome.
+- helix8_s5 re-formed to 5 of 6 contacts at 75-100 ps before opening for good: the model can form the helix but does not hold it.
+- Reading: GFN-FF + ALPB acetonitrile at 298 K does not keep mPE folded, although a closely related mPE folds in experiment.
+  The -55 kJ/mol helix advantage was a statement about single minima; the freedom of the open chain outweighs it at 298 K.
+  So energies of minima from this model can't be used to say what folds.
+- Limits: 3 runs of 500 ps, no folding free energy measured, and our side chains are shorter than those in experiment. No return
+  to the helix was seen in the last 250 ps, but slow refolding on a longer timescale is not excluded.
+- Solvent cross-check (solv8.py, 1,234 frames re-evaluated in chloroform): NO VERDICT. ddG is +16.2 kJ/mol from averages and
+  +1.7 from exponential averaging, where runs differ in sign (-4.4 to +20.9). Frame scatter (11-16 kJ/mol) is
+  too large for reweighting. It does not confirm that the solvent trend is backwards, and does not clear it.
+- Two-solvent gate (~36 h): NOT started. It asks if solvent changes the folding free energy correctly, but the model already fails
+  the simpler test in acetonitrile. It would still tell us how far to trust ALPB elsewhere; the coordinator decides.
+- Next option: explicit solvent (PLAN_MD.md). Its gates 0-1 are ~3 days here, gate 2 ~16 days, the screen needs a GPU.

@@ -65,3 +65,6 @@ decides whether this route is fixable; see HANDOFF_C8.md on ws8-fold-b.
   (50 and 100 cm-1), the spread within 4 built mPE helices stays ~50 kJ/mol in every measure, larger than the helix-vs-MTD
   gaps (-18 to -55 kJ/mol). Built-fold scoring is not fixable this way. The folding question needs a different method
   (see HANDOFF_C8.md: population-based enhanced-sampling MD with a validated potential).
+- 22 Dec (container 8), step 1 of PLAN_METHOD.md: built mPE helices MELT in unbiased GFN-FF/ALPB(acetonitrile) MD at 298 K (3 of 3
+  full 500-ps runs, 0% folded in the last 250 ps; a 4th ended at 43 ps on a bond check). A closely related mPE folds in experiment. So GFN-FF/ALPB fails its
+  positive control, and fold verdicts built on its minima, for any family, should not be read as evidence about folding.
