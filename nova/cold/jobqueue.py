@@ -28,6 +28,7 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
 NEWM = set(NEWMONO)
 job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6)   # resumes from its .part file
 job("exc_task4", [PY, "exchange.py"], 2.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
+job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 5.5)      # CP-MP2 check of the Me3N/BMe3 exchange hump
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):
@@ -108,6 +109,7 @@ def clear_claim(n):
 
 
 def main():
+    blocked = {}
     adopt(); MEMOF = {j["name"]: j["mem"] for j in J}
     st = json.load(open(STATE)) if os.path.exists(STATE) else dict(done=[], failed=[])
     run, tries, streak, last_ck = {}, {}, 0, 0
@@ -141,6 +143,8 @@ def main():
                 continue
             m = j["mem"] * (2 if tries.get(j["name"], 1) == 2 and j["name"].startswith("mp2_") else 1)
             if m > mem and (run or ext or m > MEM):
+                if time.time() - blocked.setdefault(j["name"], time.time()) > 5400:
+                    break                               # passed over for 1.5 h: hold later jobs until this one fits
                 continue                                # wait for memory (unless the box is idle)
             clear_claim(j["name"])
             e = dict(env, MP2MEM=str(int(m * 1000 * 0.75)))

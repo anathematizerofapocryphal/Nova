@@ -103,3 +103,26 @@ What this says:
 - Effect on Al links: if the freed AlMe3 dimerises, dissociation A-L → ½ Al2Me6 + L is downhill by an extra ½dG_dim. Every Al link is effectively ~29-32 kJ/mol weaker at 77-111 K and ~23 at 184 K. That's somewhat less than my earlier ~40 guess. It doesn't change the rate of bond breaking, only where the equilibrium lies.
 
 Bonding check (22 Dec): scan_conncheck.py compared every frame of the 12 finished GFN2 exchange scans with its start complex. No bond other than the two that are meant to change was made or broken (summary_conncheck.txt).
+
+## 4c. How much free base can a link tolerate? (22 Dec; base_ceiling.py, summary_base_ceiling.txt)
+
+Same copy-cycle model as the windows (10 mM monomer, 3760-letter strand). Loss by exchange, k_ex[B], has to stay under the allowed decay rate. That limit depends on how fast ligation is, so there are two answers.
+
+**If ligation is as slow as the model allows** (the strict windows), the minimum exchange barrier is floor + RT ln[B]:
+
+| solvent | 1 mM free base | 10 mM | 1 M |
+|---|---|---|---|
+| N2 77 K | 33.4 | 34.8 | 37.8 |
+| CH4/C2H6 94 K | 40.9 | 42.7 | 46.3 |
+| CH4 111 K | 48.7 | 50.9 | 55.1 |
+
+- Me3N-BMe3 (38.6 at 77 K) reaches its ceiling at ~4 M, about 340 times the 10 mM of monomer. That is a margin of only 4 kJ/mol on a barrier uncertain by 10-15, so **the case is undecided**: at -15 kJ/mol the ceiling is ~1e-10 M.
+- No bulky boron link sits in the N2 77 K window, so for those the test uses their own solvent's floor. With the scan barriers, none has a ceiling below neat liquid base. At -15 kJ/mol quinuclidine-BMe3 drops to ~3e-5 M and Me3P-BF3 to ~0.02 M. PEt3-BMe3 still holds (~300 M, so no real limit). Pyridine's scan is too poor to use.
+
+**If ligation is barrierless** (1e10 /M/s, what a bare Lewis acid and base should do) and the free base is the monomers' own base end, the concentration cancels: more monomer means faster copying and faster exchange in the same proportion. What's left is a condition on the barrier alone: **dG_ex above 14.3 kJ/mol at 77 K, 17.6 at 94 K, 21.1 at 111 K.**
+- Boron with amines or phosphines passes by 24 kJ/mol or more, which is more than the assumed error.
+- Et3N-GaMe3, Me2S-GaMe3, Me2S-AlMe3 and Me2O-BF3 fail by 13-15 kJ/mol, about the size of the error. They fail on the best estimate, and the flat, barrierless profiles point the same way.
+
+What this means for the cell: free base is not a hard ceiling for boron links as long as ligation is fast. It becomes one if ligation has to be slowed down, for example by capping monomers. If the cap is itself a base, each ligation is an exchange and releases one free base, so [B] climbs towards the monomer concentration.
+
+Not covered: exposed letter bases on single strands are free bases too, at high local concentration, and the barriers here are for a link's own base only. "Upper bound" for the humps also holds only within B3LYP. MP2 makes the Me3N-BMe3 bond 19 kJ/mol stronger, so the real barrier could be higher as well as lower. A CP-MP2 check of that hump is queued (hump_mp2.py).
