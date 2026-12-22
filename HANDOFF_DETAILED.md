@@ -77,6 +77,35 @@ Other windows:
 - Chirality (A10): phosphoramidate P is stereogenic; B-N (BH2), sulfamide and symmetric phosphazene are achiral. Selectivity needed 18-28 kJ/mol.
 - Coordinator's window ranges span L = 1e3-1e5 and adapt variants, so they differ from the single L = 3760 table above (coordinator report, unverified for the ranges; the point values above are recomputed).
 
+### 1.1b Reversibility screen: a thermodynamic rule-out that needs no simulation (added 22 Dec)
+
+Microscopic reversibility ties the two windows together. If a link is made by direct condensation, ligation is the exact reverse of solvolysis, so dG‡(decay) = dG‡(ligation) - dG(ligation). Imposing both window conditions (dG‡_lig <= G_lig_max and dG‡_dec >= G_dec_min) and subtracting gives
+
+  **dG(solvolysis of the link) >= gap, where gap = G_dec_min - G_lig_max.**
+
+A bond that is easy to make is easy to break. The project had been judging link thermodynamics by "is dG positive" (survives); the correct threshold is "is dG >= gap" (can be both made and kept). The gap is already in copycycle (= drive - RT ln cM); it had not been applied to the measured link dG values.
+
+| solvent / T | gap (kJ/mol) | | solvent / T | gap |
+|---|---|---|---|---|
+| N2 77 K | 14.0 | | NH3 / SO2 240 K | 43.6 |
+| CH4 / C2H6 94 K | 17.1 | | CO2 250 K | 45.5 |
+| CH4 111 K | 20.2 | | HF 273 K | 49.7 |
+| C2H6 184 K | 33.4 | | H2SO4 298 K | 54.2 |
+| H2S 200 K | 36.4 | | S8 400 K / NaAlCl4 450 K / S8 500 K | 72.7 / 81.8 / 90.9 |
+
+With an activated monomer the ligation is no longer the reverse of solvolysis, and the requirement becomes that the activation chemistry supply the shortfall (gap - dG). Currencies available: SS1 -26, PP3 -30, IM2 -50 kJ/mol (C4, ws4).
+
+**NH3 240 K (neat-NH3 activity, gap 43.6):** PN1 +51.6 works unactivated (margin 8); PA2 +31.0 shortfall 12.6 (SS1 suffices); BN2 +8.1 / SA1 +6.1 / PA1 +5.0 shortfall 35-39 (need IM2); **BN1 -15.2 and BN0 -21.0 are RULED OUT: shortfall 59-65 exceeds the best currency.**
+
+**HF 273 K (gap 49.7):** only amide +37.3 and sulfenamide +34.3 are comfortable (shortfall 12-15). **RULED OUT in HF, beyond IM2: imine, thioester, phosphotriester, borinate, phosphoramidate, aminoborane, pyrophosphate, siloxane, silazane, disilane (shortfall 59-227).** This covers all three links whose HF barriers C2 is rerunning, so no barrier value can rescue them for synthesis in HF.
+
+**Validation against the one real example.** DNA in water at 298 K: phosphodiester hydrolysis about -22 kJ/mol (approximate, from memory, NOT verified here) gives a required activation of about 76. Biology supplies roughly -45 (dNTP to dNMP + PPi) plus about -19 (PPi to 2 Pi), about -64 total. The screen therefore predicts that DNA needs BOTH nucleotide hydrolysis AND pyrophosphate removal, which is correct, and lands within about 12 kJ/mol. A useful consistency check, not a proof.
+
+**Scope and caveats.**
+- The screen constrains SYNTHESIS in a given solvent. It does not rule a solvent out as a medium for reading, folding or processing a polymer made elsewhere, which the project's standing rules explicitly allow.
+- It does not say a thermodynamically unstable link cannot persist. DNA in water is metastable, and a large barrier is exactly what protects it. "Fails the screen" means the link cannot be both formed fast enough and kept long enough in that solvent by direct condensation, not that it decays quickly.
+- It assumes the ligation and decay reactions are the same chemistry in reverse, and uses the solvolysis dG values with their own model-compound caveats (see the P-N discrepancy in section 2.15).
+
 ### 1.2 Solubility model
 
 Flory-Huggins: chi = Vs [(d1 - d2)^2 + 2 l12 d1 d2] / RT; long chains need chi < 0.5. Critical chi_c = 0.5 (1 + 1/sqrt(r))^2: 1.244 (r = 3), 1.125 (r = 4), 0.749 (r = 20).
