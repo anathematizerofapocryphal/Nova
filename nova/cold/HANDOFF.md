@@ -66,3 +66,4 @@ Tasks 1-5 in the coordinator's message: validation, then window screen, steric v
 - 22 Dec 19:30 Task 5 written (RESULTS 5, polar_link.py): CH4 111 K is the best partial fit; at most ~1 bond in 3 can be dative (more likely 1 in 8-30); dative letters and dative links clash. DABCO dipole-cancelling idea tested, helps little. All tz_ corrections are in.
 - STILL RUNNING: Me3N/BMe3 TS search (starting Hessian, helpers), then exb_PEt3-GaMe3. NEXT IDEAS (not queued): MeBF2/MeBCl2 as chain-capable acids; literature search for amine-borane solubility in light alkanes; second-order: exchange barriers at 184 K.
 - FOR THE NEW COORDINATOR, verdicts that changed since the handoff was written: 4c (Me2O-BF3, MeCN-GaMe3 possible; Et3N-GaMe3 fails inside the error; Me2S-Al/Ga and Me2O-Ga fail outright; Me3N-BMe3 passes slow joining too), 4d, 5.
+- 22 Dec 19:40 Queued MeBF2 (chain-capable stand-in for BF3) with SMe2, OMe2, MeCN, NMe3, PMe3; ~/WAKE when done.
