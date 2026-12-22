@@ -1,3 +1,22 @@
+# START HERE (22 Dec 14:50 UTC, written for the new coordinator)
+**Running:** H2SO4 protonation calibration only (prot2_reopt.py opt, 3 DFT lanes). 3 of 10 clusters optimised, 3 in progress, 4 not started.
+Next steps are automatic: energies, report, verdict in RESULTS.md. No result yet, so nothing to conclude about protonation in H2SO4.
+**Paused, not running:** both HF barrier reruns (ts2/PAUSED). To resume: delete that file, run ts2/ts3.py HF_PN2 and HF_POC2.
+**Not started:** DFT stage of ext.py (trace-water hydrolysis, IL-like dielectrics).
+**Resume after a restart:** `cd nova/solv2`, start queue.sh and ckpt_loop.sh detached (setsid nohup). launch.sh in step 2 below is out of date.
+
+Points for the main handoff documents:
+- P-O-C in HF: use **-17.0** (trimethyl phosphate), not -35. My -35 is a P-CH3 model compound, the same problem as P-N (-48.7 model vs **-31.6** real).
+  Both rows are model compounds in every solvent of my table, not only HF. HANDOFF_DETAILED.md still quotes -49 for P-N in its backbone survival paragraph (about line 322).
+- HF barriers: P-N, P-O-C and B-N all lack a valid TS. HANDOFF_COORDINATOR.md line 29 ("HF P-O-C and B-N barriers too low") and the HF
+  verdict in HANDOFF_DETAILED.md (about line 336, "barrier too low") still rest on the withdrawn numbers.
+- Amide in HF at about -20 is an estimate from aqueous pKs on the H0 scale, not a calculation. Treat its sign as likely, not settled.
+
+Answers to the previous coordinator's questions:
+1. Firm up amide in HF with one calculation: yes, worth doing, after the H2SO4 verdict. It needs the same cluster method, so it only makes sense if the calibration passes.
+2. ts2/conn.py and ts2/guess2.py on main: fine to copy from this branch; I have not pushed to main.
+3. Bond check in soft_scan: see the 22 Dec 04:46 section below (start, every scan step, end point, then the TS).
+
 # WS2 (solv2) handoff: how to resume on a fresh machine
 1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws2-solvents && bash setup.sh`
 2. `cd nova/solv2 && setsid nohup ./launch.sh > logs/launch.out 2>&1 < /dev/null &`. It resumes everything left:
