@@ -207,3 +207,7 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   WARNING: the middle-N anion is not a stable chain. In xTB it falls apart by itself: MeN(BH3)=BH2 (B=N 1.36) + free MeNH2. So +110.3 is for the CUT chain, and the base route cuts BN2.
   amm_BN2_E2 (new "e2:" kind: NH3 pulls the H while B-N opens): no concerted xTB saddle in 5 scan tries + 5 hand-built or later starts. Beyond B-N ~2.2 the amine has already left and a B-H-B bridge holds the fragment.
   So the NEXT question is unaided amine loss, BN2 -> MeNH2 + H-bridged fragment (an/dissoc.log). It is NOT what split_BN2 (183) tested.
+- 16:56Z: BN2 + NH4+ -> H2: FLOOR +33.2 kJ/mol (cation held by a B-H-B bridge, + H2 + NH3; an intermediate, NOT a barrier). The calibration says NH4+ is put too high, so the true floor is probably higher, by roughly 10-15.
+  Clean xTB saddle found from a hand-built start (H-H 0.82, N-H 2.18, B-H 2.05: H2 almost formed; one mode; reactants on one side, H2 on the other). BN2_H2_NH4 is now the FIRST DFT job. downhill() now recognises H2 leaving ("h2:" kind only).
+  Why it matters: a late saddle over a low floor could mean a low barrier. If it lands below 103-118, BN2 needs an ammonium-poor cell, like PA. It happens at the middle BH2, which every chain unit has; the bridge partner here is the model's BH3 end, but a chain has B-H on the next unit too.
+  amm_PN1Hplus_shuttle parked at step ~14 (its latest structure is the new ts_guess.xyz); it restarts when a slot frees. split_BN2's final Hessian is paused while the short jobs run.
