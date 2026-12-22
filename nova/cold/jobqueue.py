@@ -28,7 +28,9 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
 NEWM = set(NEWMONO)
 job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6)   # resumes from its .part file
 job("exc_task4", [PY, "exchange.py"], 2.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
-job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 5.5)      # CP-MP2 check of the Me3N/BMe3 exchange hump
+job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 5.5)
+job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
+#      # CP-MP2 check of the Me3N/BMe3 exchange hump
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):
