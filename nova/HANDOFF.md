@@ -822,3 +822,6 @@ Fe               -         -         -         -         -         -         -  
 ## 13 Dec addendum
 - See foldscreen/FINDINGS.md "Mutational robustness test and a convergence warning": NBH=60 fold searches are not reproducible (replicate contact-map Jaccard about 0.46, close to unrelated sequences at 0.42), so fold-diversity counts and pairD are probably inflated. An NBH=150 convergence test is queued.
 - New files: CELL_GUIDELINES.md (cell design rules from the life-requirements paper set) and lit/MIT_solvents.md (Seager/Petkowski/Bains notes).
+
+## Container 8 (ws8-fold-b), 22 Dec: explicit-solvent folding
+Budget table and pre-registered gate-1 rules: nova/fold2/SCREEN_AND_GATE1.md. Gate-0 criteria: nova/fold2/PLAN_MD.md. Log and resume steps: HANDOFF_C8.md.

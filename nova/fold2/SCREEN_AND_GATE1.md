@@ -1,0 +1,54 @@
+# Paper screen + pre-set gate-1 rules (container 8, 22 Dec 15:00). Written before any gate-1 run.
+
+## 1. Budget table (12-mers; screen8.py, screen8.json)
+Bill = backbone entropy only: 4.5-9.1 J/mol/K per 3-fold rotor (R ln3 = 9.1), 12-18 per mPE ring link, times N and T.
+Pay = V*(d_group - d_solvent)^2 with EVERY side group fully buried (optimistic: a 12-mer buries maybe half). Median over the
+8 screen sequences. Ratio = median pay / LOW end of the bill, so it is a best case. kJ/mol.
+
+| family | rotors per unit | MeCN 298 K: bill, pay, ratio | NH3 240 K: bill, pay, ratio | CH4 111 K ratio | N2 77 K ratio |
+|---|---|---|---|---|---|
+| mPE (control) | 1 ring link | 39-59, 20, **0.51** (folds in experiment) | 32-48, 91, 2.9 | 2.7 | 7.0 |
+| peptide | 2 | 32-65, 27, 0.83 | 26-52, 66, 2.6 | 4.9 | 9.8 |
+| aminoborane | 2 | 32-65, 27, 0.83 | 26-52, 59, 2.3 | 5.1 | 10.0 |
+| mixPA_BN_one | 2.25 | 36-73, 19, 0.54 | 29-59, 45, 1.5 | 5.0 | 9.9 |
+| phosphoramidate | 4 | 64-130, 30, 0.47 | 52-105, 76, 1.5 | 2.0 | 4.1 |
+| thiazyl_phos | 4 | 64-130, 27, 0.41 | 52-105, 63, 1.2 | 2.4 | 4.8 |
+mPE in chloroform: ratio 0.03 (unfolded in experiment). Weak spots: Fedors, acetonitrile and chloroform values are from memory;
+Hildebrand is poor for polar and H-bonding liquids; side-chain entropy and counter-charges are ignored.
+
+## 2. What it says
+- It ranks the control's solvents correctly (MeCN 0.51, chloroform 0.03), but it does not show that mPE folds in MeCN. So a
+  burial-only budget can't kill a chain that has strong specific contacts (stacking, metal, dative) at ratios near 0.5.
+- A chain with NO such contacts needs a ratio of about 2 or more at full burial (half buried, bill just covered).
+- **thiazyl_phos: DROP.** Worst or near-worst ratio in MeCN and NH3, no NH in the backbone to make its own bonds,
+  4 rotors per unit. It was first in line for gate 3 (easiest to parametrise). That was the wrong reason to pick it.
+- phosphoramidate, mixPA_BN_one: below 2 in NH3. Not first choice; kept in reserve.
+- **aminoborane: the only non-peptide candidate that passes in NH3 (2.3)**. Prefer isobutyl-rich sequences (pay 42-102 across the 8
+  sequences). Costs more to set up: every boron parameter must be derived.
+- All five fail in MeCN on burial. So MeCN is a poor stand-in for NH3 here: burying one isobutyl pays 7.6 kJ/mol in MeCN, 17.3 in NH3.
+  Gate 3 should use explicit ammonia, not acetonitrile.
+- Cold liquids: agreed, the bill is ~3x smaller at 77 K, and there the polar groups are the ones that bury. Not free, though: chains
+  also stop rearranging (our 77-184 K MD was frozen), and the same mismatch makes the chain insoluble.
+
+## 3. Checks on the coordinator's points
+- Entropy arithmetic (15-25 J/mol/K): reproduced for 77, 94, 200, 240, 273, 400 and 450 K.
+- V = 50 cm3/mol is low for isobutyl (about 82), and its mismatch with NH3 is about 14.5, not 10. That is 17 kJ/mol per group,
+  so 3-4 of 12 groups fully buried cover the low bill. "A 12-mer can't pay by burial at 240 K" is too strong, but it is marginal once
+  half burial is assumed.
+- mPE folding "because it is rigid": not clearly. Its ring links turn almost freely, so its bill (39-59) is like the others'.
+- Aggregation rule: too strict as stated. Stacking can also form between two mPE chains, so the rule would kill the control. Pairing also
+  costs translational entropy, about RT ln(1/c), so a fold can win when dilute. Use it as a concentration limit, not a kill.
+- Uniform-delta chains: agreed. Any apolar backbone (A1-A6) without side groups of a different delta is a solubility
+  candidate only. For C5's attention.
+
+## 4. Gate 1 rules (mPE only; fixed now)
+Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 2 x 50 ns chloroform. Only if gate 0 passes.
+- Folded frame: d6 < 7.5 A AND at least 4 of 6 i/i+6 contacts. Window: the last 25 ns of each run.
+- HOLDS: both acetonitrile runs folded in >= 50% of the window. MELTS: both <= 10% -> STOP: the explicit model fails its
+  control too. Anything else: one more 50-ns run, then the majority of three decides; still unclear = stop, "not resolved".
+- Early stop: both acetonitrile runs at 0% folded for 10 ns in a row with d6 > 12 A.
+- Chloroform: RIGHT if its mean folded fraction is at least 25 points below acetonitrile. BACKWARDS if 25 points above -> STOP.
+  Otherwise inconclusive (50 ns may be too short to melt).
+- HOLDS is only a licence for gate 2 (fold from scratch), never proof of folding. Gate 3 needs gates 1 and 2.
+- Interruptions: GROMACS checkpoint every 5 min, all runs resumable (-cpi). Checkpoints copied off this machine every <= 30 min to a
+  separate branch, ws8-ckpt, that holds only the latest copy.

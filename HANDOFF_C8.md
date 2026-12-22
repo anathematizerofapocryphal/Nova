@@ -244,3 +244,5 @@ principle" for the backbone, not a prediction for a nova solvent.
   If yes: first send the coordinator the gate-0 pass criteria (already fixed in PLAN_MD.md), then start gate 0.
 - 22 Dec 14:55: USER SAID GO for explicit solvent. Gate 0 running (nova/fold2/gate0): qm.py (references; resumable: rerun with the same
   item list), dens.sh (solvent densities), mm.py (force field vs reference). Criteria in PLAN_MD.md. Tools live in scratch 238311045798/scratchpad/mm.
+- 22 Dec 15:00: coordinator asked for a paper screen first. Done: nova/fold2/SCREEN_AND_GATE1.md (budget table + pre-set gate-1 rules).
+  thiazyl_phos dropped; aminoborane in explicit NH3 is the first nova candidate. Gate 0 (mPE force field) keeps running: it is needed either way.
