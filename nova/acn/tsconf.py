@@ -19,11 +19,16 @@ open(p + "/c.inp", "w").write("$constrain\n force constant=2.0\n" + hold + "$end
 def spin(X, i, j, t):
     X = X.copy(); u = (X[j] - X[i]) / D(X, i, j); s = side(i, j); v = X[s] - X[j]
     X[s] = X[j] + v * np.cos(t) + np.cross(u, v) * np.sin(t) + np.outer(v @ u, u) * (1 - np.cos(t)); return X
+free = [list(f) for f in __import__("rdkit.Chem", fromlist=["Chem"]).GetMolFrags(rmol) if a not in f and c not in f]   # spectator counterion
 rng = np.random.default_rng(1); out = []; keep, allowed = T.bond_sets(rmol, B.build(nu, el, kind, sh)[1], form, brk)
 for t in range(N + 1):
     X = X0
     if t:
         for i, j in rot: X = spin(X, i, j, rng.uniform(0, 2 * np.pi))
+        for f in free:                              # put the counterion somewhere else: random direction from P, random turn, pushed in to contact
+            r = [i for i in range(len(X)) if i not in f]; P = next(i for i in r if sy[i] == "P"); u = rng.normal(size=3); u /= np.linalg.norm(u)
+            q = np.linalg.qr(rng.normal(size=(3, 3)))[0]; q *= np.sign(np.linalg.det(q)); Z = (X[f] - X[f].mean(0)) @ q
+            s = next(s for s in np.arange(2.0, 12, 0.1) if np.linalg.norm((X[P] + s * u + Z)[:, None] - X[r][None], axis=-1).min() > 1.8); X = X.copy(); X[f] = X[P] + s * u + Z
         d = np.linalg.norm(X[:, None] - X[None], axis=-1) + 9 * np.eye(len(X))
         if d.min() < 0.85: continue
     B.write_xyz(p + "/i.xyz", sy, X); f = p + "/i.xtbopt.xyz"
