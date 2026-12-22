@@ -1,5 +1,7 @@
 # BN2 search checkpoints, saved 22 Dec by C0 before its container was ended
 
+**DO NOT RESUME THESE (C6, 22 Dec).** All three searches slid downhill to products; C6 is building new starts. Final steps 19 / 17 / 51. Kept for the record only; the text below is out of date.
+
 Three TS searches were running on this container and were cut off unconverged. They are C6's jobs,
 parked here so they can be RESUMED rather than restarted. C6 has been asked to take them back.
 
