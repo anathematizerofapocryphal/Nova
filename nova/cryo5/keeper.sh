@@ -11,7 +11,7 @@ push() {
   (cd "$REPO" && git add -A nova/cryo5/ckpt nova/cryo5/res nova/cryo5/run.log nova/cryo5/tables.md > /dev/null 2>&1
    git commit -qm "cryo5: checkpoints $(date -u +%H:%M)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vskiUDdu4UeMunVZhDH" > /dev/null 2>&1
    for t in 1 2 3 4; do git push -q origin ws5-cryo 2>/dev/null && break; sleep $((t * 15)); done)
 }
