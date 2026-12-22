@@ -518,9 +518,11 @@ produced a wrong verdict today.
    curling back to form the cyclic trimer — the route the literature actually shows for this backbone (§9.4).
    **That calculation does not exist yet**; C6 is setting it up. C8's aminoborane hold should rest on it, not on
    `split_BN2`. **BN2 has now passed two routes and is still not cleared.** See §9.5 for all the new numbers, and note
-   that **PA now has a FLOOR of about 113 raw (123–133 corrected) that no change of cell acidity can improve** — if the
-   cell is drier than about 10 mM NH4+ the acid route stops mattering and NH3 attack at the O-CH3 carbon takes over at a
-   fixed 113. That is the same 113 as §5.3's raw PA number, so the two lines of work agree rather than compounding.
+   that **PA's acid-free carbon route is a CEILING on its protection** — PA can never be safer than that route
+   (113 raw, 123–133 corrected), and a more acidic cell only makes it worse. ⚠️ That ceiling is **not** final: it is the
+   O-CH3 model, and `amm_PAchain_SN2` replaces it and may be lower. ❗ **Acidity matters far below 10 mM** — an earlier
+   crossover estimate of 10 mM compared corrected with uncorrected numbers and the real figure is nearer 0.1 mM–1 µM, so
+   **PA is not independent of cell acidity** and C6's calibration of the proton step is load-bearing.
 2. **Make sure every container running barriers has taken `ts_opt.py` and `barrier.py` from main** (§7.5). C6's
    fix is there now; older branch copies are still broken.
 3. **Ask C6 how its better BN2 starts are going.** Do NOT ask it to resume the checkpoints on `ws0-anion`:

@@ -1602,27 +1602,42 @@ for any of the four classes would bound its barrier at ≥128 and settle more th
 ❗ **BN2 has passed two routes and is still NOT cleared** — the chain curling back to the cyclic trimer is untested
 (§9.4), and the acid-assisted route is running.
 
-❗ **PA1's acid route, and why PA has a FLOOR that cannot be engineered away (C6, 22 Dec 16:25Z).**
+❗ **PA1's acid route, and the CEILING on PA's protection (C6, 22 Dec 16:25Z, corrected 16:33Z).**
 
-The acid route gains **+4.6 kJ/mol per tenfold drop in [NH4+]**, and C6 confirms this holds all the way down: the
-protonated link is a trace species (69 kJ/mol uphill), so it never saturates and the rate stays proportional to [NH4+].
-**But making the cell less acidic does not make PA safe, because a different route takes over.** NH3 attacking the
-O-CH3 carbon needs no NH4+ at all and sits at **113 raw**, so the overall barrier is the lower of the two:
+⚠️ **This entry was wrong twice in the hour and is rewritten. Earlier versions called 113 a "floor", said the two
+routes "agree", and quoted a 10 mM crossover. All three are withdrawn; see the corrections at the end.**
 
-| free [NH4+] | acid route | carbon route | which limits PA |
-|---|---|---|---|
-| 1 M | ~104 | 113 | acid |
-| ~10 mM | ~113 | 113 | crossover |
-| 1 mM | ~118 | 113 | **carbon, fixed** |
+PA decays by whichever route is easiest, so its barrier is the **lower** of two:
+- **Acid route** (NH4+ protonates the leaving N, then NH3 attacks): about **104 at 1 M NH4+**, rising **+4.6 kJ/mol per
+  tenfold drop in [NH4+]**, with no saturation — the protonated link is a trace species (69 kJ/mol uphill), so the rate
+  stays proportional to [NH4+] all the way down.
+- **Carbon route** (NH3 at the O-CH3 carbon, no NH4+ needed): **113 raw, 123–133 corrected.** Independent of acidity.
 
-❗ **So PA is floored at about 113 raw (123–133 corrected) however dry of ammonium the cell is**, and it gets *worse*
-than that if the cell is more acidic than roughly 10 mM. Drying out the ammonium below the crossover buys nothing.
-- The ~10 mM crossover inherits the ±15, which is **about three decades either way**, so it could lie anywhere from
-  ~10 µM to ~10 M. The **floor itself does not depend on that**, which is why it is the more useful statement.
-- Ion pairing is not included and lowers free NH4+, which pushes towards the carbon-limited regime.
-- C6 is calibrating the proton step against amines of measured pKa (NH4+ → Me2NH, which has two N–H like the
-  protonated link), so the ±15 should tighten.
+❗ **So the carbon route is a CEILING on how safe PA can be, not a floor.** However dry of ammonium the cell is, PA's
+barrier cannot exceed its carbon route; a more acidic cell only makes it lower. **PA can never be safer than its carbon
+route, and that is the useful statement.**
 
-**PA1 is the same link as the `amm_PA_SN2` model, so this governs PA as a whole** — and PA was already borderline on
-both footings of the method correction (§5.3). ⚠️ **Note the floor is the same 113 as §5.3's raw PA number**, so the
-two lines of work now agree on where PA sits rather than adding a new problem to it.
+⚠️ **The ceiling is not final.** 113 is the O-CH3 model, which omits the nitrogen the real chain carries on the attacked
+carbon. **`amm_PAchain_SN2` replaces it and may come out lower.**
+
+❗ **Acidity matters far below 10 mM — do not quote a 10 mM crossover (C6's own correction).** That figure compared two
+raw numbers. The carbon barrier takes the usual +10–20 correction (123–133); the acid number does not take it the same
+way, because its main component is a proton-transfer energy rather than a barrier. Comparing like with like, **the
+crossover drops to roughly 0.1 mM–1 µM.** So drying out the ammonium keeps helping well past 10 mM, and **PA is NOT
+robustly independent of cell acidity.** ❗ **This makes C6's calibration of the proton step load-bearing** (NH4+ → Me2NH
+against amines of measured pKa, matching the two N–H of the protonated link): it sets where the crossover falls, and the
+crossover now sits in a range a real cell could occupy.
+
+Ion pairing is not included and lowers free NH4+, pushing towards the carbon-limited side.
+
+**PA1 is the same link as the `amm_PA_SN2` model, so this governs PA as a whole**, and PA was already borderline on both
+footings of the method correction (§5.3).
+
+**The three corrections, recorded because two were mine and both flattered the result:**
+1. **"Floor" was the wrong word and inverts the picture.** A route that needs no acid caps the protection available; it
+   does not guarantee a minimum. My own text contradicted itself — "floored at 113" and "gets worse than that if more
+   acidic" cannot both hold.
+2. **The two routes do not corroborate each other.** They meet at 113 only because the crossover was *defined* as the
+   point where they are equal. I presented a definition as independent agreement, having warned in the same paragraph
+   against misreading two routes landing on one number.
+3. **The 10 mM crossover compared corrected with uncorrected numbers** (C6's error, caught by C6).
