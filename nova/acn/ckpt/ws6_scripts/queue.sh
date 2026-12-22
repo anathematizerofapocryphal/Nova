@@ -5,7 +5,7 @@
 S=/tmp/claude-0/s/960124325837/scratchpad; A=/home/user/nova/acn; Q=$S/q; mkdir -p $Q
 . /tmp/claude-0/s/494505667444/scratchpad/venv/bin/activate
 export OMP_NUM_THREADS=1 PYSCF_MAX_MEMORY=3000; ulimit -s unlimited
-JOBS="amm_PN1_shuttle amm_PA1_NH4 amm_PA_SN2 amm_PAchain_SN2 amm_PN1Hplus_shuttle split_BN2 amm_BN2_shuttle amm_BN2_NH4 amm_SA1_shuttle
+JOBS="amm_PA_SN2 amm_PAchain_SN2 amm_PA1_NH4 amm_PN1Hplus_shuttle amm_PN1_shuttle split_BN2 amm_BN2_shuttle amm_BN2_NH4 amm_SA1_shuttle
  NH3+cyanamide_NH4 NH3+cyanoacetylene_NH4 formamidine+HCN_NH4 NH3+HCN_formamidinium NH3+cyanamide_guanidinium
  NH3+cyanamide_amidine formamidine+cyanoacetylene_shuttle NH3+HCN NH3+cyanamide NH3+cyanoacetylene formamidine+HCN amm_SA1_NH4"
 CAP=13000; MAXJ=3; last_sync=0; consec=0
