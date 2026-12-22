@@ -40,10 +40,10 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | HMDSO | 0.134 | 0.147 | - | - |
 | PNMe | 3.129 | 0.080 | - | - |
 | PBH3 | 0.274 | 0.110 | - | - |
-| TMP | 0.810 | - | - | - |
-| PAm | 0.557 | - | - | - |
-| DME | 0.065 | - | - | - |
-| acetone | 0.070 | - | - | - |
+| TMP | 0.810 | 0.141 | - | - |
+| PAm | 0.557 | 0.123 | - | - |
+| DME | 0.065 | 0.105 | - | - |
+| acetone | 0.070 | 0.111 | - | - |
 | MeCN | 0.089 | - | - | - |
 | Me2S | 0.069 | - | - | - |
 | furan | 0.326 | - | - | - |
