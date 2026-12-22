@@ -80,6 +80,9 @@ REACTIONS = {
     "BN2_H2_NH4": ("[NH4+]", "C[NH2+][BH2-][NH+](C)[BH3-]", "h2:[BH2-:1]", 0),
     # real sulfamide chain is N-S(O2)-N-CH(R)-N: the carbon sits between two N, which the small SA1 model leaves out
     "amm_SAchain_SN2": ("N", "CS(=O)(=O)NCNS(=O)(=O)C", "sn2:[CH2:1]([NH])[NH:2]S", 0),
+    # the same chain falling apart with no NH3 at all: the P=O oxygen takes the N-H proton while the C-O bond breaks (six-ring)
+    "PAchain_self": (None, "CP(C)(=O)OCNP(C)(C)=O", "ret:[O:3]=P[O:2][CH2:1][NH:4]P", 0),
+    "SAchain_self": (None, "CS(=O)(=O)NCNS(=O)(=O)C", "ret:[O:3]=S[NH:2][CH2:1][NH:4]S", 0),   # same idea, S=O takes the proton
     # possible fix for PA: two carbons between O and N, so the attacked carbon has no N on it
     "amm_PAC2_SN2": ("N", "CP(C)(=O)OCCNP(C)(C)=O", "sn2:[CH2:1]([CH2])[O:2]P", 0),
     # the fix's own weak point: its N curls round and pushes the O off (three-ring), no NH3 needed
@@ -133,6 +136,11 @@ def build(nu, el, kind, shuttle):
         rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[4:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}
         m = rmol.GetSubstructMatches(patt)[0]; X, L_, D_ = m[mp[1]], m[mp[2]], m[mp[3]]; pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.AddBond(D_, X, Chem.BondType.SINGLE)
         return rmol, pr.GetMol(), (D_, X), [(D_, X, 1.50)], [(X, L_)]
+    if kind.startswith("ret:"):     # one molecule, six-ring: acceptor O (:3) takes H from N (:4), C (:1)-O (:2) breaks, C=N forms
+        rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[4:]); mp = {q.GetAtomMapNum(): q.GetIdx() for q in patt.GetAtoms() if q.GetAtomMapNum()}
+        m = rmol.GetSubstructMatches(patt)[0]; X, L_, D_, N_ = (m[mp[k]] for k in (1, 2, 3, 4)); H_ = next(q.GetIdx() for q in rmol.GetAtomWithIdx(N_).GetNeighbors() if q.GetSymbol() == "H")
+        pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.RemoveBond(N_, H_); pr.AddBond(D_, H_, Chem.BondType.SINGLE)
+        return rmol, pr.GetMol(), (D_, H_), [(D_, H_, 1.00)], [(X, L_), (N_, H_)]
     if kind.startswith("elim:"):    # one molecule splits: X-L breaks while H moves from the N on X (:3) to L (:2)
         rmol = Chem.AddHs(Chem.MolFromSmiles(el)); patt = Chem.MolFromSmarts(kind[5:])
         mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
