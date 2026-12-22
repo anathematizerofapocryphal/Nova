@@ -57,7 +57,7 @@ for k in range(3):
     job(f"fdh_final_help{k}", [PY, "fdh_help.py", fd, str(k), "3"], 3.2); J[-1]["need"] = os.path.join(fd, f"{k:03d}m.npy")
 for j in J:
     if j["name"] == "exb_PEt3-GaMe3@CH4_111":
-        j["mem"] = 7.6                    # OOM-killed three times at ~7 GB
+        j["mem"] = 7.6; j["deps"] = ["mp2_quin-GaMe3", "mp2_dmap-BEt3", "tz_PMe3_x_PMe3-BEt3@CH4_111", "fdh_help0", "fdh_help1", "fdh_help2"]   # OOM-killed at ~7 GB; run it once there is room, or it holds up the rest
 
 
 def wake(msg):
