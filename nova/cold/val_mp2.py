@@ -29,7 +29,7 @@ def energies(atoms, ghost=(), b3=True):
     at = [("X-" + s if i in ghost else s, x) for i, (s, x) in enumerate(atoms)]
     mol = gto.M(atom=at, basis="def2-tzvp", verbose=0, max_memory=int(os.environ.get("MP2MEM", "3000")))   # MB per job; 15 GB box
     mf = scf.RHF(mol).density_fit(); mf.conv_tol = 1e-9; mf.kernel()
-    pt = mp.MP2(mf).density_fit(); pt.kernel()
+    pt = mp.MP2(mf).density_fit(); pt.kernel(with_t2=False)   # amplitudes are not used; holding them ran big pairs out of memory
     eos, ess = pt.e_corr_os if hasattr(pt, "e_corr_os") else None, pt.e_corr_ss if hasattr(pt, "e_corr_ss") else None
     r = dict(mp2=mf.e_tot + pt.e_corr, scs=(mf.e_tot + 1.2 * eos + ess / 3) if eos is not None else None, b3=None)
     if b3:

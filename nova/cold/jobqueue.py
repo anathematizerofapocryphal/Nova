@@ -46,6 +46,9 @@ for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exch
             job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
 for x in xw:
     job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
+for j in J:
+    if j["name"] == "exb_PEt3-GaMe3@CH4_111":
+        j["mem"] = 7.6                    # OOM-killed three times at ~7 GB
 
 
 def wake(msg):
@@ -111,7 +114,7 @@ def clear_claim(n):
 
 
 def main():
-    blocked = {}
+    blocked = {}; idle = None
     adopt(); MEMOF = {j["name"]: j["mem"] for j in J}
     st = json.load(open(STATE)) if os.path.exists(STATE) else dict(done=[], failed=[])
     run, tries, streak, last_ck = {}, {}, 0, 0
@@ -158,6 +161,9 @@ def main():
         if any(d in set(st["failed"]) for j in J for d in j["deps"]):   # deps failed: drop dependants
             for j in [j for j in J if any(d in set(st["failed"]) for d in j["deps"])]:
                 J.remove(j); st["failed"].append(j["name"] + "(dep)")
+        idle = (idle or time.time()) if cores >= 2 else None      # idle cores behind one long job: say so
+        if idle and time.time() - idle > 1200:
+            wake(f"queue: {cores} cores idle for 20 min, {len(J)} jobs left, failed: {st['failed']}"); idle = time.time() + 1e9
         if time.time() - last_ck > 900:
             checkpoint(); last_ck = time.time()
         time.sleep(30)
