@@ -38,7 +38,7 @@ while true; do
       $S/sync.sh >> $S/sync.log 2>&1; last_sync=$(date +%s)
     fi
   done
-  pgrep -f linkchem2.py >/dev/null && { used=$((used+2100)); nrun=$((nrun+1)); }   # PN1 thermochemistry cross-check
+  pgrep -f extra_job.py >/dev/null && { used=$((used+3100)); nrun=$((nrun+1)); }   # PN1 thermochemistry cross-check
   pending=0
   for n in $JOBS; do
     k=$(key "$n")

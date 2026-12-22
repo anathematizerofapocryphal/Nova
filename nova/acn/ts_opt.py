@@ -183,6 +183,16 @@ def fd_hess(syms, Xa, d, h=1.0e-3):
     return 0.5 * (H + H.T)
 
 
+def xtb_hess(syms, Xa, wd):
+    """GFN2 Hessian as the START of a TS search. Tested 22 Dec on 4 DFT Hessians: overlap with the DFT TS mode 0.86-0.98
+    in 3, second mode (0.93) in the 4th. Never used to judge a result."""
+    B.write_xyz(os.path.join(wd, "xh.xyz"), syms, Xa); f = os.path.join(wd, "xh.hessian")
+    if os.path.exists(f): os.remove(f)
+    B.xtb("xh.xyz --hess --namespace xh", wd)
+    v = [float(t) for l in open(f) if "$" not in l for t in l.split()]
+    return np.array(v).reshape(3 * len(syms), -1)
+
+
 def n_imag(syms, Xa, H):
     """Imaginary modes (< -50 cm-1) after projecting out translations and rotations (pyscf thermo)."""
     import numpy as np
@@ -214,7 +224,12 @@ def ts_dft(syms, X, wd, rounds=4, maxsteps=80, name=None):
         if not os.path.exists(guess):
             B.write_xyz(guess, syms, X)
         syms, X, _ = B.read_xyz(guess)   # same rounded coords on every restart
-        H0 = fd_hess(syms, X, os.path.join(wd, f"fdh_r{r}" if r else "fdh_guess"))
+        hdir = os.path.join(wd, f"fdh_r{r}" if r else "fdh_guess")
+        full = os.path.isdir(hdir) and len([f for f in os.listdir(hdir) if re.fullmatch(r"\d{3}[pm]\.npy", f)]) == 6 * len(syms)
+        if r == 0 and not full:   # first round: GFN2 Hessian (seconds, not a day); later rounds and the final check use DFT
+            H0 = xtb_hess(syms, X, wd)
+        else:
+            H0 = fd_hess(syms, X, hdir)
         print(f"round {r}: Hessian at the start has", n_imag(syms, X, H0), flush=True)
         start = X
         if os.path.exists(last):
