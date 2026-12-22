@@ -7,7 +7,12 @@ import barrier as B
 sys.path.insert(0, "/home/user/nova/solvolysis"); import run as RUN
 RUN.DATA = os.path.join(os.path.dirname(HERE), "edata")      # switch2 composite cache (energy.py / carbamate.py)
 RUN.SOLVENTS["CO2"] = ("O=C=O", 240.0, 1.6, 14.0, "O=C=O")
+B.SHUTTLE[7] = "N.N"                                           # two NH3 in a chain
 B.SHUTTLE[6] = "NC"                                            # second methylamine as relay (N first)
+B.REACTIONS.update({"IM2_NH3_shuttle": ("N", "CNS(=O)(=O)n1ccnc1", "subst:[S:1]-[n:2]", 1),     # lifetime in liquid NH3
+    "PP3_NH3_shuttle": ("N", "COP(C)(=O)n1ccnc1", "subst:[P:1]-[n:2]", 1),
+    "IM2_NH3_shuttle2": ("N", "CNS(=O)(=O)n1ccnc1", "subst:[S:1]-[n:2]", 7),
+    "PP3_NH3_shuttle2": ("N", "COP(C)(=O)n1ccnc1", "subst:[P:1]-[n:2]", 7)})
 B.REACTIONS.update({                                           # ordered by value (queue.sh runs them in this order)
     "IM2_MeNH2_shuttle": ("CN", "CNS(=O)(=O)n1ccnc1", "subst:[S:1]-[n:2]", 1),
     "PP3_MeNH2_shuttle": ("CN", "COP(C)(=O)n1ccnc1", "subst:[P:1]-[n:2]", 1),

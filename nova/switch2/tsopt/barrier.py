@@ -120,7 +120,13 @@ def build(nu, el, kind, shuttle):
             sN = n0 + n1
             sH = [n.GetIdx() for n in rmol.GetAtomWithIdx(sN).GetNeighbors() if n.GetSymbol() == "H"][0]
             pr.AddBond(nuH, sN, Chem.BondType.SINGLE); pr.RemoveBond(sN, sH); pr.AddBond(sH, acceptor, Chem.BondType.SINGLE)
-            form += [(nuH, sN, 1.02), (sH, acceptor, 1.03)]; brk += [(sN, sH)]
+            if shuttle == 7:   # WS4: two-NH3 relay, Nu-H -> N(1), N(1)-H -> N(2), N(2)-H -> acceptor
+                s2 = sN + 1; s2H = [n.GetIdx() for n in rmol.GetAtomWithIdx(s2).GetNeighbors() if n.GetSymbol() == "H"][0]
+                pr.RemoveBond(sH, acceptor); pr.AddBond(sH, s2, Chem.BondType.SINGLE)
+                pr.RemoveBond(s2, s2H); pr.AddBond(s2H, acceptor, Chem.BondType.SINGLE)
+                form += [(nuH, sN, 1.02), (sH, s2, 1.02), (s2H, acceptor, 1.03)]; brk += [(sN, sH), (s2, s2H)]
+            else:
+                form += [(nuH, sN, 1.02), (sH, acceptor, 1.03)]; brk += [(sN, sH)]
         else:
             pr.AddBond(nuH, acceptor, Chem.BondType.SINGLE); form += [(nuH, acceptor, 1.03)]
         pm = pr.GetMol()
