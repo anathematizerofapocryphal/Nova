@@ -240,3 +240,5 @@ principle" for the backbone, not a prediction for a nova solvent.
   the estimator, runs disagree in sign -> no verdict. To rerun denser when step 1 ends: `python solv8.py SCRATCH 4`.
 - 22 Dec 07:55: STEP 1 VERDICT = MELTS (details in PLAN_METHOD.md). Stopped by the pre-set rule. Two-solvent gate and nova sequences not
   started. Nothing is running. Waiting for the coordinator/user: explicit solvent (PLAN_MD.md gates 0-1, ~3 days), or stop here.
+- 22 Dec 07:58: coordinator decided: two-solvent gate will NOT be run; container stays idle. The explicit-solvent question is with the user.
+  If yes: first send the coordinator the gate-0 pass criteria (already fixed in PLAN_MD.md), then start gate 0.
