@@ -259,9 +259,13 @@ def ts_dft(syms, X, wd, rounds=4, maxsteps=80, name=None):
         raise RuntimeError(f"TS search not converged after {rounds} rounds")
     syms_t, Xt, _ = B.read_xyz(fin)
     if name: path_check(name, syms_t, Xt)
-    ni, low = n_imag(syms_t, Xt, fd_hess(syms_t, Xt, os.path.join(wd, "fdh_final")))   # replaces geomeTRIC's uncached "last"
+    Hf = fd_hess(syms_t, Xt, os.path.join(wd, "fdh_final"))
+    ni, low = n_imag(syms_t, Xt, Hf)   # replaces geomeTRIC's uncached "last"
     txt = f"DFT final Hessian: {ni} imaginary modes; lowest {low}"
     print(txt, flush=True); open(os.path.join(wd, "dft_nimag.txt"), "w").write(txt)
+    if name:
+        v = dict(n_imag=ni, **downhill(name, syms_t, Xt, Hf, wd)); v["valid"] = ni == 1 and v["connects_reactant"]
+        json.dump(v, open(os.path.join(wd, "verdict.json"), "w"), indent=1); print("verdict:", v, flush=True)
     return syms_t, Xt, txt
 
 
@@ -285,6 +289,56 @@ def cat_G(smi):
     return G
 
 
+def separated_G(name):
+    """G of the separated reactants (kJ/mol, 1 M, NH3 at 240 K). Raises if any stored energy is missing."""
+    import analyze
+    nu, el, _, sh = B.REACTIONS[name]; Gsep = 0.0
+    def nh3():
+        g = analyze.G_solvent("NH3")
+        if g is None: raise RuntimeError("G_solvent('NH3') is None: solvolysis gas/PCM energy files for NH3 are missing")
+        return g
+    for s in [nu, el]:
+        g = nh3() if s == "N" else analyze.G_solute(s, "NH3")
+        if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
+            d = analyze.load(s); gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
+            g = (d["E_gas"] + d["E_d3"] + d["dG_pcm_svp"]["NH3"] + d["G_rrho"][gk]) * B.H2KJ + B.R * B.T * math.log(0.0831446 * B.T)
+        Gsep += g
+    if sh == 1:
+        Gsep += nh3()
+    elif sh >= 2:
+        Gsep += cat_G(B.SHUTTLE[sh])     # catalyst at 1 M
+    return Gsep
+
+
+def downhill(name, syms, X, H, wd, step=0.25):
+    """Push the TS both ways along its imaginary DFT mode, relax each side in xTB and say what it became.
+    A TS for this reaction must give the reactants on one side. The other side may be the product or an intermediate."""
+    from pyscf.data import elements as E
+    nu, el, kind, sh = B.REACTIONS[name]; rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
+    heavy = lambda m: {tuple(sorted((q.GetBeginAtomIdx(), q.GetEndAtomIdx()))) for q in m.GetBonds()
+                       if "H" not in (q.GetBeginAtom().GetSymbol(), q.GetEndAtom().GetSymbol())}
+    R, P = heavy(rmol), heavy(pmol)
+    m = np.repeat([E.MASSES[E.charge(s)] for s in syms], 3) ** -.5
+    v = (np.linalg.eigh(.5 * (H + H.T) * np.outer(m, m))[1][:, 0] * m).reshape(-1, 3); v /= np.linalg.norm(v, axis=1).max()
+    open(os.path.join(wd, "lb.inp"), "w").write("$opt\n engine=lbfgs\n$end\n"); out = {}
+    for sgn, t in ((1, "dplus"), (-1, "dminus")):
+        f = os.path.join(wd, t + ".xtbopt.xyz")
+        if os.path.exists(f): os.remove(f)
+        B.write_xyz(os.path.join(wd, t + "0.xyz"), syms, np.asarray(X) + sgn * step * v)
+        B.xtb(f"{t}0.xyz --opt --input lb.inp --namespace {t}", wd)
+        if not os.path.exists(f): out[t] = "xtb failed"; continue
+        Y = B.read_xyz(f)[1]; D = np.linalg.norm(Y[:, None] - Y[None], axis=2); n = len(syms)
+        now = {(i, j) for i in range(n) for j in range(i + 1, n) if "H" not in (syms[i], syms[j]) and D[i, j] < 1.3 * (RCOV[syms[i]] + RCOV[syms[j]])}
+        nm = lambda q: [f"{syms[i]}{i}-{syms[j]}{j}" for i, j in sorted(q)]
+        out[t] = "reactant" if now == R else "product" if now == P else f"other: +{nm(now - R)} -{nm(R - now)}"
+        hc = lambda bonds: {f"{syms[i]}{i}": k for i in range(n) if syms[i] in "NOS" for k in [sum(1 for j in range(n) if syms[j] == "H" and bonds(i, j))]}
+        rh = {tuple(sorted((q.GetBeginAtomIdx(), q.GetEndAtomIdx()))) for q in rmol.GetBonds()}
+        h0, h1 = hc(lambda i, j: tuple(sorted((i, j))) in rh), hc(lambda i, j: D[i, j] < 1.25)
+        out[t + "_H_changes"] = {k: f"{h0[k]}->{h1[k]}" for k in h0 if h0[k] != h1[k]}
+    out["connects_reactant"] = "reactant" in (out["dplus"], out["dminus"]) and out["dplus"] != out["dminus"]
+    return out
+
+
 def run(name):
     out = os.path.join(OUT, name + ".json")
     if os.path.exists(out):
@@ -292,6 +346,7 @@ def run(name):
     t0 = time.time()
     B.CHARGE = Chem.GetFormalCharge(Chem.MolFromSmiles(B.SHUTTLE[B.REACTIONS[name][3]])) if B.REACTIONS[name][3] else 0
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
+    Gsep = separated_G(name)           # first, so that missing energies stop the job now and not after days
     tsx = os.path.join(wd, "ts_dft.xyz")
     if os.path.exists(tsx):            # resume: DFT TS already optimised (e.g. a crash in the final single points)
         nu, el, _, sh = B.REACTIONS[name]; k, scan = -1, [0.0]
@@ -308,22 +363,11 @@ def run(name):
         B.write_xyz(tsx, syms_t, Xt)
     ts = B.dft_points(syms_t, Xt, B.EPS_NH3)
     Gt, hout = B.g_rrho(wd, "ts_dft.xyz", "tsh")
-    import analyze
-    Gsep = 0.0
-    for s in [nu, el]:
-        g = analyze.G_solvent("NH3") if s == "N" else analyze.G_solute(s, "NH3")
-        if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
-            d = analyze.load(s); gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
-            g = (d["E_gas"] + d["E_d3"] + d["dG_pcm_svp"]["NH3"] + d["G_rrho"][gk]) * B.H2KJ + B.R * B.T * math.log(0.0831446 * B.T)
-        Gsep += g
-    if sh == 1:
-        Gsep += analyze.G_solvent("NH3")
-    elif sh >= 2:
-        Gsep += cat_G(B.SHUTTLE[sh])     # catalyst at 1 M
     corr = B.R * B.T * math.log(0.0831446 * B.T)
     G_ts = (ts["E_tz"] + ts["E_d3"] + ts["dG_pcm"] + Gt) * B.H2KJ + corr
     dG = G_ts - Gsep
-    res = dict(name=name, dG_act=dG, path=path_check(name, syms_t, Xt), xtb_scan_kcal=[(e - scan[0]) * 627.5095 for e in scan], ts_step=k,
+    vf = os.path.join(wd, "verdict.json"); verdict = json.load(open(vf)) if os.path.exists(vf) else None
+    res = dict(name=name, dG_act=dG, valid=verdict and verdict["valid"], verdict=verdict, path=path_check(name, syms_t, Xt), xtb_scan_kcal=[(e - scan[0]) * 627.5095 for e in scan], ts_step=k,
                xtb_imag_at_ts=len(re.findall(r"significant imaginary", hout)),
                dft_imag=open(os.path.join(wd, "dft_nimag.txt")).read() if os.path.exists(os.path.join(wd, "dft_nimag.txt")) else None, sec=time.time() - t0,
                k_240K_per_s_at_1M=(1.380649e-23 * B.T / 6.62607015e-34) * math.exp(-dG / (B.R * B.T)))
