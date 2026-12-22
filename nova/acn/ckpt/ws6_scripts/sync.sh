@@ -4,14 +4,16 @@ set -e
 R=/home/user/Nova; A=$R/nova/acn
 for d in $A/work_tsopt/*/; do d=${d%/};
   n=$(basename $d); c=$A/ckpt/$n; mkdir -p $c
-  for f in ts_guess.xyz ts_last.xyz dft_nimag.txt; do [ -f $d/$f ] && cp $d/$f $c/; done
-  for h in fdh_guess fdh_final; do
-    [ -d $d/$h ] || continue; mkdir -p $c/$h
-    find $d/$h -maxdepth 1 -name '*.npy' ! -name '*.tmp.npy' -exec cp -u {} $c/$h/ \;
+  for f in $d/ts_*.xyz $d/dft_nimag.txt; do [ -f $f ] && cp $f $c/; done
+  for h in $d/fdh_*/; do
+    h=$(basename $h); [ -d $d/$h ] || continue
+    case $h in *.stale*) continue;; esac
+    rm -rf $c/$h; mkdir -p $c/$h
+    find $d/$h -maxdepth 1 -name '*.npy' ! -name '*.tmp.npy' -exec cp {} $c/$h/ \;
   done
 done
 cd $R
-git add -A nova/acn/ckpt nova/acn/ts HANDOFF.md 2>/dev/null || true
+git add -A nova/acn/ckpt nova/acn/ts nova/acn/ts_opt.py HANDOFF.md 2>/dev/null || true
 git add nova/acn/ts_*.log 2>/dev/null || true
 git diff --cached --quiet || git commit -qm "ws6: checkpoint sync $(date -u +%H:%MZ)
 
