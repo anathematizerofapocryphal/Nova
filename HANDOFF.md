@@ -50,3 +50,15 @@ sync.sh now mirrors each gradient folder exactly, so a restore cannot mix geomet
 | amm_BN2_shuttle | none | not converged after 2 x 80 steps; continuing from a fresh Hessian (102 of 168 gradients kept) |
 
 Both amm_ values are far above the 103-118 target, but they are one path each. The real decay barrier is the LOWEST path, so the NH4+ jobs matter before calling these links safe.
+
+## 22 Dec 04:40Z: reorder, and a review of HANDOFF_DETAILED 1.1b (reversibility screen)
+Queue order is now PN1_shuttle, PN1_NH4, BN2_shuttle, PA1_NH4, SA1_NH4, BN2_NH4, then the extensions. PA1_NH4 was paused at row 50/78 (checkpointed). translation/linkchem2.py is cross-checking PN1's +51.6 (3-P chain cut, plus the product's tautomer); PN1_NH4 starts when it ends.
+PA1_shuttle recheck done: 1 imaginary mode (-1048). The TS is confirmed as a saddle.
+
+Review of the screen. The algebra is right, but it holds only if ligation and decay follow the SAME path with the SAME catalysis. Problems:
+1. **BN0 and BN1 have the wrong sign.** linkchem.py writes both as FORMATION reactions (BN0 = MeNH2 loading onto H3N-BH3, BN1 = dehydrocoupling that releases H2). Negative means they form downhill, so "RULED OUT" does not follow. The B-N chain is made by dehydrocoupling, not by the reverse of BN2, so the screen does not apply to BN2 either.
+2. **Catalysis.** copycycle.py's ligation limit (<= 74) is for a CATALYSED ligation; decay is the uncatalysed background along the rest of the strand. A copier acting only at the growing end speeds up the reverse there, not at every link. Then the thermodynamic condition is only that extension runs downhill: dG(solvolysis, neat) > -RT ln(0.01) = 9.2 kJ/mol at 10 mM monomer, not 43.6. PA1 (+5.0), SA1 (+6.1) and BN2 (+8.1, if made by condensation) miss that by 1-4 kJ/mol, which is within DFT error. So they need a little activation or more monomer, not necessarily IM2.
+3. **Activated monomers.** Ligation is then not the reverse of solvolysis, so "gap - dG" is not the drive required, and the "beyond every currency" rule-outs (HF list included) do not follow from it.
+4. **The DNA check fails, it does not validate.** It needs 76 and biology supplies about 64, so by its own rule the screen rejects DNA.
+5. Separate: translation/NOTES.md gives BN0 as -21 in neat NH3. NH3 is a PRODUCT there, so the correction is +7.1, giving -7.0. (BN0 loading is still downhill.)
+What stands: if the same (or no) catalysis acts on both directions, PA1/SA1/BN2 condensation fails and PN1 passes. PN1 first is a good call either way.
