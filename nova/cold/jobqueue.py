@@ -30,6 +30,7 @@ job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6
 for n in ["MeCN_x_MeCN-GaMe3@N2_77", "OMe2_x_OMe2-GaMe3@N2_77", "SMe2_x_SMe2-GaMe3@N2_77", "SMe2_x_SMe2-AlMe3@N2_77", "PMe3_x_PMe3-BF3@CH4_94",
           "NEt3_x_NEt3-GaMe3", "quin_x_quin-BMe3", "PEt3_x_PEt3-BMe3@CH4_94", "PMe3_x_PMe3-BEt3@CH4_111", "NMe3_x_NMe3-BMe3"]:
     job("tz_" + n, [PY, "hump_tz.py", n], 3.6)     # basis-set correction of every exchange scan: SVP was ~12-17 kJ/mol too low at Me2O-BF3
+job("wake_tz", ["/bin/sh", "-c", "echo tz_ basis-set corrections finished: rewrite RESULTS 4/4c, tell coordinator > $HOME/WAKE"], 0.1, [j["name"] for j in J if j["name"].startswith("tz_")])
 job("exc_task4", [PY, "exchange.py"], 3.2)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
 job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 4.4)
 job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
@@ -73,7 +74,7 @@ def sh(cmd, t=900):
 
 def checkpoint():
     env = f"cd {HERE} && OMP_NUM_THREADS=1 {PY}"
-    sh(f"{env} dative_window.py json > summary_dative.txt 2>&1; {env} lifetimes.py > /dev/null 2>&1")
+    sh(f"{env} dative_window.py json > summary_dative.txt 2>&1; {env} lifetimes.py > /dev/null 2>&1; {env} base_ceiling.py > /dev/null 2>&1")
     sh("git add nova/cellmodels/dative/*.json nova/cold && git commit -qm 'cold: queue checkpoint' -m 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019c1vsnHDE3dyhJ7VL6pn1V' >/dev/null 2>&1; true")
     for i in range(4):
         if sh("git push -q origin ws7-cold", 300) == 0:
