@@ -145,3 +145,4 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
 - 12:40Z: coordinator's charged set (preliminary): neutral 94.8, anion 140.2, NH4+ pair 78.0 from separated ions = 136.8 from the pair. Shape check now moves the counterion too (tsconf.py): 46 usable pair shapes, best only 1.5 lower in xTB; triester best so far 1.4 lower in DFT (about 93). DFT on pair and anion running (an/conf_pair.log, conf_anion.log).
   Method error (B3LYP usually 10-20 low) puts the triester at about 103-115, inside the 103-118 target: borderline, NOT a clear fail. PA_SN2 (~113 expected) would become ~123-133.
   PA1 acid route: only ONE real attempt so far. It failed because my guess started after the attack step. That is no evidence about the route.
+- 12:42Z: final Hessians for the coordinator's anion and neutral queued here after the BN2 jobs (its container stops jobs after 2 h).
