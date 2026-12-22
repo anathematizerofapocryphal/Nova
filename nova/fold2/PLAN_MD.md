@@ -80,3 +80,9 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
 - (a) 15:15. Acetonitrile (GAFF2 + RESP): 0.7546 +- 0.0005 g/cc = -2.8%: PASS, close to the limit.
 - (a) 15:15. Chloroform (GAFF2 + RESP): 1.422 +- 0.002 g/cc in the last 0.6 ns = -3.9%: FAIL. Its one repair: the published
   chloroform model shipped with AmberTools (frcmod.chcl3), unmodified, 2.5 ns.
+- (b) 16:20. Aryl-ester twist: RMSE 0.99 kJ/mol: PASS. Aryl-alkyne-aryl twist: RMSE 1.70: PASS, but with the wrong shape: GAFF2 prefers
+  crossed rings by 0.6 kJ/mol, the reference prefers flat rings by 3.9. It passes only because the effect is small. mPE has 11 such links,
+  so it is corrected anyway, before any gate-1 run: + A*sin^2(twist), A fitted to the diphenylacetylene reference only (twist_fix.json; RMSE falls
+  to about 0.03). This uses item (b)'s one repair. Direction to keep in mind: flat links are closer to the helix, so the fix may help it a
+  little, and B3LYP may overstate the preference for flat rings. Gate 1 therefore reports results with this term stated.
+- (c) partial, 2 of 7 distances per orientation: no verdict yet.

@@ -64,5 +64,8 @@ Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 
 - Its -[NHR-BH2]- backbone is C6's BN2. The coordinator reports that the chain can split without any NH3 at about +5.2 kJ/mol (1 M), so a
   dilute long chain would fall apart at equilibrium unless the splitting barrier is high. That barrier is not known yet.
 - So: NO boron parameters and no explicit-ammonia setup until C6's split_BN2 result is in. A stable fold is moot if the chain isn't stable.
-- If BN2 fails: mixPA_BN_one is mostly the same backbone, so it is in doubt too. Next would be phosphoramidate, then thiazyl_phos.
+- If BN2 fails: mixPA_BN_one is 7 of 8 units the same backbone, so it is in doubt too. Next would be phosphoramidate, then thiazyl_phos.
 - Gates 0-2 use mPE only and are not affected.
+- 22 Dec 16:20, literature from the coordinator (HANDOFF_DETAILED 9.4, main; not checked by me): polyaminoborane chains are cut by strong Lewis bases
+  and revert to the cyclic trimer, also slowly during synthesis. No rate for ammonia. The hold stands. Note: mixPA_BN_one is 7 of 8 units B-N
+  (pattern BBBABBBB in foldscreen.py), so it is exposed almost as much as aminoborane. The real B-N-free reserve is phosphoramidate, then thiazyl_phos.
