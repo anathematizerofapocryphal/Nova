@@ -93,3 +93,9 @@ at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbo
   boron and has no free lone pair, so it may be safer; not computed. Easy way out: sequences without "s", or a CH2CH2SH group.
 - Order for gate 3 left open until C6 reports ring closure (aminoborane) and the CH2-CH2 variant. thiazyl_phos moves up on chemistry, though it stays
   last on folding. Nothing to do now: gates 0-2 are mPE only.
+- Refinement from C6 (17:50): the reaction needs a nitrogen lone pair pushing out a good leaving group. Read from the repeat units (not computed):
+  - phosphoramidate: O-CH2-NH, phosphinate oxygen leaves, nitrogen is free to push. The full weakness, 11 times.
+  - mixPA_BN_one: its one site is O-CH2-N too (the good leaving group), but that nitrogen belongs to the next aminoborane unit and is
+    bonded to boron, so it has no free lone pair. Probably weaker; same for aminoborane's N-CH2-SH side group. Both need a calculation.
+  - thiazyl_phos: still nothing to attack this way. Now the only candidate free of both B-N and backbone carbon; its S-N and P-N barriers are not computed
+    by anyone yet, so it is unexamined, not safe. Those barriers should come before any folding work on it.
