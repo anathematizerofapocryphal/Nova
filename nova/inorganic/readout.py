@@ -96,6 +96,13 @@ def rxyz(p):
     return [x[0] for x in a], np.array([[float(v) for v in x[1:4]] for x in a])
 
 
+def chk_ok(path):
+    """True only if the chkfile holds orbitals: a run killed before its first SCF cycle leaves one without (22 Dec)."""
+    from pyscf import lib
+    try: return lib.chkfile.load(path, "scf/mo_coeff") is not None
+    except Exception: return False
+
+
 def dft(syms, X, q, upe, wd=None):
     """wd given: checkpointing (15 Dec). Each finished SCF is stored in wd/stage.json; a running SCF writes
     wd/<key>.chk every cycle and is restarted from it (init_guess='chk')."""
@@ -114,7 +121,7 @@ def dft(syms, X, q, upe, wd=None):
             mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = EPS
         if wd:
             mf.chkfile = os.path.join(wd, key + ".chk")
-            if os.path.exists(mf.chkfile): mf.init_guess = "chk"
+            if chk_ok(mf.chkfile): mf.init_guess = "chk"
         e = float(mf.kernel())
         if not mf.converged:
             mf = mf.newton(); e = float(mf.kernel())

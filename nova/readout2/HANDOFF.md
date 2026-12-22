@@ -26,7 +26,7 @@ Detached supervisor nova/readout2/super_ws3.sh: every 30 min restarts dead slots
 Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &
 
 ## RESUMED 22 Dec 03:40 UTC (weekly reset)
-All NH3 readout_all jobs and all 42 carrier-letter jobs are done; C:Fe:imidazole failed once (TypeError) and is being retried once.
+All NH3 readout_all jobs and all 42 carrier-letter jobs are done except C:Fe:imidazole. It kept failing on an empty SCF checkpoint left by a container restart; fixed 22 Dec (readout.chk_ok, also used in cu2fix) and re-queued.
 cu2fix now uses claims (claim_* dirs) and every slot runs it first, so the remaining Cu(II)/Fe(II) jobs (Cu2 HS-, Cu2 MeS-, Fe NH3, Fe HS-) run in parallel.
 Extension queued after that: trace metals Ni(II), Co(II), Mn(II) high-spin in NH3 (parent + the ORDER_L letters, 27 jobs). V, Mo and W are left out because their oxidation state and spin in NH3 are not settled.
 Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &

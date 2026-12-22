@@ -23,7 +23,7 @@ def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None):
         mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = R.EPS
     if chk:                                                   # SCF checkpoint every cycle (15 Dec)
         mf.chkfile = chk
-        if os.path.exists(chk): mf.init_guess = "chk"
+        if R.chk_ok(chk): mf.init_guess = "chk"
     e = mf.kernel(dm0) if dm0 is not None else mf.kernel()
     if not mf.converged:
         mf = mf.newton(); e = mf.kernel()
