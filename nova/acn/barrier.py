@@ -15,7 +15,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from rdkit import Chem
 from rdkit.Chem import AllChem
-sys.path.insert(0, "/home/user/nova/solvolysis")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "solvolysis"))
 
 XTB = "/tmp/claude-0/s/494505667444/scratchpad/tools/xtb-dist/bin/xtb"
 HERE = os.path.dirname(os.path.abspath(__file__))

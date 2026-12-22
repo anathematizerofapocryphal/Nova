@@ -1,4 +1,4 @@
-import sys; sys.path[:0]=["/home/user/nova/solvolysis","/home/user/nova/translation","/home/user/nova/acn"]
+import sys, os; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("solvolysis", "translation", "acn")]
 import run as RUN,analyze as A,math
 from reactions import SOLVENTS
 import pyscf.lib as L
@@ -12,7 +12,7 @@ ch="C[NH2+][BH2-][NH+](C)[BH3-]"
 print("xyz\n",RUN.load("CNB")["xyz"])
 for n,r,p in (("BN2 ammonolysis (table)",[ch,"N"],["C[NH2+][BH2-]N","C[NH2+][BH3-]"]),("product -> MeNH-BH2 + NH3",["C[NH2+][BH2-]N"],["CNB","N"]),("chain -> MeNH-BH2 + MeNH2BH3 (no NH3 used)",[ch],["CNB","C[NH2+][BH3-]"]),("MeNH2BH3 -> MeNH-BH2 + H2",["C[NH2+][BH3-]"],["CNB","[H][H]"])):
     print(n,"dG %.1f"%(sum(map(G,p))-sum(map(G,r))),flush=True)
-import json; sh={(c["solvent"],c["reaction"]):c["shift"] for c in json.load(open("/home/user/nova/translation/tautomers.json"))["_reaction_shifts"]}
+import json; sh={(c["solvent"],c["reaction"]):c["shift"] for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tautomers.json")))["_reaction_shifts"]}
 for n,s,r,p in RUN.reactions():
     if (s,n) in sh:
         g=lambda x:A.G_solvent(s) if x==SOLVENTS[s][0] else A.G_solute(x,s); d=sum(map(g,p))-sum(map(g,r))-(0 if SOLVENTS[s][0] in r else A.G_solvent(s))

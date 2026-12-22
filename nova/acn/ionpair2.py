@@ -1,7 +1,7 @@
 """More ion-pair placements for ionpair.py: DFT reversed the GFN2 order of its first two, so take every distinct GFN2 minimum
 within 9 kJ/mol (distinct = energy or N...O / N...P distances differ). Same composite. Adds to ts/ionpair.json."""
 import sys, os, re, json, math, glob
-sys.path.insert(0, "/home/user/nova/acn")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, ts_opt as T, barrier as B
 W = os.path.join(B.HERE, "work_tsopt", "ionpair"); OUT = os.path.join(T.OUT, "ionpair.json"); res = json.load(open(OUT)); ref = res["ref_separated_ions"]
 B.CHARGE = 0; S = []

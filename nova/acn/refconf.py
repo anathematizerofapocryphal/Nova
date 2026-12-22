@@ -1,7 +1,7 @@
 """Is the GFN2-lowest conformer also lowest in the DFT composite, for the neutral reference (MeO)3PO? Best 3 distinct of 16.
 (The anion (MeO)2PO2- has only 2 distinct GFN2 conformers; both are done: same order, 1.2 kJ/mol apart.) -> ts/refconf.json"""
 import sys, os, re, json, math
-sys.path.insert(0, "/home/user/nova/acn"); sys.path.insert(0, "/home/user/nova/solvolysis")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "solvolysis"))
 import ts_opt as T, barrier as B, analyze
 from rdkit import Chem
 from rdkit.Chem import AllChem

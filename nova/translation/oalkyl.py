@@ -2,8 +2,8 @@
 its vapour pressure (solvolysis/analyze.py). Products are the neutral acids; losing the proton to NH3 makes every one MORE
 downhill (not computed). Real phosphoramidate chain is -NH-P(O)R-O-CH2-NH-P-: its carbon sits between O and N, so it gets its
 own model. Thermodynamics only, one GFN2 conformer per species."""
-import sys, json, re, math
-sys.path[:0] = ["/home/user/nova/solvolysis", "/home/user/nova/translation", "/home/user/nova/acn"]
+import sys, os, json, re, math
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("solvolysis", "translation", "acn")]
 import numpy as np, run as RUN, analyze
 from rdkit import Chem
 from ts_opt import RCOV

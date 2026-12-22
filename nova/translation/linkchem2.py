@@ -3,7 +3,7 @@
   taut  the PN1 product H2N-PMe2=NMe against its tautomer HN=PMe2-NHMe (a lower tautomer lowers PN1 by the same amount)
 Usage: python linkchem2.py   -> linkchem2.json"""
 import sys, os, json, math
-sys.path.insert(0, "/home/user/nova/solvolysis")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "solvolysis"))
 import run as RUN
 from linkchem import G
 REACT = {
@@ -22,4 +22,4 @@ for n, (r, p) in REACT.items():
     neat = d - (8.314462618e-3 * 240 * math.log(35) if "N" in r else 0)
     out[n] = dict(dG_1M=d, dG_neat=neat, conv=[RUN.load(s).get("gas_conv") for s in r + p], imag=[RUN.load(s).get("imag") for s in r + p])
     print(f"{n:36s} dG(240 K) 1 M {d:7.1f}  neat {neat:7.1f}", flush=True)
-json.dump(out, open("/home/user/nova/translation/linkchem2.json", "w"), indent=1)
+json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "linkchem2.json"), "w"), indent=1)

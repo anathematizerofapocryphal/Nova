@@ -1,7 +1,7 @@
 """Can the NH3-track links break without any NH3? dG at 240 K, 1 M, same DFT composite as linkchem.py (PCM NH3).
 Unimolecular eliminations, alkyl shift and ring closure. Thermodynamics only: no barriers, one GFN2 conformer each."""
-import sys, json, math, re
-sys.path[:0] = ["/home/user/nova/solvolysis", "/home/user/nova/translation", "/home/user/nova/acn"]
+import sys, os, json, math, re
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("solvolysis", "translation", "acn")]
 import numpy as np, run as RUN
 from rdkit import Chem
 from ts_opt import RCOV

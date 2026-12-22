@@ -4,7 +4,7 @@ Starts: 16 random placements per form, GFN2 + ALPB acetonitrile (gas-phase xTB c
 the DFT composite used everywhere else (B3LYP-D3/TZVP gas + PCM(NH3) + GFN2 RRHO; here the RRHO is taken in ALPB, where the
 geometry is a minimum).  -> ts/ionpair.json ; dG < 0 = pair more stable than separate species."""
 import sys, os, re, json, math
-sys.path.insert(0, "/home/user/nova/acn")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, ts_opt as T, barrier as B
 from rdkit import Chem
 from rdkit.Chem import AllChem

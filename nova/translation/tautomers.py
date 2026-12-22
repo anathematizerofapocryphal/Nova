@@ -4,14 +4,14 @@ under repetition, plus the N-B-N proton shift. xTB screens; forms within CUT get
 Every optimised geometry must still have the bonds of its SMILES, or it is dropped (and logged).
 Usage: python tautomers.py xtb|dft   -> tautomers.json (ddG < 0 = the alternative is more stable than the form used)"""
 import sys, os, json
-sys.path[:0] = ["/home/user/nova/solvolysis", "/home/user/nova/translation", "/home/user/nova/acn"]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("solvolysis", "translation", "acn")]
 import numpy as np
 from rdkit import Chem, RDLogger
 import run as RUN
 from linkchem import REACT
 from reactions import SOLVENTS
 from ts_opt import RCOV
-RDLogger.DisableLog("rdApp.*"); CUT = 40.0; H2KJ = 2625.4996; OUT = "/home/user/nova/translation/tautomers.json"
+RDLogger.DisableLog("rdApp.*"); CUT = 40.0; H2KJ = 2625.4996; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tautomers.json")
 rx = [("NH3", n, r, p) for n, (r, p) in REACT.items()] + [(s, n, r, p) for n, s, r, p in RUN.reactions()]
 can = Chem.CanonSmiles
 EXTRA = {"C[NH2+][BH2-]N": ["CN[BH2-][NH3+]"]}

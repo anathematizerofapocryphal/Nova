@@ -1,6 +1,6 @@
 """Early dG_act at a converged TS, before the long DFT Hessian: same energies as ts_opt.run, xTB mode check only. Not a final result."""
 import sys, os, json, math
-sys.path.insert(0, "/home/user/nova/acn"); import numpy as np, ts_opt as T, barrier as B
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np, ts_opt as T, barrier as B
 n = sys.argv[1]; w = f"{B.HERE}/work_tsopt/{n}"; p = f"{w}/prelim"; os.makedirs(p, exist_ok=True); B.CHARGE = T.total_charge(n); G0 = T.separated_G(n)
 sy, X, _ = B.read_xyz(w + "/ts_conv.xyz"); print(n, T.path_check(n, sy, X), flush=True)
 B.SOLV = " --alpb acetonitrile" if B.REACTIONS[n][2].startswith("sn2:") else ""; H = T.xtb_hess(sy, X, p); print("xTB modes", T.n_imag(sy, X, H), T.downhill(n, sy, X, H, p), flush=True); B.SOLV = ""
