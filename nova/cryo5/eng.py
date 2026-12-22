@@ -138,7 +138,7 @@ def dim2_pairs():
 
 def task_dim2(a, b, wd, RES, h):
     """eps = max over a rigid radial DFT scan (wB97M-V/def2-TZVP, counterpoise) of the best of 40 GFN2-optimised starts.
-    Starts whose closest contact is under 0.80 of the vdW sum are chemistry, not solvation, and are dropped; if none is left GFN-FF is used."""
+    Starts whose closest contact is under 0.80 of the vdW sum (0.70 next to a hydrogen bond, which is itself exempt) are chemistry and are dropped; if none is left GFN-FF is used."""
     from pyscf import gto, dft, lib
     lib.num_threads(1)
     path = os.path.join(RES, f"dim2_{a}_{b}.partial.json")
@@ -158,7 +158,10 @@ def task_dim2(a, b, wd, RES, h):
                 if E is None or not os.path.exists(os.path.join(w, "xtbopt.xyz")): continue
                 Z = h.read_xyz_frames(os.path.join(w, "xtbopt.xyz"), n + len(SB))[0]
                 q = np.min(np.linalg.norm(Z[:n, None] - Z[None, n:], axis=2) / np.array([[VDW[x] + VDW[y] for y in SB] for x in SA]))
-                if q >= 0.80: got.append((E - EA - EB, Z.tolist(), float(q)))
+                Dm = np.linalg.norm(Z[:n, None] - Z[None, n:], axis=2)      # H bonds are allowed: H...N/O under 2.6 A
+                hb = np.array([[("H" in (x, y)) and bool({x, y} & {"N", "O"}) for y in SB] for x in SA]) & (Dm > 1.6)
+                q = np.min(np.where(hb, 9.0, Dm / np.array([[VDW[x] + VDW[y] for y in SB] for x in SA])))
+                if q >= (0.70 if hb.any() and (Dm[hb] < 2.6).any() else 0.80): got.append((E - EA - EB, Z.tolist(), float(q)))
             if got: break
         got.sort(key=lambda g: g[0])
         d = dict(syms=SA + SB, nA=n, geom=got[0][1], eps_start=-got[0][0], level=lvl, contact=got[0][2], n_ok=len(got), e={}); h.save(path, d)
