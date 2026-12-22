@@ -44,6 +44,8 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | HMDSO | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 | PNMe | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 | MeCN | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| MeOH | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
+| AcNH2 | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 | Me2S | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 | furan | 0.029 (assumed) | 0.003 (assumed) | 0.001 (assumed) | 0.070 (assumed) |
 
