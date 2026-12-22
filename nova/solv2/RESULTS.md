@@ -115,21 +115,22 @@ fails, link protonation in H2SO4 will be reported as "not computable", with lite
 - Main solvolysis queue: finished. The xTB steps are short (< 15 min) and skipped when done.
 - Restarts so far did not wipe the local disk, so checkpoints stay local. Results are pushed at every check.
 
-## HF barriers: PROVISIONAL, no verdicts yet (corrected 22 Dec)
-**Correction.** All TS searches of 15-16 Dec stopped at the 80-step limit ("Maximum iterations reached"), and the code
-accepted them as converged. The barriers and the "fails in liquid HF" verdicts for P-O-C and B-N given here before are
-withdrawn. Old JSONs are in ts2/ts/unconverged/. The Hessians themselves are sound (each at one geometry, checked).
+## HF barriers: 15-16 Dec runs WITHDRAWN, new runs in progress (22 Dec 04:45)
+None of the 15-16 Dec TS searches converged (80-step limit accepted as converged), and a bond check shows that none was on
+the intended reaction path. No barrier or verdict from them stands; JSONs are in ts2/ts/unconverged/.
 
-| Run | Gradient at step 80, rms/max (a.u.) | Imaginary modes | Unconverged value (kJ/mol) | Status |
-|---|---|---|---|---|
-| HF_PAO (P-O-C) | 3e-5 / 8e-5 | 1 (-505 cm-1) | -7.6 vs separated; +7.7 from complex | near a TS; only the steps are above threshold |
-| HF_BN (B-N) | 9e-4 / 2e-3 | 1 (-64 cm-1) | -4.0 vs separated; +85.7 from complex | not a stationary point; do not use |
-| HF_PA1 (P-N) | 5e-4 / 1.4e-3 | 0 | 198 vs separated | not a stationary point; replaced by HF_PA1_v2 |
-| HF_PA1_v2 (P-N, DFT-scan guess) | 9e-4 / 3e-3 | - | - | not converged |
+| Run | What the final geometry really is |
+|---|---|
+| HF_PAO (P-O-C) | the unreacted complex (F-P 4.29 A, P-O 1.64 A); the -505 cm-1 mode is not bond breaking |
+| HF_PA1, HF_PA1_v2 (P-N) | the wrong molecule: the restrained xTB step moved a methyl from N to P and formed an N-O bond |
+| HF_BN (B-N) | the separated product side (F-B 1.38 A, B...N 3.17 A), not a TS |
 
-- Fix: the search now continues in rounds of 80 steps, each from a fresh FD Hessian, and only a converged geometry gives
-  a barrier. The reruns are PAUSED (22 Dec 04:37, coordinator); geometries and Hessians are saved. Minimisations are convergence-checked
-  too. The P-N scan maximum (point 7) hit its own step limit, so it is only a guess.
+- New runs (ts2/guess2.py, ts2/ts3.py): model COP(=O)(OC)NC, the true phosphoramidate, for both P-N (HF_PN2) and P-O-C
+  (HF_POC2). 16 of 16 bond-checked xTB scans go from the right reactant to the right product. A TS is accepted only if it
+  converged, has one imaginary mode, and minimises to the reactant on one side and to something else on the other.
+- B-N needs no TS search. Its converged minimum is the HF adduct Me2B(F)-NH2Me (B-N intact, 1.63 A), at -89.6 kJ/mol
+  vs separated reactants. Products lie at -34.1, so losing the amine costs about +56 kJ/mol. Dative B-N bonds normally
+  break without an extra intrinsic barrier, so B-N **probably fails in HF** (needs 134-144). Estimate, not a computed barrier.
 - Pass/fail threshold for HF at 273.15 K: G_dec >= 134 / 139 / 144 kJ/mol for L = 1e3 / 1e4 / 1e5 (cellmodels/copycycle.req). A link passes HF only if its intrinsic barrier (from the pre-complex) clears this.
 
 ## P-N discrepancy with nova/solvolysis: resolved (22 Dec)
@@ -145,14 +146,8 @@ The 17 kJ/mol gap is electronic (P-CH3 vs P-OCH3). Use -31.6 for a phosphoramida
 -35 here is the P-methyl compound CP(=O)(NC)OC; -17 there is trimethyl phosphate. The P-N and P-O-C rows above should be
 read as P-methyl models in every solvent.
 
-## Check of the reversibility screen (HANDOFF_DETAILED 1.1b) for HF
-- Direct condensation: the rule dG(solvolysis) >= gap is correct. The gap depends on length: 43.6 / 54.1 kJ/mol for
-  L = 1e3 / 1e4 at 273 K (49.7 corresponds to L about 3.8e3).
-- Activated monomers: "shortfall must be covered by the currency" is exact only with the released leaving group at 1 M.
-  At concentration x the requirement drops by RT ln(1/x). Beyond IM2 (-50), P-O-C / B-N / P-N need x below
-  6e-4 / 4e-7 / 1e-6 M. So "ruled out" should read "needs continuous leaving-group removal". Hydrolysis by the solvent is
-  then a different reaction from ligation, and its barrier still decides survival.
-- The HF values ignore product protonation. Methylamine (pKBH+ 10.6) is protonated in HF. With amide and amine both
-  protonated (N-methylacetamide pKBH+ -0.42), amide solvolysis is 37.3 - 57.8 = **-20.5 kJ/mol**, independent of H0. Amide
-  therefore fails the screen too. Sulfenamide (+34.3) also releases methylamine; it would need pKBH+ >= 13.6 to pass.
-  Aqueous pK values are used on the H0 scale, so treat these as estimates.
+## Reversibility screen (HANDOFF_DETAILED 1.1b): retracted by the coordinator, 22 Dec
+It applies only to uncatalysed, unactivated condensation. It rules nothing out for catalysed or activated ligation, where
+the solvolysis barrier decides. One point from the check still stands: the HF values ignore product protonation. With
+amide and methylamine both protonated (pKBH+ -0.42 and 10.6), amide solvolysis is 37.3 - 57.8 = about -20 kJ/mol, so
+amide is not thermodynamically safe in HF either (estimate: aqueous pK values on the H0 scale). Its barrier would decide.

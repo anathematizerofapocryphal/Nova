@@ -51,3 +51,8 @@ precx.py HF_PAO_shuttle then HF_BN_shuttle. Restart after a container loss: queu
 ## 22 Dec 04:40 UTC: HF barriers paused, all 3 DFT lanes on the H2SO4 calibration
 ts2/PAUSED makes precx.py exit at once; delete it to resume the HF TS runs (P-O-C is nearly converged). After the calibration
 the lanes run ext.py (trace water, IL eps). No amide/sulfenamide barriers in HF: see the reversibility check in RESULTS.md.
+
+## 22 Dec 04:45 UTC: HF barriers restarted from new guesses (replaces the two 22 Dec notes above)
+The stop was retracted. Old HF geometries are on wrong paths: do not resume them (precx.py is obsolete). Lanes: calibration;
+ts3.py HF_PN2; ts3.py HF_POC2 (both resume), then shared calibration and ext.py. B-N needs no TS run (see RESULTS.md).
+Restart after a container loss: queue.sh + ckpt_loop.sh.

@@ -51,11 +51,12 @@ print("max err", m)
 P
 }
 
-pkill -f 'prot2_reopt.py opt' ; sleep 5          # old single-lane run; it resumes from its trajectory under the queue
+[ -n "$ADOPT" ] || pkill -f 'prot2_reopt.py opt' ; sleep 5          # old single-lane run; it resumes from its trajectory under the queue
 # lane 4 (xTB core): GFN2 for the extension species
 ( job ext_xtb python ext.py xtb ) &
 # lane 1: calibration opt -> dft -> report -> verdict
-( job prot_opt python prot2_reopt.py opt
+( [ -n "$ADOPT" ] && waitpid $ADOPT   # calibration process kept from the previous queue
+  job prot_opt python prot2_reopt.py opt
   until opt_done; do sleep 600; job prot_opt python prot2_reopt.py opt; done
   job prot_dft python prot2_reopt.py dft
   until dft_done; do sleep 600; job prot_dft python prot2_reopt.py dft; done
@@ -64,9 +65,8 @@ pkill -f 'prot2_reopt.py opt' ; sleep 5          # old single-lane run; it resum
 # lanes 2, 3: TS follow-ups (precx.py: P-N scan -> HF_PA1_v2; B-N pre-complex), then share the calibration, then the extension
 rest() { job prot_opt python prot2_reopt.py opt; job ext_dft python ext.py dft
   opt_done && job prot_dft python prot2_reopt.py dft; job ext_dft python ext.py dft; }
-( job ts_PA1_v2 bash -c "cd ts2 && python precx.py PA1"; rest ) &
-( job ts_PAO bash -c "cd ts2 && python precx.py HF_PAO_shuttle"
-  job ts_BN bash -c "cd ts2 && python precx.py HF_BN_shuttle"; rest ) &
+( job ts_PN2 bash -c "cd ts2 && python ts3.py HF_PN2"; rest ) &
+( job ts_POC2 bash -c "cd ts2 && python ts3.py HF_POC2"; rest ) &
 wait
 job ext_table python ext.py table
 (cd ts2 && ls ts) > logs/ts_done.txt
