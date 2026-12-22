@@ -122,15 +122,18 @@ soften**:
 - (b) torsion profiles, aryl-alkyne-aryl and aryl-ester, each RMSE ≤ 2 kJ/mol;
 - (c) methyl benzoate stacking, 2 orientations — well depth within 20%, distance within 0.2 Å.
 
-**Gate 0 progress (22 Dec 16:20Z) — both repair attempts are now committed:**
-- (a) acetonitrile −2.8% **PASS** (narrow); chloroform −3.9% **FAIL**, its one repair (published AmberTools model,
-  untuned) is running.
-- (b) ester 0.99 and alkyne 1.70 kJ/mol RMSE, both **PASS** — but C8 found the alkyne profile has the **wrong shape**
-  (GAFF2 prefers crossed rings, the reference is flat by 3.9 kJ/mol) and is spending (b)'s repair on it anyway. Worth
-  noting as good practice: it is fixing a curve that passed its stated test, because the test did not catch the fault.
-- (c) stacking: 2 of 7 distances per orientation done, no verdict.
-❗ **With both repairs spent, if chloroform's fails then gate 0 fails and there is no gate 1.** Expect that rather than
-be surprised by it.
+**⭐ **GATE 0 PASSES (22 Dec 19:13Z) — both repairs worked and gate 1 is running.**
+- **Densities:** MeCN **−2.8%** (narrow, against a 3% limit), CHCl3 **−0.8%** after its repair (was −3.9% FAIL).
+- **Torsions:** ester **0.99**, alkyne **0.02** kJ/mol RMSE after the shape fix (was 1.70). ✅ **The ester held at 0.99**,
+  which was the risk C0 flagged when C8 spent its one repair on a torsion that had already passed its numerical test —
+  the two share aromatic parameters, so the refit could have broken it. It did not.
+- **Stacking:** the force field is 8% and 4% too shallow (within the 20% limit), distances within 0.1 Å.
+- **wB97M-V agrees with B3LYP-D3 within 5% on both stacks**, so B3LYP-D3 stays the reference as pre-registered.
+
+❗ **GATE 1 started 19:13Z and runs past this session:** 2 × 50 ns MeCN (~28 h), then 2 × 50 ns CHCl3 (~14 h), rules
+unchanged (`SCREEN_AND_GATE1.md` §4). Checkpoints to branch `ws8-ckpt` about every 25 min. **C8 will send no interim
+verdict before the pre-set windows unless its early-stop rule triggers — do not read silence as trouble, and do not ask
+it for a partial fold fraction, which is the thing the pre-registration exists to prevent.**
 
 Reference for (b) and (c): B3LYP-D3(BJ)/def2-TZVP, counterpoise-corrected, with SAPT0 reported only.
 **Tie-break for (c), fixed before any data:** wB97M-V/def2-TZVP is run at the best distance of both orientations; if it
