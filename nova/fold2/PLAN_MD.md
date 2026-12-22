@@ -1,5 +1,6 @@
 # Plan: replace built-fold scoring with populations from explicit-solvent MD (container 8, 22 Dec)
 Status: PLAN ONLY. Nothing here has been run except the timings and parameter checks marked "measured".
+**Superseded the same day by PLAN_METHOD.md (cheaper, GFN-FF, coordinator's design). Kept as the fallback.**
 
 ## Question
 Do the letters determine the fold of a nova 12-mer? Answer it from how often each contact is formed at 300 K, not from

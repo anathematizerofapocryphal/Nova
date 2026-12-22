@@ -227,3 +227,5 @@ principle" for the backbone, not a prediction for a nova solvent.
 - Explicit-solvent MD with REST2, gated: mPE force field, helix hold/melt, fold from scratch, one nova family, screen.
 - Measured: 71-119 ns/day on 4 cores. Gates 0-1 are ~3 days; the full screen (~128 container-days) needs a GPU.
 - Awaiting the user's go for gates 0-1. Nothing is running. Tools are in scratch only (reinstall from the plan's Setup).
+- 22 Dec 04:05: ACTIVE PLAN is now nova/fold2/PLAN_METHOD.md (coordinator's design: GFN-FF, umbrella sampling on d6,
+  MBAR). PLAN_MD.md is the fallback. Next: step 1, hold8.py (4 helices x 500 ps unbiased; results in hold8.json).
