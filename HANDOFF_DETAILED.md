@@ -1316,8 +1316,12 @@ BN2_shuttle run was invalid with NH3 3.9 A from B:
   attacking N has given one away, the relay NH3 is taking it, the leaving N is taking one.
 - **amm_BN2_NH4** attacking N 2.39 -> 2.20, leaving N 1.98 -> 2.47. The NH4+ is mid-transfer to the
   leaving nitrogen, which is the intended mechanism and is placed correctly.
-- **split_BN2** B-N 1.63 -> 1.39 on one side while the cross-ring B-N goes 2.33 -> 2.99. The ring opens to
-  two monomers and 1.39 A is about a B=N bond, so the products look like two aminoboranes, as they should.
+- **split_BN2** the central B-N goes 2.33 -> 2.99 while the terminal B-N shortens 1.63 -> 1.39. The model is
+  a two-unit CHAIN, not a ring (earlier wording here said ring: corrected). 1.39 A with one H on that N and
+  two on that B identifies the fragment as MeNH=BH2, so this **is** the disproportionation C6 costed at
+  +5.2 kJ/mol and not some other break. The second fragment gets its extra H from BORON, not from the other
+  nitrogen: an H sits 1.39 A from the terminal B and 1.43 A from the inner N, bridging them. So the route is
+  a hydride shift, which is ordinary aminoborane redistribution chemistry.
 
 **Two caveats, recorded rather than buried:**
 1. **All three start with four imaginary modes in the xTB Hessian**, not only split_BN2 (shuttle
@@ -1328,3 +1332,11 @@ BN2_shuttle run was invalid with NH3 3.9 A from B:
    542 is the range the coordinator's known-broken bent-attack geometry produced on 22 Dec. The geometry
    above looks right, so the restraint handling several coordinates at once is the likely cause, but the
    number is logged so nobody rediscovers it as a surprise.
+
+**Independent check of the dilution figure.** With dG = +5.2 kJ/mol at 1 M and 240 K, K = exp(-5.2/RT) =
+0.074 M, and for one species going to two the half-dissociation point sits at a total concentration equal to
+K. That reproduces C6's 0.07 M from scratch. ⚠️ **It does not rule BN2 out, and should not be quoted as if it
+did:** the +5.2 was measured on a free two-unit chain, where the two halves drift apart. Inside a polymer the
+two halves stay tethered, and the effective local concentration of a tethered partner is normally 1-10 M, far
+above 0.074 M, so the same dG strongly favours the intact link. The dilution result bites on free short
+oligomers, not on a long chain.
