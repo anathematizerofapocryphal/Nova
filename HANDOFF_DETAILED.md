@@ -1501,3 +1501,77 @@ needs about 3-8 kJ/mol from each. MeCN-BF3, Me2S-BMe3, 2-picoline-BMe3, Me2S-BF3
 - **Not robust:** the solvent-loss term comes from hexane at 298 K; doubling it puts Me2S-BMe3 right at the bar.
 - **Main problem:** the bases in dative backbone links also grab the contact acids. A non-dative backbone avoids this.
 - **Fast joining needs bare acid ends.** A base capping them (water, ammonia, ether) makes joining too slow at 77 K.
+
+---
+
+## 9.4 Literature search on measured ammonolysis rates (C0, 22 Dec) — the answer is NO DATA, and why that matters
+
+Run at the user's instruction, as the step section 1.1a recommends: a measured rate includes every decay route at once,
+so it could bound a link's real barrier without an exhaustive path search. **It is the one line of evidence that could
+show a link IS safe.**
+
+### Result: there are no measured ammonolysis rate constants for any of the four classes
+
+Searched: phosphoramidate, sulfamide, phosphazene and aminoborane in liquid ammonia. **Nothing.** The one sustained
+programme on kinetics in liquid ammonia (Atherton, Page and co-workers, Huddersfield) covers **carbonyl esters and aryl
+halides only**; no phosphorus, sulfonyl or boron substrate appears in it.
+- Their apparatus is the right one and reaches **120 °C at about 90 bar**, so the measurement is feasible and simply has
+  not been made. They report 2-fluoropyridine "inert to solvolysis even at 120 °C".
+  https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/2293222
+- Mechanism for esters: NH3 adds reversibly to give a zwitterionic tetrahedral intermediate, and NH4+ acts as a general
+  acid catalyst, rate-limited by diffusion-controlled protonation of that intermediate. **This is the acid-catalysed
+  route C6 is computing for PA1 and PN1, confirmed experimentally for carbonyls** — worth knowing, but not a rate for us.
+  https://onlinelibrary.wiley.com/doi/10.1002/poc.3148
+
+### What exists instead: survival during synthesis, which bounds barriers from BELOW but only weakly
+
+❗ **This is the structural problem, and the next coordinator should understand it before repeating the search.** A
+synthesis that works proves the compound survived its own preparation. That is the right direction for a safety claim,
+but preparations run for **hours at low temperature**, and that converts into a very weak bound:
+
+| observation | bound on the barrier |
+|---|---|
+| survives 1 h at 240 K | ≥ 75 kJ/mol (half lost) to 84 (1% lost) |
+| survives 24 h at 240 K | ≥ 82 to 90 |
+| survives 24 h at 298 K | ≥ 102 to 113 |
+| survives 24 h at 120 °C | ≥ 128 to 142 |
+| survives 7 days at 120 °C | ≥ 142 to 156 |
+
+**The NH3 decay target is 103–118.** So only survival at or above room temperature for a day, or at 120 °C for hours,
+gives a bound inside the window. **Low-temperature preparations cannot settle this however many are found.**
+
+- **Sulfamide is the best case found and still falls short.** It is made from SO2F2 in a 20:1–50:1 excess of liquid
+  ammonia at about −40 °C, "sulfamide which dissolves in the liquid ammonia", roughly 2.5 h, 80–90% overall yield, with
+  NH4F the only significant by-product; the patent's complaint about rival solvents is that they "cause slow
+  decomposition of sulfamide", i.e. ammonia is the gentle one. **Bound: ≥ about 80 kJ/mol at 233 K. Needed: 103–118.**
+  So SA1 survives ammonia for hours at 240 K — which the project never doubted — and the result is silent on 1e5 years.
+  https://patents.google.com/patent/US3411889A/en
+- **Phosphazenes: no liquid-ammonia data at all.** The ammonothermal literature runs at 1070 K and 120 MPa, where
+  molecular P–N compounds **condense into nitridophosphates**. That is evidence that hot ammonia destroys this class,
+  not that cold ammonia preserves it. https://epub.ub.uni-muenchen.de/71307/1/ejic.202000041.pdf
+- **Cycloborazanes (BH2NH2)n are made in liquid ammonia** (NaNH2 route, Böddeker, Shore & Bunting 1966), and cyclic forms
+  are reported more stable thermally and to hydrolysis than the chains. Paywalled; conditions not obtained.
+  https://pubs.acs.org/doi/10.1021/ja00971a017
+
+### ⭐ The one find that changes a project claim: BN2 depolymerisation has an experimental analogue
+
+Polyaminoborane chains [H2B-NMeH]n — **the same backbone as BN2 and as C8's lead folding candidate** — are known to be
+cut by Lewis bases and to revert to the cyclic trimer:
+- **Mid-chain scission by one equivalent of an N-heterocyclic carbene per repeat unit** gives the aminoborane–NHC adduct
+  (Manners; Stubbs, Jurca, Leitao, Woodall & Manners 2013, "Polyaminoborane main chain scission using N-heterocyclic
+  carbenes"). https://pmc.ncbi.nlm.nih.gov/articles/PMC6391989/
+- **Na[N(SiMe3)2] depolymerises it selectively to the cyclic trimer** (Weller, 2023), by a non-nucleophilic base route.
+- **It reverts on standing during its own synthesis:** with TiCl2Cp2/nBuLi, "a decrease in Mn was observed when extended
+  reaction times were used (16 hours), which was attributed to depolymerisation to the cyclic trimer."
+
+⚠️ **How much this is worth.** NHCs and silylamides are far stronger Lewis bases than NH3, so none of this is a measured
+rate for ammonia and none of it proves BN2 fails. But **the chain-to-cyclic route C6 costed at +5.2 kJ/mol is a known
+experimental reaction of this exact backbone, happening unprompted in 16 h at synthesis temperature.** It stops being a
+hypothetical route. This strengthens the case for `split_BN2` being the deciding calculation, and it is a reason for C8
+not to commit boron parameters and explicit-ammonia compute to an aminoborane folder until that answer is in.
+
+### What to search instead, if anyone repeats this
+Not synthesis papers. Look for **stability or storage studies in ammonia at or above room temperature** — ammonothermal
+work below about 500 K, autoclave corrosion and fertiliser-industry studies (phosphoramides in anhydrous ammonia),
+or ask whether the Huddersfield group has unpublished phosphorus substrates. A single "no change after 24 h at 120 °C"
+for any of the four classes would bound its barrier at ≥128 and settle more than every calculation in this project.
