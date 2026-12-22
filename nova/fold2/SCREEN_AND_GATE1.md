@@ -78,3 +78,18 @@ Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 
   catalyst). Aminoborane is untested on this one route, not shown to be fragile.
 - phosphoramidate (PA1): acid-assisted route about 104 +- 15 against a target of 103-118. Not a failure, but no longer a safe fallback.
 - Order unchanged: aminoborane, then mixPA_BN_one (mostly B-N) / phosphoramidate, then thiazyl_phos. Decide again when both barriers are final.
+
+## 8. Backbone chemistry vs the screen (22 Dec 17:50; link_check.py on the real 12-mer repeat units)
+C6 (via the coordinator, HANDOFF_DETAILED 9.6; preliminary, not checked by me): NH3 attacks the O-CH2-N carbon of the real phosphoramidate chain
+at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbon bonded to N and to another N/O. In our families:
+| family | such carbons in the backbone, per 12-mer | in side groups | reading |
+|---|---|---|---|
+| phosphoramidate | 11 | 0 | fails as built; back only with C6's O-CH2-CH2-N version |
+| mixPA_BN_one | 1 | 3 | one weak link per chain, plus the B-N question |
+| aminoborane | 0 (no backbone carbon) | 3 | backbone not exposed; side group "s" is N-CH2-SH, same pattern with sulfur |
+| thiazyl_phos | 0 (no backbone carbon) | 0 | not exposed to THIS failure; its S-N and P-N links have their own barriers |
+- The screen did use the real repeat units (foldscreen.py), not simplified models.
+- NEW flag: in aminoborane "s" sits on nitrogen (N-CH2-SH). Losing it would cut a side group, not the chain. Its N is bonded to
+  boron and has no free lone pair, so it may be safer; not computed. Easy way out: sequences without "s", or a CH2CH2SH group.
+- Order for gate 3 left open until C6 reports ring closure (aminoborane) and the CH2-CH2 variant. thiazyl_phos moves up on chemistry, though it stays
+  last on folding. Nothing to do now: gates 0-2 are mPE only.

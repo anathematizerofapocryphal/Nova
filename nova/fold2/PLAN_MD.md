@@ -90,3 +90,4 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
   this model for chloroform.
 - (c) 17:12, 6 of 7 distances: force field 7.7% (parallel-displaced) and 5.4% (antiparallel) too shallow, best distance 3.4 A in both methods.
   Not final: the 3.2 A points and the wB97M-V depth check are still to come.
+- (c) 17:48. SAPT0 agrees with B3LYP-D3(BJ) at the well bottoms: parallel-displaced -21.3 (3.45 A), antiparallel -23.1 (3.40 A) kJ/mol. wB97M-V running.
