@@ -1241,7 +1241,7 @@ Nine older network files carry a dG_act that nobody has checked for the right mo
 | ✅ SA1 252 refiled, and it is a CEILING | C6, 22 Dec | now amm_SA1_ownH. **Decay goes by the easiest path, so 252 can only ever be an upper bound on the sulfamide's true barrier, i.e. a ceiling on its stability.** A lower relay or acid barrier makes the link worse; a higher one changes nothing. No result can make this link look better than 252 implies. (The coordinator suggested on 22 Dec that a dominant internal-H route would put the link in better shape than the doc says; that was backwards and C6 corrected it.) The path is also not purely internal: the relay NH3 takes a proton from the attacking N in that TS, so "ownH" is imprecise, and there is no IRC yet. The acid path is the likelier weak point but SA1_NH4 has no usable guess | relay path requeued; SA1_NH4 needs a new guess |
 | ✅ RESOLVED: IM2 is well-posed | C4, 22 Dec (corrects an entry made the same day) | The earlier "IM2 reaches no product with any of 8 seeds" was a symptom of soft_scan, not of the chemistry. Embedded DIRECTLY, MeNHSO2NHMe + imidazole + NH3 relaxes intact in xTB from 4/4 seeds, so the template is right and the product IS bound. The fault is soft_scan's endpoint pulling: 5 of 8 seeds scramble in the reactant step and 3 in the product step. The running DFT search's own geometry is intact | any scan-made guess needs BOTH ends checked; C4 tsrun.py does |
 | ⚠️ IM2/PP3 barriers are UPPER BOUNDS, PERMANENTLY | C4, 22 Dec | A single-NH3 relay forces side-on attack (N-S-N about 76 deg). A LOW barrier proves the currency is labile; a HIGH one does NOT prove it is stable. **A two-NH3 relay is affordable (29-30 atoms, about the size of the current jobs) and C4 is preparing one- and two-NH3 versions for IM2 and PP3, but C4 confirms it will NOT give a floor:** any single TS bounds the lowest barrier from above, so a longer relay only tightens the bound and lets the attack open towards in-line. Consistent with section 1.1a; the upper-bound limit is permanent | C4 |
-| ⚠️⚠️ The currency lifetime that matters is NOT computed | C4, 22 Dec | All IM2/PP3/SS1 barrier jobs use MeNH2 as the nucleophile at 1 M. The number a cell cares about is loss to the SOLVENT, i.e. attack by NH3 at about 35 M, which has not been computed at all. **Do not rest link-reachability or lifetime claims on IM2 kinetics.** IM2's thermodynamic drive (-50.4) is unaffected | C4 to run IM2 + NH3 and PP3 + NH3 ahead of IM4/PP4 |
+| ✅ OUT OF DATE (C4: since 05:12 on 22 Dec the jobs use NH3 referenced to the pure liquid; do not apply the factor of 35) — was: The currency lifetime that matters is NOT computed | C4, 22 Dec | All IM2/PP3/SS1 barrier jobs use MeNH2 as the nucleophile at 1 M. The number a cell cares about is loss to the SOLVENT, i.e. attack by NH3 at about 35 M, which has not been computed at all. **Do not rest link-reachability or lifetime claims on IM2 kinetics.** IM2's thermodynamic drive (-50.4) is unaffected | C4 to run IM2 + NH3 and PP3 + NH3 ahead of IM4/PP4 |
 | ✅ C4 geometries clean | C4, 22 Dec | conncheck plus an H and relay check found no migrated groups in the IM2, PP3 or SS1 geometries DFT is using. No barrier finished, nothing withdrawn | - |
 | ⚠️ IM2 has NO BARRIER YET, not "no failing route found" | C4, 22 Dec | The coordinator applied section 1.1a's wording to IM2; C4 corrects that it is too generous, because **no IM2 route has been tested to completion**. 1.1a's "no failing route found among those tested" presumes finished calculations. The honest line for IM2 is simply "no barrier yet" | C4: IM2 + NH3 and PP3 + NH3 running first; MeNH2 jobs paused with checkpoints |
 | ✅ WITHDRAWN (same day): the G_solvent("NH3") "crash risk" | C4 raised it 22 Dec, then withdrew it | **A false alarm, and a local one.** The NH3 solvolysis files ARE in git on main (C6). G_solvent returned None in C4's container only because its own tsrun.py redirects the data folder. **No project-wide risk existed.** ⚠️ The coordinator relayed it to every container as an urgent crash risk without first asking whether it was local, and separately attributed SA1_shuttle's 15 Dec stop to it; C6 says that was the container reboot, and C4 never investigated it. Both were the coordinator's additions, not C4's claims. The sound residue: checking reference energies before a long job is sensible, and C6's 5f98b02 now does it automatically | nothing to fix |
@@ -1366,15 +1366,21 @@ converging on a saddle at all - a sliding-downhill run shows plausible geometrie
 
 **Independent check of the dilution figure.** With dG = +5.2 kJ/mol at 1 M and 240 K, K = exp(-5.2/RT) =
 0.074 M, and for one species going to two the half-dissociation point sits at a total concentration equal to
-K. That reproduces C6's 0.07 M from scratch. ⚠️ **It does not rule BN2 out, and should not be quoted as if it
-did:** the +5.2 was measured on a free two-unit chain, where the two halves drift apart. Inside a polymer the
-two halves stay tethered, and the effective local concentration of a tethered partner is normally 1-10 M, far
-above 0.074 M, so the same dG strongly favours the intact link. The dilution result bites on free short
-oligomers, not on a long chain.
+K. That reproduces C6's 0.07 M from scratch. ❗ **Corrected 22 Dec: this counts against BN2.** The earlier text said the halves stay tethered in a polymer.
+They do not: a cut linear backbone gives two pieces that drift apart, so a dilute long chain falls apart at
+equilibrium. BN2 then depends entirely on the splitting barrier (split_BN2), which is not known. Not
+eliminated, but metastable at best. The +5.2 is within DFT error and rests on one conformer.
 
 ---
 
 ## 9.1 Thermodynamic screen for folding: what can be ruled out on paper (C0, 22 Dec)
+
+❗ **CORRECTIONS (22 Dec, final review), which override conclusions 1 and 3 and the aggregation caveat below:**
+- **Conclusion 1 is withdrawn.** It assumed a delta mismatch of 10. Ammonia (about 29) against alkyl (about 16) is
+  13, so a 12-mer needs about 5-8 buried groups of 50 cm3/mol, or 2-4 of 100. Cores are not ruled out.
+- **Conclusion 3's "no solvophobic effect at all" in ionic melts is wrong.** Only the larger entropy bill stands.
+- **Conclusion 2 covers only the entropy side;** contacts in cold liquids are still limited by solubility.
+- **Aggregation versus folding depends on concentration.** It is a risk to check, not a rule-out.
 
 Prompted by the user's question about simple thermodynamics, and sent to C8 to check and apply before the
 explicit-solvent run. **These are order-of-magnitude budgets. They can kill a candidate that fails by a wide

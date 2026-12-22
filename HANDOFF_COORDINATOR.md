@@ -88,8 +88,8 @@ C6 caught four of my errors today, every one of which would otherwise have enter
 a bent-attack geometry, a kcal/kJ units error that reversed a conclusion, a premature rule-out based on an
 untrustworthy method, and a comparison that mixed raw with method-corrected numbers. **It also pre-registers
 its agreement bands before seeing a result, and withdrew its own number when mine disagreed.** Treat its
-pushback as the most reliable signal you have. It owns `ts_opt.py`; take that file from `ws6-barriers`
-rather than from main, and do not edit it on main.
+pushback as the most reliable signal you have. It owns `ts_opt.py`; take that file from `main` (bf057ab4 or later) and
+leave edits to C6.
 
 ---
 
@@ -257,11 +257,14 @@ PN1 36.4 / 57.1 — **the three small margins are zero within DFT error.**
 - The PA chain can split with no NH3 for +16.6 at 1 M, open only when dilute (~2e-4 M).
 - PA1 O-to-N methyl shift **−17.6**. PN1 ring closure per unit: −15.3 (2-P chain) but **+2.6 (3-P chain)** —
   not converged with chain length.
-- ⚠️ **Dilution does not rule these out.** `K = exp(−dG/RT)` and, for one species going to two, half
-  dissociation sits at a total concentration equal to K — 0.074 M for BN2, ~0.02 M for PN1 rings. But those
-  were measured on **free short oligomers whose halves drift apart**. In a polymer the halves stay tethered,
-  and a tethered partner's effective concentration is normally 1–10 M, far above 0.074 M, so the same dG
-  strongly favours the intact link. **PN1 and BN2 are metastable, not eliminated.**
+- ❗ **Dilution DOES count against these links (corrected; the earlier text here said the opposite).** I had
+  argued that the two halves of a broken link stay tethered inside a polymer. They do not: cut a linear
+  backbone and the two pieces drift apart, exactly as in the short model. Tethering helps only if something
+  else holds the pieces together (a ladder, a duplex, a fold). With K about 0.074 M for BN2, a dilute chain of
+  thousands of links falls apart at equilibrium. So **BN2 survives only if its splitting barrier is high
+  enough, which makes `split_BN2` a deciding calculation.** PN1 ring closure (about 0.02 M) is the same kind of
+  problem. Both are at best metastable. They are not eliminated, because no barrier is known yet. The +5.2 is
+  itself within DFT error and rests on one conformer.
 
 ### 5.8 Solubility
 `χ = Vs[(δ1−δ2)² + 2 l12 δ1 δ2]/RT`, needs χ < 0.5; `χc = 0.5(1+1/√r)²`.
@@ -333,18 +336,18 @@ HF at 273 K, 72–120 in S8 at 400 K, 81–135 in NaAlCl4 at 450 K. A 30-mer owe
 
 Four conclusions, in order of how much they rule out:
 
-1. ❗ **A 12-mer cannot pay for a fold by burial in a 240 K solvent.** It owes 43–72 and needs 9–14
-   well-mismatched groups out of 12 residues, leaving none to keep it dissolved. Length does not fix it —
-   bill and contact count both scale with N; what changes is the surface-to-interior ratio, and **a 12-mer
-   has essentially no interior.** So a short folder must be held by contacts that pay more than burial:
-   stacking, dative bonds, metal coordination. That is almost certainly why mPE folds. **Any candidate whose
-   folding story is a solvophobic core at 12–20 units is dead on paper.**
+1. ⚠️ **WITHDRAWN: "a 12-mer cannot pay for a fold by burial at 240 K".** That assumed a delta mismatch of 10
+   and 50 cm3/mol groups. Ammonia's delta is about 29 (from its heat of vaporisation) and an alkyl group's is
+   about 16, a mismatch of 13. That pays about 9 kJ/mol per 50 cm3/mol group and 17 per 100, so a 12-mer needs
+   roughly 5-8 or 2-4 fully buried groups. **Do not drop solvophobic-core candidates on this screen.** What
+   survives: a 12-mer buries few groups completely, so short folders are marginal and strong directional
+   contacts help. Work out the mismatch for each solvent.
 2. ❗ **Folding is about 3× cheaper at 77 K than at 240 K**, because the bill is T·dS. The cold liquids that
    are hostile for link chemistry are **generous for holding a shape**. This is the first result in the
    project pointing the cold solvents' way and I think it deserves real attention.
-3. ❗ **Molten salts and liquid sulfur are worst, on two counts at once** — the largest bills, and an ionic
-   melt offers **no solvophobic effect at all** to pay with, since nothing is "disliked by the solvent" when
-   the solvent is ions. A molten-salt fold must be held by covalent or dative bonds.
+3. ⚠️ **PARTLY WITHDRAWN.** The entropy bill is largest in molten salts and liquid sulfur, but "an ionic melt
+   offers no solvophobic effect at all" was wrong: melts are very cohesive, nonpolar solutes dissolve poorly in
+   them, and surfactants form micelles in some ionic liquids. **Do not exclude melts on this basis.**
 4. ⚠️ **Solubility and foldability pull in opposite directions in the same δ space.** C5's screen selects
    groups the solvent *likes*, which is exactly wrong for a core. A folder needs groups on **both** sides of
    the solvent's δ. **A candidate with a single uniform δ is a solubility candidate, not a folding
@@ -354,7 +357,8 @@ Two caveats on the screen itself: the per-residue figure is calibrated on polype
 comparable number of soft torsions, so **a stiffer backbone pays less** — a real design lever, but with a
 limit, since a fully rigid chain has one shape whatever its sequence and sequence-dependent shape is the
 whole point. And the competition is **aggregation, not the random coil**: if the same contacts form between
-two chains as within one, aggregation wins, so a flat stack or untwisted sheet fails on paper.
+two chains as within one, aggregation competes, and which wins depends on concentration: dilution favours folding. So it is a risk to
+check for flat stacks and sheets, not a paper rule-out (the earlier text overstated this).
 
 **These are order-of-magnitude budgets. They can kill a candidate that fails by a wide margin; they cannot
 certify one that passes.** C8 has been asked to redo the arithmetic rather than inherit mine.
@@ -467,7 +471,8 @@ produced a wrong verdict today.
   both fallen into this trap when they reported my pushes missing. **That was wrong, and both of them were
   reporting accurately.** The commit times settle it: the handoff (acb662fb) was committed at **14:50:25**
   and C4 looked at **14:46** — it genuinely did not exist yet. The BN2 checkpoints (a847a908) were committed
-  at **14:47:32** and C6 looked at **14:47** — also genuinely not there yet. I had confused "it is there when
+  at **14:47:32**, after C6's message was sent (14:45:56), so they were not there either. (C6 later said its copy
+  of the branch was also stale: it quoted 40ea0323 as the last commit when two later ones existed.) I had confused "it is there when
   I check" with "it was there when they checked", then generalised from my own real stale-ref case to two
   cases that were simply me being slower than I thought. C4 pushed back with its reflog and was right to.
   **The lesson for you: when a container reports your work missing, compare its timestamp against your commit
@@ -480,7 +485,8 @@ produced a wrong verdict today.
 
 1. **Ask the user about the ammonolysis literature search** (§4.1). It is the only route to a *positive*
    safety result and it is cheap. I never got an answer and I think that is the biggest gap.
-2. **Check whether C6's `soft_scan` fix reached main** (§7.5). If not, main is unsafe for new guesses.
+2. **Make sure every container running barriers has taken `ts_opt.py` and `barrier.py` from main** (§7.5). C6's
+   fix is there now; older branch copies are still broken.
 3. **Ask C6 how its better BN2 starts are going.** Do NOT ask it to resume the checkpoints on `ws0-anion`:
    C6 found all three searches had slid to products and is deliberately rebuilding from better guesses
    instead (§3). BN2 still has no barrier of any kind, so this remains the largest hole in the link table.
@@ -496,3 +502,24 @@ only because someone re-checked them. **The two results I would actually defend 
 effect** (because the systematic error cancels in a difference) **and PN1's 243 against a 103–118 target**
 (because the margin is twice the error). Everything else is an upper bound on one path, and should be
 written that way.
+
+
+---
+
+## 10. Last corrections and loose ends (22 Dec, about 15:00Z)
+
+- **Sections 5.7 and 6 were corrected after a final self-review.** Three claims I had already sent to containers
+  are withdrawn: tethering rescues BN2; a 12-mer cannot fold by burial at 240 K; melts have no solvophobic
+  effect. C3, C5, C7, C8, C9 and C10 were all sent parts of the folding screen, so check none has dropped a candidate
+  because of it.
+- **"Cold is about 3x cheaper for folding" is only the entropy side.** A core still needs groups the solvent
+  dislikes, and those are what stop a chain dissolving in the cold liquids. Promising, not shown.
+- **`split_BN2` hydrogen, checked by C0 as well:** H9 starts on N1 (1.02 A) and ends between N3 and B5. It is a
+  proton from nitrogen, as C6 said.
+- **Usage:** the session record showed a warning on the 7-day limit, which resets 27 Dec 12:00Z.
+- **Older documents:** checkpoint 1 https://claude.ai/code/artifact/83c82fab-2aaa-4009-a1ce-67fdbc8fa780 ; 10 Dec
+  handoff https://claude.ai/code/artifact/e24c7599-aacd-432b-91f8-692dee556cc8 ; project backup
+  https://claude.ai/artifact/8aRkprcr9nCij9emZvJ32V . All predate this handoff.
+- **Older threads this file does not cover:** heredity without pairing, inorganic (polytype) genes, translation
+  steps, cell-level models (`nova/cellmodels/`), explicit-solvent runs in molten salt and sulfur (never started).
+  Use `HANDOFF_DETAILED.md` and `HANDOFF_C0.md`.
