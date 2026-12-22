@@ -1,0 +1,56 @@
+# Plan: replace built-fold scoring with populations from explicit-solvent MD (container 8, 22 Dec)
+Status: PLAN ONLY. Nothing here has been run except the timings and parameter checks marked "measured".
+
+## Question
+Do the letters determine the fold of a nova 12-mer? Answer it from how often each contact is formed at 300 K, not from
+minima + RRHO (gdiag8: ~50 kJ/mol scatter). Explicit acetonitrile is still a stand-in for the nova solvents, so a
+positive result still only means "possible in principle".
+
+## Measured here (4 CPU cores, no GPU; short 30-s timings, provisional Gasteiger charges)
+| What | Speed |
+|---|---|
+| mPE 12-mer + 2,200 acetonitriles (13,502 atoms, 0.69 g/cc), GROMACS, 2 fs / 3 fs | 71 / 119 ns/day |
+| same box, OpenMM CPU, 4 fs | 25 ns/day |
+| mPE in implicit solvent (GBn2), OpenMM, 4 fs, 1 core | 26 ns/day |
+| AIMNet2 (machine-learned potential), aminoborane / thiazyl_phos 12-mer, gas phase, 2 threads, 1 fs | 1.0 / 0.8 ns/day |
+- 4 fs crashed in GROMACS (LINCS), so use 2-3 fs. Budgets below assume 100 ns/day.
+- AIMNet2 is far too slow to sample folding. It is only useful for cheap reference energies.
+- Parameters (GAFF2): mPE is covered. thiazyl_phos gets types, but the backbone torsion S-N=P-N (sy-ne-py-ne) is a guess
+  with penalty 194, so it must be refitted. aminoborane fails: GAFF2 has no boron, so every B term must be derived.
+
+## Gates (criteria fixed now; stop at the first failure after one repair attempt)
+0. Force field for mPE. RESP charges, and aryl-alkyne torsion and stacked-dimer curves against DFT (pyscf is installed).
+   Pass: torsion RMSE <= 2 kJ/mol; stacking well depth within 20%. Also acetonitrile density within 3% of 0.78 g/cc
+   (a 4-ps constant-pressure test expanded the box to about half that density; cause not established, so check this first).
+1. Does a helix hold where it should and melt where it should? Start from helix8_s5, 2 runs x 50 ns in acetonitrile
+   and in chloroform (200 ns, ~2 days). Pass: mean i/i+6 contacts >= 4 of 6 in acetonitrile and clearly fewer in
+   chloroform. Failing to melt in 50 ns is inconclusive, not a failure.
+2. Does it fold from scratch? REST2 (only the solute is heated), ~8 replicas x 100 ns, once from the helix and once from an
+   extended chain (1.6 us, ~16 days on one container). Pass: both starts give the same helix population within 10
+   percentage points, and it is the majority state in acetonitrile.
+3. One nova family: thiazyl_phos first (only torsions to refit), aminoborane later. Fit to DFT, test on held-out conformers.
+   Pass: held-out relative energies RMSE <= 4 kJ/mol. Then 2 sequences as a pilot, 2 starts each.
+4. The screen: 8 sequences x 2 starts x 800 ns = 12.8 us per family and solvent, ~128 days on one container.
+   Same signal as before (same-sequence minus different-sequence contact similarity; CLEAR+ > 0.15, CLEAR- < 0.05), but
+   only if same-sequence similarity is >= 0.8. Otherwise the verdict is "not converged".
+
+## Consequences
+- Gates 0-1 fit on this CPU (about 3 days; the DFT part of that is a guess). Gate 2 is slow but possible.
+- Gate 4 does not fit on CPU. Finishing one family in 2 weeks needs ~900 ns/day, so a GPU (speed not tested here).
+- mPE tests folding, not sequence control. A pass there does not show the method can detect a sequence effect;
+  the gate-3 pilot is the first look at that.
+
+## What experiment gives us
+- Tethered bis-hexamer mPE with triethylene glycol side chains: helical in acetonitrile, fully denatured only in
+  CHCl3, CH2Cl2 and 1,2-dichloroethane (Hill & Moore, PNAS 2002, PMC122720). No delta-G values are reported there.
+- Prince et al., JACS 1999, 121, 3114 (abstract only): chains of more than 8 units fold in acetonitrile; stability grows
+  linearly with length. The full text may hold a delta-G for the 12-mer; not read, so gates 1-2 are qualitative.
+- Our mPE has shorter side chains (2-methoxyethyl esters), so the match to experiment is approximate.
+- Precedent: a Clemson thesis (Ha Nguyen, 2011) reports replica-exchange MD matching experiment for 8 known mPE systems.
+  Only its abstract was readable.
+
+## Setup
+micromamba, conda-forge: env 1 = openmm ambertools openmmforcefields openff-toolkit openmmtools pymbar rdkit packmol; env 2 =
+'gromacs=*=nompi*'. The conda GROMACS build has no PLUMED/REST2 tested yet: check that before gate 2.
+Settings timed: GAFF2, PME, 0.9 nm cutoffs, H-bond constraints, hydrogen mass 3.024, v-rescale 300 K.
+Container 1 has restarted the GFN-FF control on ws1-fold with a capped bias; that is separate from this plan.
