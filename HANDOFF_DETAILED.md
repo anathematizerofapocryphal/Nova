@@ -185,7 +185,7 @@ chi for A1-A6 (l12 = 0.02 for CH4/C2H6, 0.16 for CO2, 0.02-0.10 for N2; bold = c
 
 I reproduced A5 0.404 / 0.415 / 0.344, A2 0.388 and A3 0.461 (recomputed).
 
-Engineered backbones (tables_eng.md, only 3 designs finished): reference validation rms 1.77 over 6 refs (C6F14 11.7 vs 12.1; TMS 15.2 vs 12.4; neopentane 13.8 vs 12.9; PIB 14.1 vs 16.0; PFPE 12.1 vs 12.5; fluorosilicone 22.1 vs 19.6); class corrections fluoro -0.56, silyl -2.77. Best so far siloxane:SiMe3:L4, delta 11.4, 29 vol% letter: chi N2 0.31 (marginal), CH4 94 K 0.85 (fail), CH4 111 K 0.51 (fail, margin -0.01), C2H6 94 K 4.07, C2H6 184 K 0.86, CO2 280 K 0.12. The l12 dimer table is empty (default 0.02 used).
+❗ **WITHDRAWN 22 Dec (C5): the engineered-design chi and delta values here, including siloxane:SiMe3:L4 (chi N2 0.31, delta 11.4), are wrong; see section 9.2.** Engineered backbones (tables_eng.md, only 3 designs finished): reference validation rms 1.77 over 6 refs (C6F14 11.7 vs 12.1; TMS 15.2 vs 12.4; neopentane 13.8 vs 12.9; PIB 14.1 vs 16.0; PFPE 12.1 vs 12.5; fluorosilicone 22.1 vs 19.6); class corrections fluoro -0.56, silyl -2.77. Best so far siloxane:SiMe3:L4, delta 11.4, 29 vol% letter: chi N2 0.31 (marginal), CH4 94 K 0.85 (fail), CH4 111 K 0.51 (fail, margin -0.01), C2H6 94 K 4.07, C2H6 184 K 0.86, CO2 280 K 0.12. The l12 dimer table is empty (default 0.02 used).
 
 Density/Peclet (tables.md): Pe Earth 0.16 (N2), 0.34 (CH4 94), 0.30 (CH4 111), 0.22, 0.15 (C2H6), about 0 (CO2), 0.08 (NH3), -0.11 (S8).
 
@@ -544,9 +544,9 @@ Sources: ws0-melt melt.log 3dffcd25; res/NaAl2Cl7__phosphoramidate.json 735a5f30
 
 C7 is NOT affected by the soft_scan bug:  exchange.py builds its own guess, and the bonding was checked in every frame of all 12 finished scans.
 
-**Solubility:** delta window 8.9-14.9 (l12 = 0), 10.0-13.3 (l12 = 0.023). A1-A6 chi 0.94-4.05 (all fail; A5 best 0.94 at lowest l12). Engineered siloxane:SiMe3:L4 chi 0.31 (marginal, margin +0.19). Property constancy worst swap 23 RT, best matched set 2.0 RT (SMD, qualitative).
+❗ **WITHDRAWN 22 Dec (C5): the engineered-design chi and delta values here, including siloxane:SiMe3:L4 (chi N2 0.31, delta 11.4), are wrong; see section 9.2.** **Solubility:** delta window 8.9-14.9 (l12 = 0), 10.0-13.3 (l12 = 0.023). A1-A6 chi 0.94-4.05 (all fail; A5 best 0.94 at lowest l12). Engineered siloxane:SiMe3:L4 chi 0.31 (marginal, margin +0.19). Property constancy worst swap 23 RT, best matched set 2.0 RT (SMD, qualitative).
 
-**Verdict.** Links feasible, but less securely than this section read before 22 Dec: the free-base protection of bulky boron links is now open, not established. Solubility works only for engineered low-delta backbones; no folding in N2 (frozen). Low confidence. Sources: ws7 6ac06e05, fbdfc1c2; ws5 b8d65999.
+**Verdict.** Links feasible, but less securely than this section read before 22 Dec: the free-base protection of bulky boron links is now open, not established. Solubility: ❗ the engineered designs now FAIL in N2 too (C5, 22 Dec, provisional; section 9.2); no folding in N2 (frozen). Low confidence. Sources: ws7 6ac06e05, fbdfc1c2; ws5 b8d65999.
 
 **Second-pass additions (all workstreams, with warnings).**
 
@@ -1454,3 +1454,32 @@ will change that. C5 and C8 both need this.
   chains as within one, aggregation wins**, being enthalpically equal and entropically cheaper per contact
   after the first. A flat stack or an untwisted sheet fails this on paper; a fold needs a geometry that two
   chains cannot reproduce between them.
+
+---
+
+## 9.2 Cold liquids: C5's corrected solubility and first two-population designs (22 Dec, PROVISIONAL)
+
+Source: `nova/cryo5/tables_eng.md` and `tables_fold.md` on `ws5-cryo` (460be881).
+
+**What was wrong before:** dimer l12 taken at poor GFN2 geometries; a silyl correction applied to backbones by mistake;
+298 K solute deltas compared with 77-250 K solvents. **The ranking flips:** SiMe3 or neopentyl shells now pass in CH4
+111 K and C2H6 184 K; N2 77 K and CO2 220-250 K fail. Do not discard N2 or CO2 on this: the inputs are provisional.
+
+**Soluble and foldable at once, on paper.** Only the chain's MEAN delta sets chi, so groups on both sides of the solvent
+can coexist. This softens section 9.1's conclusion 4. For siloxane 12-mers with SiMe3 shells plus a few polar groups:
+
+| liquid | core groups | chi | burial pays | entropy bill |
+|---|---|---|---|---|
+| CH4 94 K | 3 CH2OH | 0.47 (limit 0.5) | 34 | 17-28 |
+| CH4 111 K | 3 amide | 0.37 | 56 | 20-33 |
+| C2H6 184 K | 5 amide | 0.22 | 73 | 33-55 |
+
+Nothing tried so far does both in N2 or CO2.
+
+**Limits:**
+- l12 for silyl, fluoro and polar groups is ASSUMED equal to isobutane's (about 0.003 in CH4). Polar groups in methane
+  are probably less soluble than that, so these passes are optimistic. 55 redone dimer pairs are queued first.
+- The same polar groups can stick different chains together. Aggregation is untested, so this is **not evidence of folding**.
+- **Cold is cheap but slow.** One bond rotation with a 20 kJ/mol barrier takes about 20 s at 77 K and 1 ms at 111 K; with
+  30 kJ/mol, about 3 years and 1 minute (C0 rechecked the 20 kJ/mol cases). Only low-barrier backbones can fold there.
+  Siloxane is known for very easy rotation, which is a point in its favour.

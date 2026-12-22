@@ -280,7 +280,10 @@ PN1 36.4 / 57.1 — **the three small margins are zero within DFT error.**
 `χ = Vs[(δ1−δ2)² + 2 l12 δ1 δ2]/RT`, needs χ < 0.5; `χc = 0.5(1+1/√r)²`.
 δ windows (MPa^0.5), with l12 / without: N2 10.0–13.3 / 8.9–14.9; CH4 94 K 12.9–16.0 / 11.4–18.0;
 CH4 111 K 11.5–15.7 / 10.4–17.4; C2H6 184 K 13.1–17.3 / 11.8–19.2; CO2 250 K none / 10.9–20.9;
-CO2 220 K / 13.9–23.7. A1–A6 score χ 0.94–4.05 (all fail in N2); the engineered siloxane:SiMe3:L4 gets 0.31.
+CO2 220 K / 13.9–23.7. A1–A6 score χ 0.94–4.05 (all fail in N2); the engineered
+siloxane:SiMe3:L4 value (0.31) is **WITHDRAWN** by C5. Corrected and provisional: SiMe3 or neopentyl shells pass in CH4
+111 K and C2H6 184 K, and fail in N2 and CO2. On paper, siloxane 12-mers with a few polar groups both dissolve and pay
+the folding bill in CH4 and C2H6. See `HANDOFF_DETAILED.md` §9.2 for the numbers and limits (aggregation untested).
 
 ### 5.9 Other standing results
 - **HF is settled** by C2's protonation finding: both "fails in HF" verdicts withdrawn. The amide +37.3
@@ -533,3 +536,5 @@ written that way.
 - **Older threads this file does not cover:** heredity without pairing, inorganic (polytype) genes, translation
   steps, cell-level models (`nova/cellmodels/`), explicit-solvent runs in molten salt and sulfur (never started).
   Use `HANDOFF_DETAILED.md` and `HANDOFF_C0.md`.
+- **Best next step for the cold liquids:** C5's 55 dimer pairs, then an aggregation test of the siloxane/SiMe3 designs in
+  CH4 111 K and C2H6 184 K. These are the first designs that are soluble and foldable together, on paper only.
