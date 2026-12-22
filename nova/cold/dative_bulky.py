@@ -15,6 +15,7 @@ MONO = {"NEt3": "CCN(CC)CC", "quin": "C1CN2CCC1CC2", "py": "c1ccncc1", "2pic": "
         "THF": "C1CCOC1", "THT": "C1CCSC1", "OEt2": "CCOCC", "SEt2": "CCSCC", "dmap": "CN(C)c1ccncc1",
         "BCl3": "ClB(Cl)Cl", "AlEt3": "CC[Al](CC)CC", "GaEt3": "CC[Ga](CC)CC", "Al2Me6": "C[Al](C)C.C[Al](C)C"}
 ADDUCT = {
+    "BMeF2": "CB(F)F", "SMe2-BMeF2": "C[S+](C)[B-](C)(F)F", "OMe2-BMeF2": "C[O+](C)[B-](C)(F)F", "MeCN-BMeF2": "CC#[N+][B-](C)(F)F", "NMe3-BMeF2": "C[N+](C)(C)[B-](C)(F)F", "PMe3-BMeF2": "C[P+](C)(C)[B-](C)(F)F",
     "NEt3-BMe3": "CC[N+](CC)(CC)[B-](C)(C)C", "quin-BMe3": "C[B-](C)(C)[N+]12CCC(CC1)CC2",
     "py-BMe3": "C[B-](C)(C)[n+]1ccccc1", "2pic-BMe3": "Cc1cccc[n+]1[B-](C)(C)C", "26lut-BMe3": "Cc1cccc(C)[n+]1[B-](C)(C)C",
     "PEt3-BMe3": "CC[P+](CC)(CC)[B-](C)(C)C", "NMe3-BEt3": "CC[B-](CC)(CC)[N+](C)(C)C", "PMe3-BEt3": "CC[B-](CC)(CC)[P+](C)(C)C",

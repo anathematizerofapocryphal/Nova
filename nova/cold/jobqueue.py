@@ -36,6 +36,10 @@ job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 4.4)
 job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
 #      # CP-MP2 check of the Me3N/BMe3 exchange hump
 job("hump_MeCN-GaMe3", [PY, "hump_mp2.py", "MeCN_x_MeCN-GaMe3@N2_77"], 4.4)   # the one Ga link that might pass 4c
+job("cmp_BMeF2", [PY, "dative_bulky.py", "BMeF2"], 3.2)      # chain-capable stand-in for BF3 (R-BF2)
+for b in ["SMe2", "OMe2", "MeCN", "NMe3", "PMe3"]:
+    job(f"cmp_{b}-BMeF2", [PY, "dative_bulky.py", f"{b}-BMeF2"], 3.2, ["cmp_BMeF2"]); job(f"mp2_{b}-BMeF2", [PY, "mp2_corr.py", f"{b}-BMeF2"], 3.2, [f"cmp_{b}-BMeF2"])
+job("wake_BMeF2", ["/bin/sh", "-c", "echo MeBF2 adducts finished: update RESULTS 2, 4d, 5 > $HOME/WAKE"], 0.1, [f"mp2_{b}-BMeF2" for b in ["SMe2", "OMe2", "MeCN", "NMe3", "PMe3"]])
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):

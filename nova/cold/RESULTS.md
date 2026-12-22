@@ -73,7 +73,7 @@ The rule: each reader acid must prefer its own letter base over every other lett
 
 ## 4. Exchange barriers and link lifetimes with free base (22 Dec; table in cold/summary_lifetimes.txt)
 
-> **Corrected 22 Dec, ~19:00.** Earlier versions used barriers from a small basis set (def2-SVP), which makes crowded exchange geometries look too stable. The table now has B3LYP-D3/def2-TZVP energies plus the SVP solvent shift (hump_tz.py), and MP2 where it was run. Every barrier that exists went up, by 6-17 kJ/mol. Me2O-BF3 and MeCN-GaMe3 changed verdict. The three rows marked SVP are not corrected.
+> **Corrected 22 Dec, ~19:00.** Earlier versions used barriers from a small basis set (def2-SVP), which makes crowded exchange geometries look too stable. The table now has B3LYP-D3/def2-TZVP energies plus the SVP solvent shift (hump_tz.py), and MP2 where it was run. Every barrier that exists went up, by 6-17 kJ/mol. Me2O-BF3 and MeCN-GaMe3 changed verdict. The py-BMe3 row is not corrected (its scan is unusable anyway).
 
 Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan of the new A-L distance, B3LYP-D3/def2-SVP/PCM energies to find the highest frame up to the symmetric point, def2-TZVP energy there, and GFN2 RRHO free energy at the highest frame. The result is an estimate, not a true TS: a scan maximum overestimates the electronic barrier, and MP2 was only run for three of them (range = without / with counterpoise). The full TS optimisation for Me3N/BMe3 is still running.
 
@@ -90,7 +90,7 @@ Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan o
 | OMe2, Me2O-BF3 | N2 77 K | 41.5 | 19-25 | associative | 2e8 / ~5 days / ~7 min |
 | OMe2, Me2O-GaMe3 | N2 77 K | 39.1 | none | associative, 5-coordinate Ga | 4e6 / ~70 ns / ~0.1 ns |
 | MeCN, MeCN-GaMe3 | N2 77 K | 38.8 | 12-27 | associative; highest at the symmetric 5-coordinate point | 3e6 / ~1.6 h / ~6 s |
-| PMe3, Me3P-BEt3 | CH4 111 K | 56.8 | 60.4 (SVP; TZVP running) | interchange, above dG_diss | 4e6 at any base level |
+| PMe3, Me3P-BEt3 | CH4 111 K | 56.8 | 69.3 | interchange, above dG_diss | 4e6 at any base level |
 
 Half-life = ln2/(k_diss + k_ex[L]), capped at diffusion (1e10 /M/s). Where a range is given, the half-lives use its middle. The "no free base" column is the pure dissociation half-life from section 2.
 
@@ -123,7 +123,7 @@ Same copy-cycle model as the windows (10 mM monomer, 3760-letter strand). Loss b
 | CH4 111 K | 48.7 | 50.9 | 55.1 |
 
 - **Me3N-BMe3 at 77 K now passes.** Its barrier is 45-54 against 34.8 at 10 mM, a margin of 10-19. The earlier "undecided" came from the small basis. With the lowest value and a further 15 off, it would still miss by 5, so this is likely, not certain.
-- No bulky boron link sits in the N2 77 K window, so for those the test uses their own solvent's floor. Quinuclidine-BMe3 (66.5 against 50.9), Me3P-BF3 (70.2 against 42.7) and Et3P-BMe3 (75.6 against 42.7) all pass by 15 or more. Pyridine's scan is too poor to use.
+- No bulky boron link sits in the N2 77 K window, so for those the test uses their own solvent's floor. Quinuclidine-BMe3 (66.5 against 50.9), Me3P-BEt3 (69.3 against 50.9), Me3P-BF3 (70.2 against 42.7) and Et3P-BMe3 (75.6 against 42.7) all pass by 15 or more. Pyridine's scan is too poor to use.
 - Me2O-BF3, MeCN-GaMe3 and all the Al and Ga links fail this version by 8 kJ/mol or more.
 
 **If ligation is barrierless** (1e10 /M/s, what a bare Lewis acid and base should do) and the free base is the monomers' own base end, the concentration cancels: more monomer means faster copying and faster exchange in the same proportion. What's left is a condition on the barrier alone: **dG_ex above 14.3 kJ/mol at 77 K, 17.6 at 94 K, 21.1 at 111 K.**
@@ -188,3 +188,29 @@ None of these is strong enough for the strict link window in any of the three so
 **The harder problem: contacts must ignore the links.** A link needs a stronger base or acid than a contact does, and a strong base is strong towards nearly every acid. So free monomer ends tend to cap the contact groups. Of the links in the strict windows at 77-111 K, one set stays sorted with a wide margin (the next best, Ga links with Me2S-BMe3, have 18 or less, and there a loose Ga end takes the sulfide by 25): **Me2O-BF3 as the link with Me2S-BMe3 as the contact at 77 K** (39 kJ/mol against swapping partners). It works because BF3 prefers oxygen and BMe3 prefers sulfur. Me2O-BF3 looked like it failed the free-base test in 4c; with a better basis set it now narrowly passes. Even so, loose BF3 ends would compete evenly for the sulfur, and BF3 can't sit in a chain. Boron-amine and boron-phosphine links, the ones that survive 4c, have no such partner among the pairs computed: their free base ends would take the contact acid by 41 kJ/mol or more.
 
 **What I'd do with this.** The clean version is a backbone that isn't dative at all (container 5's apolar chains), with R-BMe2 and sulfide or hindered-pyridine side groups as the contacts. That removes the clash. It still needs a covalent joining step that runs in the cold, and a check of folding against clumping.
+
+## 5. Putting it together: which cold liquid? (22 Dec ~19:30; polar_link.py, summary_polar.txt; solubility from container 5, ws5-cryo at 18:40)
+
+**None of them works with both a dative backbone and dative letters. The best partial fit is liquid methane at 111 K, with a few boron-nitrogen or boron-phosphorus links joining larger covalent blocks.**
+
+| liquid | soluble backbone (container 5) | chain-capable links in the strict window | free base | overall |
+|---|---|---|---|---|
+| N2 77 K | none | MeCN-GaMe3; also Me2S-AlMe3, Me2S-GaMe3 and Me2O-GaMe3 | MeCN-GaMe3 about 5 above the limit, inside the error; the other three fail outright | out, on solubility |
+| CH4 94 K | one marginal design | Et3P-BMe3, py-BMe3, THT-AlMe3 | Et3P-BMe3 passes; the other two are unknown | links fine, solubility nearly out |
+| **CH4 111 K** | marginal | quin-BMe3, Me3P-BEt3, py-BEt3, dmap-BMe3 and others | quin and Me3P pass clearly | **best fit, but marginal** |
+| C2H6 184 K | passes with neopentyl side chains | none (quin-BF3 is in the window, but BF3 can't sit in a chain) | not computed at 184 K | best solubility, wrong links |
+
+In ethane at 184 K, quin-BMe3 (49) and a few others clear the weaker "fast joining" floor (42.5). But quin-BMe3 comes apart with a half-life of about 20 seconds there. A long chain would break every few milliseconds and last only by being copied at close to diffusion speed. I don't find that believable.
+
+**Every dative link makes the chain more polar, and apolar liquids tolerate little of that.**
+- The link carries a dipole of about 4.5 D (GFN2 gives 4-6, and reads roughly 20% high against the measured Me3N-BH3 and Me3N-BF3 values I remember).
+- To keep chi below 0.5 in methane at 111 K, each link needs at least ~580 cm3/mol of chain around it in the most favourable case, and 1,600-6,300 with less generous settings. Ethane at 184 K is much the same. One of container 5's shelled units is ~200.
+- So **at best one bond in three can be dative, and more likely one in 8-30.** A chain with a dative link at every unit won't dissolve. This is a rough dipole-to-solubility rule (Hansen-Beerbower, room temperature), and the spread shows how rough.
+- Links also stick to each other. A pair of Me3N-BMe3 units binds ~7 kJ/mol more tightly than its all-carbon twin (Me3C-CMe3), and quinuclidine-BMe3 does the same. That is as strong as the fold contacts in 4d, so link-rich chains would tend to clump.
+- I tried to design around it: DABCO with a borane on each end has zero net dipole. It doesn't help much. The pair excess is still ~8, because the charges are close to the surface even when they cancel overall. Spread over two links it is about half as much per link.
+
+**Dative letters clash with dative links.** At 111 K the letter pairs with enough spread (AlMe3 or BCl3 with nitriles or sulfides) use acids that bind the link bases far more strongly than their own letter: AlMe3 holds Me3P by 69 and Me3N by 93, against 54 for its letter MeCN. Any free link base would jam the letters. It is the same sorting problem as in 4d. So a cell can use dative bonds for links or for letters, not for both, unless a pair with unusual preferences turns up.
+
+**What I'd propose:** covalent blocks of ~3 or more shelled units, each carrying several letters that aren't dative, joined by quinuclidine- or phosphine-boron links in methane at 111 K. Copying would then join blocks rather than single letters. The acid ends must stay bare (4c).
+
+**What could overturn this:** container 5's methane result is itself marginal and moved twice today; the links are small models (Me and Et groups), not chain units; the polarity rule is rough. The cheapest decisive test is the measured solubility of an amine-borane or phosphine-borane such as Me3N-BMe3 in liquid methane or ethane. I haven't searched for one.
