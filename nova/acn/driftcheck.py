@@ -2,7 +2,7 @@
 import os, sys, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, barrier as B, ts_opt as T
 n = sys.argv[1]; w = f"{B.HERE}/work_tsopt/{n}"; p = w + "/drift"; os.makedirs(p, exist_ok=True); B.CHARGE = T.total_charge(n)
-B.SOLV = " --alpb acetonitrile" if B.REACTIONS[n][2].startswith(("sn2:", "elim:", "e2:", "h2:")) else ""
+B.SOLV = " --alpb acetonitrile" if B.REACTIONS[n][2].startswith(("sn2:", "elim:", "e2:", "h2:", "cyc:")) else ""
 L = open(w + "/geomeTRIC_optim.xyz").read().split("\n"); k = int(L[0]); fr = [L[i:i + k + 2] for i in range(0, len(L) - k - 1, k + 2)]
 E = [float(re.findall(r"-?\d+\.\d+", f[1])[0]) * 2625.5 for f in fr]; s = [l.split()[0] for l in fr[-1][2:]]; X = np.array([[float(x) for x in l.split()[1:4]] for l in fr[-1][2:]])
 try: pc = T.path_check(n, s, X)
