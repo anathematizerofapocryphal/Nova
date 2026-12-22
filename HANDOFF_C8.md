@@ -247,3 +247,6 @@ principle" for the backbone, not a prediction for a nova solvent.
 - 22 Dec 15:00: coordinator asked for a paper screen first. Done: nova/fold2/SCREEN_AND_GATE1.md (budget table + pre-set gate-1 rules).
   thiazyl_phos moved to last (not ruled out); aminoborane in explicit NH3 is the first nova candidate. Gate 0 (mPE force field) keeps running: it is needed either way.
 - 22 Dec 15:02: HOLD on gate 3: wait for C6's RING-CLOSURE barrier (chain to cyclic trimer; split_BN2 passed at 183 but tests something else) before any aminoborane work (SCREEN_AND_GATE1.md section 6).
+- 22 Dec 17:15: gate 0 nearly done: (a) passes (MeCN -2.8%, CHCl3 repaired to -0.8%), (b) passes (twist term added), (c) on track (5-8% shallow of 20% allowed);
+  waiting for the 3.2 A points, SAPT0 and wB97M-V (gate0/tail8.sh; results in qm.log/qm.jsonl). Gate-1 systems are BUILT, not run:
+  gate1/build.py (output in SCRATCH/g1), gate1/{em,nvt,md}.mdp. Do not start gate 1 before (c) is final.
