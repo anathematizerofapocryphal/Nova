@@ -124,13 +124,16 @@ def task_dim(a, b, wd, RES, h):
 
 # ---- dim2 (22 Dec): replaces dim. Checks on N2-N2 and C2H6-C2H6 showed (a) the GFN2 distance is too short for N2 (DFT eps -0.41 at
 # the GFN2 geometry, +1.04 at +0.4 A) and N2 even bonds to P-N groups in GFN2; (b) 8 starts miss the best minimum (C2H6: 2.6 vs 4.1 kJ).
+DMOL.update({"MeOH": "CO", "AcNH2": "CC(N)=O"})        # core groups of the two-population designs (CH2OH, amide)
 GRP2 = ["iBu", "neoP", "TMS", "CF3Me", "MeCN", "Me2S", "furan", "HMDSO", "PNMe"]
 VDW = {"H": 1.10, "C": 1.70, "N": 1.55, "O": 1.52, "F": 1.47, "Si": 2.10, "P": 1.80, "S": 1.80, "B": 1.92}
 def dim2_pairs():
-    S = list(SOLV4)
+    """order: solvent pairs, isobutane (calibration), polar core groups and SiMe3 in CH4 and C2H6, then everything else"""
+    S = list(SOLV4); hot = ["iBu", "MeOH", "AcNH2", "MeCN", "TMS"]
     out = [(a, a) for a in S] + [(S[i], S[j]) for i in range(4) for j in range(i + 1, 4)]
-    for g in GRP2: out += [(g, g)] + [(s, g) for s in ("CH4", "C2H6", "N2", "CO2")]
-    return out
+    for g in hot: out += [(g, g), ("CH4", g), ("C2H6", g)]
+    for g in hot + [x for x in GRP2 if x not in hot]: out += [(g, g)] + [(s, g) for s in ("CH4", "C2H6", "N2", "CO2")]
+    return list(dict.fromkeys(out))
 
 
 def task_dim2(a, b, wd, RES, h):

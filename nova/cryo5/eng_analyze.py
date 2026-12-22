@@ -88,7 +88,7 @@ def l12(s, T, g):
     if CAL and lraw(s, g) is not None: return CAL[0] + CAL[1] * lraw(s, g), "DFT-cal"
     return gerg(s, T, "iBu"), "assumed"
 p(); p("| group | " + " | ".join(f"{s} {TREF[s]}K" for s in SOLV4) + " |"); p("|---" * (1 + len(SOLV4)) + "|")
-for g in ["CH4", "C2H6", "iBu", "TMS", "CF3Me", "HMDSO", "PNMe", "MeCN", "Me2S", "furan"]:
+for g in ["CH4", "C2H6", "iBu", "TMS", "CF3Me", "HMDSO", "PNMe", "MeCN", "MeOH", "AcNH2", "Me2S", "furan"]:
     p(f"| {g} | " + " | ".join("{:.3f} ({})".format(*l12(s, TREF[s], g)) for s in SOLV4) + " |")
 
 # ---- Test 3: designs ----

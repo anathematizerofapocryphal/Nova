@@ -270,8 +270,8 @@ def tasks():
           [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
     T = [f"coh:ref:{k}" for k in REFS]
     E, D = [f"coh:eng:{k}" for k in ENG], [f"dim2:{a}:{b}" for a, b in dim2_pairs()]
-    T += D[:10]                                      # solvent pairs first: they calibrate the rest
-    E = [e for e in E if not os.path.exists(fname(e))]; D = D[10:]; k = 4
+    T += D[:25]                                      # solvent pairs, isobutane, polar core groups and SiMe3 in CH4/C2H6 first
+    E = [e for e in E if not os.path.exists(fname(e))]; D = D[25:]; k = 4
     for i in range(max(len(E), (len(D) + k - 1) // k)): T += E[i:i + 1] + D[k * i:k * i + k]
     T += [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]
     MDS = [(f, q, s) for s in SOLV_MD for f in ("phosphoramidate", "aminoborane") for q in ("aaaaaaaa", "apbsapbs")]

@@ -11,7 +11,7 @@ push() {
   rm -rf ckpt; mkdir -p ckpt
   (cd work 2>/dev/null && find . \( -name 'seg_*' -o -name meta.json -o -name start.xyz -o -name 'frame*.json' \) \
      -size -50M -print0 | xargs -0 -r cp --parents -t ../ckpt)
-  $PY analyze.py > /dev/null 2>&1; $PY eng_analyze.py > /dev/null 2>> run.log
+  $PY analyze.py > /dev/null 2>&1; $PY eng_analyze.py > /dev/null 2>> run.log; $PY two_pop.py > /dev/null 2>> run.log
   (cd "$REPO" && git add -A nova/cryo5/ckpt nova/cryo5/res nova/cryo5/run.log nova/cryo5/tables.md nova/cryo5/tables_eng.md \
      nova/cryo5/lit_l12.md > /dev/null 2>&1
    git commit -qm "cryo5: checkpoints $(date -u +%d.%H:%M)

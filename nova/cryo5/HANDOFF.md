@@ -67,3 +67,7 @@ Effect: the ranking flips. CH4 (111 K) and C2H6 (184 K) now pass, N2 and CO2 (22
 them, but until dim2 is in, the l12 of silyl/fluoro/polar groups is ASSUMED equal to isobutane's, and no design is called robust.
 Folding (two_pop.py -> tables_fold.md): estimates only, group-additive delta, no explicit solvent, no competition with aggregation.
 Folding MD is container 8's; not queued here.
+- 22 Dec 15:05 (coordinator's suggested order): dim2 now runs solvent pairs, isobutane, then CH2OH (methanol), amide (acetamide), CH2CN and SiMe3 in CH4 and C2H6, then the rest (63 pairs).
+  two_pop.py uses each group's own l12 and names its source; it reruns at every push. Methanol and acetamide were missing from the first dim2 list.
+  Caution: their self-energies are hydrogen-bonded dimers, while the calibration set is alkanes, so their DFT-calibrated l12 is an extrapolation.
+- NEXT, only if the CH4 111 K / C2H6 184 K two-population designs still pass with those l12: aggregation test, two chains against one, explicit solvent.
