@@ -1132,7 +1132,21 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ⚠️ **But it is NOT a pass for PA, and C6 says so explicitly.** The real registry chain carries an N on the attacked carbon, which the plain O-CH3 model omits, and the rough xTB scan for the true chain peaked about 25 kJ/mol LOWER. If that carries into DFT it lands near 95, below the target. **So amm_PAchain_SN2 is what decides PA**, and C6 has moved it to the front of the queue, ahead of the PN1 acid run. To free a slot, C6 will stop PA1_NH4 once it converges and skip its final Hessian, since it is only a partway point and not a barrier.
 
-✅ **Independent cross-check available.** The coordinator's sn2C_triester_neutral - NH3 attacking the methyl carbon of the neutral triester (MeO)3PO - is a different molecule undergoing the same reaction, run on the same code by a different container, and C6 expects it in the same region. ## 8.5 C6 RECOMPUTES THE COORDINATOR'S NUMBER AND WITHDRAWS ITS OWN BAND (22 Dec)
+✅ **Independent cross-check available.** The coordinator's sn2C_triester_neutral - NH3 attacking the methyl carbon of the neutral triester (MeO)3PO - is a different molecule undergoing the same reaction, run on the same code by a different container, and C6 expects it in the same region. ## 8.4 ⭐ WHY PA1'S ACID ROUTE KEEPS FAILING: THE INTERMEDIATE EVERYONE ASSUMED DOES NOT EXIST (C0, 22 Dec)
+
+C6 asked for a starting guess for the FIRST step of PA1's acid route - NH3 adding to a 5-coordinate P while NH4+ hydrogen-bonds the P=O - on the grounds that its own guess had started after that step. Building it needed a new "add:" kind in barrier.py (nothing breaks; the adduct is a zwitterion with P-O(-) and N(+)) and exposed two faults in soft_scan, both fixed on ws0-anion.
+
+**The scan found no maximum on any of 6 tries: the energy climbs monotonically to the end of the range**, 0 to 142.2 kJ/mol in rough xTB with a small dip at step 12, still rising at step 20. That prompted a direct test of the premise.
+
+❗ **TEST: take the scan's endpoint, where P-N(attacking) = 1.84 A, and let it relax freely (xTB, implicit acetonitrile, charge +1). The ammonia LEAVES: P-N goes from 1.84 to 5.93 A.** No proton transfers either - the attacking N keeps 3 H and the ammonium keeps 4 throughout - so the ammonium stayed an ammonium and the collapse is not a proton artefact. **The 5-coordinate adduct is not a minimum; it falls apart back to the separated reactants.**
+
+**This explains all three failed attempts on PA1's acid route at once.** They were not three bad guesses: they all assumed a stepwise mechanism through an ammonia-phosphorus intermediate, and at this level that intermediate does not exist. A search for a TS leading to a non-existent minimum has nowhere to go, which is exactly the "slid back towards the reactants" and "NH3 already bonded to P" behaviour C6 reported.
+
+✅ **Recommendation, which points back to C6's ORIGINAL framing: the acid route must be CONCERTED**, with the P-N bond forming while the leaving group departs in one step and the acid assisting - i.e. C6's amm_PA1_NH4 ("subst:[P:1][N:2]C", shuttle 2) was the right reaction all along, and what it needs is a better starting guess, not a different mechanism. **Do not spend further effort on a stepwise route.**
+
+⚠️ **Confidence and limits.** xTB with implicit acetonitrile, one starting geometry, counterion unrestrained during the relaxation. DFT or explicit solvation could in principle stabilise an adduct that xTB does not. But a collapse from 1.84 to 5.93 A is not a marginal result, and the cheap confirmation is a single DFT optimisation from the same endpoint.
+
+## 8.5 C6 RECOMPUTES THE COORDINATOR'S NUMBER AND WITHDRAWS ITS OWN BAND (22 Dec)
 
 **C6 recomputed 94.8 from the coordinator's structure on its own container and got 94.8.** So the cross-check "disagreement" was not in the coordinator's run. C6's verdict: **its band was wrong and its own 119.8 is too high.**
 
