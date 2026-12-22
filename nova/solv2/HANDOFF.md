@@ -8,8 +8,9 @@ Next steps are automatic: energies, report, verdict in RESULTS.md. No result yet
 Points for the main handoff documents:
 - P-O-C in HF: use **-17.0** (trimethyl phosphate), not -35. My -35 is a P-CH3 model compound, the same problem as P-N (-48.7 model vs **-31.6** real).
   Both rows are model compounds in every solvent of my table, not only HF. HANDOFF_DETAILED.md still quotes -49 for P-N in its backbone survival paragraph (about line 322).
-- HF barriers: P-N, P-O-C and B-N all lack a valid TS. HANDOFF_COORDINATOR.md line 29 ("HF P-O-C and B-N barriers too low") and the HF
-  verdict in HANDOFF_DETAILED.md (about line 336, "barrier too low") still rest on the withdrawn numbers.
+- **HF is not settled** (checked against main d1ec0b42, 22 Dec 19:52). HANDOFF_COORDINATOR.md line 319 says it is. Withdrawing the two "fails in HF" verdicts
+  leaves P-N, P-O-C and B-N with no valid TS at all, so there is no kinetic verdict either way; both reruns are paused. The HF verdict in HANDOFF_DETAILED.md
+  (line 336, "barrier too low") still uses the withdrawn numbers.
 - Amide in HF at about -20 is an estimate from aqueous pKs on the H0 scale, not a calculation. Treat its sign as likely, not settled.
 
 Answers to the previous coordinator's questions:
