@@ -62,3 +62,4 @@ Review of the screen. The algebra is right, but it holds only if ligation and de
 4. **The DNA check fails, it does not validate.** It needs 76 and biology supplies about 64, so by its own rule the screen rejects DNA.
 5. Separate: translation/NOTES.md gives BN0 as -21 in neat NH3. NH3 is a PRODUCT there, so the correction is +7.1, giving -7.0. (BN0 loading is still downhill.)
 What stands: if the same (or no) catalysis acts on both directions, PA1/SA1/BN2 condensation fails and PN1 passes. PN1 first is a good call either way.
+- 04:43Z: the coordinator retracted the 1.1b rule-outs (main a554af00). PA1_NH4 is unpaused and now runs beside PN1_shuttle, BN2_shuttle and linkchem2. PN1_NH4 is next, once PA1_NH4 or BN2_shuttle finishes (memory).
