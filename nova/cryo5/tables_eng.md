@@ -37,9 +37,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | CF3Me | 0.025 | 0.126 | 0.083 | - |
 | CF4 | -0.016 | 0.080 | 0.084 | - |
 | C2F6 | 0.012 | 0.079 | 0.071 | - |
-| HMDSO | 0.134 | 0.147 | - | - |
+| HMDSO | 0.134 | 0.147 | 0.142 | - |
 | PNMe | 3.129 | 0.080 | 0.086 | - |
-| PBH3 | 0.274 | 0.110 | - | - |
+| PBH3 | 0.274 | 0.110 | 0.100 | - |
 | TMP | 0.810 | 0.141 | - | - |
 | PAm | 0.557 | 0.123 | - | - |
 | DME | 0.065 | 0.105 | - | - |
@@ -177,5 +177,5 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing Me2S)) | 0.75 | 0.78 / 0.62 / 0.50 | -0.25 | fails | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
+| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing Me2S)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing Me2S)) | 0.76 | 0.78 / 0.62 / 0.50 | -0.26 | fails | low, 0.0 | interp |
