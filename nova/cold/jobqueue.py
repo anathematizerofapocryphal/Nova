@@ -40,6 +40,12 @@ job("cmp_BMeF2", [PY, "dative_bulky.py", "BMeF2"], 3.2)      # chain-capable sta
 for b in ["SMe2", "OMe2", "MeCN", "NMe3", "PMe3"]:
     job(f"cmp_{b}-BMeF2", [PY, "dative_bulky.py", f"{b}-BMeF2"], 3.2, ["cmp_BMeF2"]); job(f"mp2_{b}-BMeF2", [PY, "mp2_corr.py", f"{b}-BMeF2"], 3.2, [f"cmp_{b}-BMeF2"])
 job("wake_BMeF2", ["/bin/sh", "-c", "echo MeBF2 adducts finished: update RESULTS 2, 4d, 5 > $HOME/WAKE"], 0.1, [f"mp2_{b}-BMeF2" for b in ["SMe2", "OMe2", "MeCN", "NMe3", "PMe3"]])
+for p in ["NEt3-BMeF2", "NEt3-BEt3"]:                          # does a bulkier amine widen the letter spread of RESULTS 3b?
+    job("cmp_" + p, [PY, "dative_bulky.py", p], 4.4); job("mp2_" + p, [PY, "mp2_corr.py", p], 4.4, ["cmp_" + p])
+job("exb_NMe3-BMeF2@C2H6_184", [PY, "exchange_bulky.py", "--pair", "NMe3-BMeF2", "C2H6_184"], 3.6)
+job("tz_NMe3_x_NMe3-BMeF2@C2H6_184", [PY, "hump_tz.py", "NMe3_x_NMe3-BMeF2@C2H6_184"], 3.6, ["exb_NMe3-BMeF2@C2H6_184"])
+job("wake_NEt3", ["/bin/sh", "-c", "echo Et3N letter pairs and Me3N-BMeF2 exchange finished: run letters_ethane.py NEt3, update RESULTS 3b > $HOME/WAKE"], 0.1,
+    ["mp2_NEt3-BMeF2", "mp2_NEt3-BEt3", "tz_NMe3_x_NMe3-BMeF2@C2H6_184"])
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):
