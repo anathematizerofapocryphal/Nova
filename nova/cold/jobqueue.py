@@ -31,6 +31,7 @@ job("exc_task4", [PY, "exchange.py"], 3.3)                                      
 job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 4.4)
 job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
 #      # CP-MP2 check of the Me3N/BMe3 exchange hump
+job("hump_MeCN-GaMe3", [PY, "hump_mp2.py", "MeCN_x_MeCN-GaMe3@N2_77"], 4.4)   # the one Ga link that might pass 4c
 for m in NEWMONO:
     job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):

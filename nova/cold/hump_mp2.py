@@ -10,7 +10,7 @@ out = os.path.join(E.OUT, f"mp2hump_{n}.txt"); part = out + ".part"
 if os.path.exists(out):
     raise SystemExit(0)
 wd = os.path.join(E.OUT, "w_" + n); P = json.load(open(os.path.join(wd, "profile.json"))); s = P["syms"]
-k = max((r for r in P["rows"] if "dE_svp" in r), key=lambda r: r["dE_svp"])["k"]; X = np.load(os.path.join(wd, f"f{k}.npy")); AB = [(a, tuple(x)) for a, x in zip(s, X)]
+k = max((r for r in P["rows"] if "dE_svp" in r and r["d_new"] >= r["d_old"] - 1e-3), key=lambda r: r["dE_svp"])["k"]; X = np.load(os.path.join(wd, f"f{k}.npy")); AB = [(a, tuple(x)) for a, x in zip(s, X)]
 nadd = len(V.rx(add)); al = [AB[i] for i in range(nadd)]; ia = V.split(al, el)
 fr = dict(A=ia, L=[i for i in range(nadd) if i not in ia], Lnew=list(range(nadd, len(AB))))
 assert len(fr["A"]) == len(V.rx(a)) and len(fr["L"]) == len(fr["Lnew"]) == len(V.rx(b)), fr

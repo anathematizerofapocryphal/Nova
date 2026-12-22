@@ -116,13 +116,16 @@ def run(name):
                 dft(k)
         os.replace(part, prof)
     P = json.load(open(prof)); rows = [r for r in P["rows"] if "dE_svp" in r]
-    km = max(rows, key=lambda r: r["dE_svp"]); last = max(r["k"] for r in P["rows"])
+    last = max(r["k"] for r in P["rows"]); sym = False
+    if add.startswith(nuc + "-"):     # same base in and out: past d_new = d_old the scan only retraces the return trip under strain
+        rows = [r for r in rows if r["d_new"] >= r["d_old"] - 1e-3]
+    km = max(rows, key=lambda r: r["dE_svp"]); sym = km is max(rows, key=lambda r: r["k"]) and km["dE_svp"] > 0
     res = dict(name=name, T=T, eps=eps, profile=P["rows"], k_max=km["k"])
-    if 0 < km["k"] < last:
+    if 0 < km["k"] < last or sym:
         Xm = np.load(os.path.join(wd, f"f{km['k']}.npy"))
         Gf, nim = E.g_rrho(wd, P["syms"], Xm, T, "fmax")
         dGth = (Gf - grr(jload(add), T) - grr(jload(nuc), T)) * H2KJ
-        res.update(mechanism="interior maximum (interchange)", hump_dE_svp=km["dE_svp"], d_at_max=[km["d_new"], km["d_old"]],
+        res.update(mechanism="highest at the symmetric 5-coordinate point (associative)" if sym else "interior maximum (interchange)", hump_dE_svp=km["dE_svp"], d_at_max=[km["d_new"], km["d_old"]],
                    thermal_term=dGth, frame_imag=nim, dG_act_est_1M=km["dE_svp"] + dGth - R * T * math.log(0.0831446 * T),
                    note="scan-frame estimate, not a TS; SVP, no MP2 correction")
     else:
