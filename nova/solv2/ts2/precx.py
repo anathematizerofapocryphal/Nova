@@ -8,12 +8,13 @@
    TS run, HF_PA1_v2, through ts_opt.run (FD Hessian, geomeTRIC TS, FD check, composite).
 Output: ts/HF_PAO_precx.json, ts/HF_PA1_v2.json.
 """
-import json, os, sys, math
+import json, os, sys, math, shutil
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import barrier as B
 import ts_opt as T
-from pyscf.geomopt.geometric_solver import optimize
+B.REACTIONS["HF_PA1_v2"] = B.REACTIONS["HF_PA1_shuttle"]
+from pyscf.geomopt.geometric_solver import kernel
 
 
 def opt_min(syms, X, wd, cons=None, tag="min"):
@@ -35,7 +36,11 @@ def opt_min(syms, X, wd, cons=None, tag="min"):
         cf = os.path.join(wd, tag + ".cons")
         open(cf, "w").write("$set\n" + "".join(f"distance {i+1} {j+1} {d:.4f}\n" for i, j, d in cons))
         kw["constraints"] = cf
-    mol = optimize(T._mf(syms, X, wd), maxsteps=100, prefix=log, **kw)
+    ok, mol = kernel(T._mf(syms, X, wd), maxsteps=150, prefix=log, **kw)
+    if not ok:
+        print("NOT converged:", log, flush=True)
+        if not cons:                       # a scan point is only a guess; a minimum must converge (a retry resumes)
+            raise RuntimeError("minimisation not converged: " + log)
     Xo = mol.atom_coords(unit="Angstrom"); so = [mol.atom_symbol(i) for i in range(mol.natm)]
     B.write_xyz(done, so, Xo)
     return so, Xo
@@ -71,14 +76,14 @@ def pao_precx(name="HF_PAO_shuttle"):
     if os.path.exists(out):
         return
     wd = os.path.join(B.HERE, "work_tsopt", name)
-    st, Xt, _ = B.read_xyz(os.path.join(wd, "ts_opt_done.xyz")); Xt = np.array(Xt)
-    H = T.fd_hessian(st, Xt, wd, "final")                     # cached displacements: no new gradients
+    st, Xt, _ = B.read_xyz(os.path.join(wd, "ts_conv.xyz")); Xt = np.array(Xt)
+    H = T.fd_hessian(st, Xt, wd, "conv")                     # cached displacements: no new gradients
     from pyscf.data import elements
     m = np.repeat([elements.MASSES[elements.charge(s)] for s in st], 3)
     w, V = np.linalg.eigh(H / np.sqrt(np.outer(m, m)))
     q = (V[:, 0] / np.sqrt(m)).reshape(-1, 3); q /= np.abs(q).max()
     _, Xr, _ = B.read_xyz(os.path.join(wd, "r.xtbopt.xyz")); Xr = np.array(Xr)
-    wd2 = os.path.join(wd, "precx"); os.makedirs(wd2, exist_ok=True)
+    wd2 = os.path.join(wd, "precx_conv"); os.makedirs(wd2, exist_ok=True)
     if not os.path.exists(os.path.join(wd2, "start.xyz")):
         c = [Xt + s * 0.25 * q for s in (1, -1)]                # 0.25 A max-atom step; reactant side = closer to r
         X0 = min(c, key=lambda Y: np.linalg.norm(Y - Xr))
@@ -131,11 +136,10 @@ def pa1_v2():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:]:
-        pao_precx(sys.argv[1]); sys.exit()
-    for f in (pao_precx, pa1_v2):
-        try:
-            f()
-        except Exception:
-            import traceback; traceback.print_exc()
-    print("ALLDONE", flush=True)
+    n = sys.argv[1]                        # PA1 | HF_PAO_shuttle | HF_BN_shuttle ; an error gives exit code 1
+    if n == "PA1":
+        n = "HF_PA1_v2"; w = os.path.join(B.HERE, "work_tsopt"); pa1_v2()
+        shutil.copy(f"{w}/HF_PA1_shuttle/r.xtbopt.xyz", f"{w}/{n}/r.xtbopt.xyz"); pao_precx(n)
+    else:
+        print(T.run(n), flush=True)
+        pao_precx(n)

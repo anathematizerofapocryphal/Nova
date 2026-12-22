@@ -42,3 +42,8 @@ Lanes: (1) calibration opt -> dft -> report -> verdict (auto-writes the "not com
 ext.py (trace-water hydrolysis of every link in 8 solvents + IL eps 10/12/15) in the free lanes; (4) xTB lane.
 Lock files in work/locks stop lanes from doubling up on a task. Problems write ~/WAKE. Log: logs/queue.log.
 The keep-awake is a Haiku subagent that waits on ~/WAKE.
+
+## 22 Dec 03:55 UTC: TS convergence fix (READ FIRST; overrides the barrier results quoted above)
+None of the HF TS searches had converged (80-step limit accepted as converged). "P-O-C fails" and "B-N fails" are withdrawn.
+ts_opt.py, precx.py and prot2_reopt.py now check convergence. queue.sh lanes: calibration; precx.py PA1 (HF_PA1_v2);
+precx.py HF_PAO_shuttle then HF_BN_shuttle. Restart after a container loss: queue.sh + ckpt_loop.sh, as above (they resume).

@@ -62,13 +62,11 @@ pkill -f 'prot2_reopt.py opt' ; sleep 5          # old single-lane run; it resum
   job prot_report python prot2_reopt.py report && job verdict verdict
   job ext_dft1 python ext.py dft ) &
 # lanes 2, 3: TS follow-ups (precx.py: P-N scan -> HF_PA1_v2; B-N pre-complex), then share the calibration, then the extension
-for T in "" HF_BN_shuttle; do
-  ( job precx_${T:-PA1} bash -c "cd ts2 && python precx.py $T"
-    job prot_opt python prot2_reopt.py opt
-    job ext_dft python ext.py dft
-    opt_done && job prot_dft python prot2_reopt.py dft
-    job ext_dft python ext.py dft ) &
-done
+rest() { job prot_opt python prot2_reopt.py opt; job ext_dft python ext.py dft
+  opt_done && job prot_dft python prot2_reopt.py dft; job ext_dft python ext.py dft; }
+( job ts_PA1_v2 bash -c "cd ts2 && python precx.py PA1"; rest ) &
+( job ts_PAO bash -c "cd ts2 && python precx.py HF_PAO_shuttle"
+  job ts_BN bash -c "cd ts2 && python precx.py HF_BN_shuttle"; rest ) &
 wait
 job ext_table python ext.py table
 (cd ts2 && ls ts) > logs/ts_done.txt

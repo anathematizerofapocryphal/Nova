@@ -115,9 +115,19 @@ fails, link protonation in H2SO4 will be reported as "not computable", with lite
 - Main solvolysis queue: finished. The xTB steps are short (< 15 min) and skipped when done.
 - Restarts so far did not wipe the local disk, so checkpoints stay local. Results are pushed at every check.
 
-## HF barriers (interim, 15 Dec 12:00; B3LYP-D3BJ/def2-SVP+PCM TS, final FD Hessian check)
-- HF_PAO_shuttle (P-O-C fluorolysis, HF-shuttle): a true TS (1 imaginary mode, -505 cm-1). dG_act = -7.6 kJ/mol vs separated reactants at 1 M, so no kinetic protection: P-O-C does not survive liquid HF. The negative value means the TS lies below the separated reactants because the pre-complex is strongly bound. An intrinsic barrier from the complex has not been computed.
-  - Pre-complex check (precx.py): the complex is bound by -15.3 kJ/mol vs separated reactants, and the intrinsic barrier G(TS) - G(complex) is +7.7 kJ/mol, far below the 134-144 kJ/mol HF threshold. **P-O-C fails in liquid HF, confirmed.**
-- HF_PA1_shuttle (P-N fluorolysis): not a valid TS. The optimiser ended on a minimum (0 imaginary modes < -50 cm-1), so the dG_act = 198 kJ/mol it printed has no meaning. This barrier is unresolved; a rerun from a new guess is pending.
-- HF_BN_shuttle (B-N): TS dG_act = -4.0 kJ/mol vs separated reactants. The final Hessian has 1 imaginary mode, but it is soft (-64 cm-1), so this TS is tentative. Pre-complex check: the complex is bound by -89.6 kJ/mol (strong HF adduct), and the intrinsic barrier from it is +85.7 kJ/mol, below the 134-144 kJ/mol threshold. **B-N fails in liquid HF** (tentative only because the TS mode is soft).
-- Pass/fail threshold for HF at 273.15 K: G_dec >= 134 / 139 / 144 kJ/mol for L = 1e3 / 1e4 / 1e5 (cellmodels/copycycle.req). A link passes HF only if its intrinsic barrier (from the pre-complex) clears this. Running: ts2/precx.py (PAO pre-complex, P-N DFT scan -> HF_PA1_v2).
+## HF barriers: PROVISIONAL, no verdicts yet (corrected 22 Dec)
+**Correction.** All TS searches of 15-16 Dec stopped at the 80-step limit ("Maximum iterations reached"), and the code
+accepted them as converged. The barriers and the "fails in liquid HF" verdicts for P-O-C and B-N given here before are
+withdrawn. Old JSONs are in ts2/ts/unconverged/. The Hessians themselves are sound (each at one geometry, checked).
+
+| Run | Gradient at step 80, rms/max (a.u.) | Imaginary modes | Unconverged value (kJ/mol) | Status |
+|---|---|---|---|---|
+| HF_PAO (P-O-C) | 3e-5 / 8e-5 | 1 (-505 cm-1) | -7.6 vs separated; +7.7 from complex | near a TS; only the steps are above threshold |
+| HF_BN (B-N) | 9e-4 / 2e-3 | 1 (-64 cm-1) | -4.0 vs separated; +85.7 from complex | not a stationary point; do not use |
+| HF_PA1 (P-N) | 5e-4 / 1.4e-3 | 0 | 198 vs separated | not a stationary point; replaced by HF_PA1_v2 |
+| HF_PA1_v2 (P-N, DFT-scan guess) | 9e-4 / 3e-3 | - | - | not converged |
+
+- Fix: the search now continues in rounds of 80 steps, each from a fresh FD Hessian, and only a converged geometry gives
+  a barrier. All three links are rerunning, each followed by a new pre-complex. Minimisations are now convergence-checked
+  too. The P-N scan maximum (point 7) hit its own step limit, so it is only a guess.
+- Pass/fail threshold for HF at 273.15 K: G_dec >= 134 / 139 / 144 kJ/mol for L = 1e3 / 1e4 / 1e5 (cellmodels/copycycle.req). A link passes HF only if its intrinsic barrier (from the pre-complex) clears this.

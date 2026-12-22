@@ -13,7 +13,7 @@ os.makedirs(DST, exist_ok=True); os.makedirs(WK, exist_ok=True)
 
 def opt_task(key):
     from pyscf import gto, dft, lib
-    from pyscf.geomopt.geometric_solver import optimize
+    from pyscf.geomopt.geometric_solver import kernel
     lib.num_threads(1)
     out = os.path.join(DST, Q.cid(key) + ".json")
     if os.path.exists(out):
@@ -34,7 +34,9 @@ def opt_task(key):
     if os.path.exists(mf.chkfile):
         mf.init_guess = "chk"
     mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = Q.P.EPS
-    m2 = optimize(mf, maxsteps=150, prefix=pre)
+    ok, m2 = kernel(mf, maxsteps=150, prefix=pre)
+    if not ok:
+        raise RuntimeError("not converged in 150 steps (a retry resumes)")
     X = m2.atom_coords(unit="Angstrom"); els = [m2.atom_symbol(i) for i in range(m2.natm)]
     n, c = key.split("|"); smi = Q.CAL[n][1 if c == "+" else 0]
     _, _, site = Q.P.frag(smi, 1)
