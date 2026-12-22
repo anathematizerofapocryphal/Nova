@@ -76,6 +76,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | phosphinoborane:SiMe3:L4 | 28 | 0 / 33 | 12.6 | 0.51 | low |
 | phosphinoborane:TFP:L4 | 33 | 20 / 0 | 17.9 | 0.54 | low |
 | phosphinoborane:nPe:L4 | 29 | 0 / 0 | 13.9 | 0.47 | low |
+| phosphinoborane:SiMe3:L2 | 10 | 0 / 46 | 12.0 | 0.33 BURIED | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 11.6 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 12.0 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 12.4 | - | low |
@@ -100,6 +101,9 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | phosphazene:TFE:L2.5 | 21 | 32 / 0 | 19.8 | - | med |
 | phosphazene:TFE:L3.0 | 27 | 29 / 0 | 20.6 | - | low |
 | phosphazene:TFE:L3.5 | 32 | 26 / 0 | 21.2 | - | low |
+| phosphinoborane:SiMe3:L2.5 | 15 | 0 / 42 | 12.1 | - | med |
+| phosphinoborane:SiMe3:L3.0 | 19 | 0 / 39 | 12.3 | - | low |
+| phosphinoborane:SiMe3:L3.5 | 23 | 0 / 36 | 12.4 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust means chi < 0.5 even with delta off by 1.5 or growing with cooling like a small alkane (g^2), and no assumed l12. Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -122,7 +126,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 15.9 | 0.003 (analog+assumed+measured) | 0.23 (to 0.88) | 0.74 / 0.60 / 0.50 | +0.27 | marginal | low, 0.0 | exposed |
 | 2 | phosphinoborane:SiMe3:L4 | 28 | 12.6 -> 14.5 | 0.025 (analog+assumed+measured) | 0.43 (to 0.80) | 0.73 / 0.60 / 0.50 | +0.07 | marginal | low, 0.0 | exposed |
-| 3 | phosphazene:SiMe3:L4 | 30 | 12.6 -> 14.5 | 0.027 (analog+assumed+measured) | 0.46 (to 0.82) | 0.74 / 0.60 / 0.50 | +0.04 | marginal | low, 0.0 | exposed |
+| 3 | phosphinoborane:SiMe3:L3.5 | 23 | 12.4 -> 14.3 | 0.028 (analog+assumed+measured) | 0.46 (to 0.79) | 0.73 / 0.60 / 0.50 | +0.04 | marginal | low, 0.0 | interp |
 
 ### C2H6 94K (delta 19.1)
 | rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
