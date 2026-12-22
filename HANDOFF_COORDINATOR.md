@@ -118,8 +118,10 @@ soften**:
 - (b) torsion profiles, aryl-alkyne-aryl and aryl-ester, each RMSE ≤ 2 kJ/mol;
 - (c) methyl benzoate stacking, 2 orientations — well depth within 20%, distance within 0.2 Å.
 
-Reference for (b) and (c): B3LYP-D3(BJ)/def2-TZVP, counterpoise-corrected, with SAPT0 as a check (wB97M-V
-too slow). **One repair attempt per item, and the final set must pass all three together; otherwise C8 stops
+Reference for (b) and (c): B3LYP-D3(BJ)/def2-TZVP, counterpoise-corrected, with SAPT0 reported only.
+**Tie-break for (c), fixed before any data:** wB97M-V/def2-TZVP is run at the best distance of both orientations; if it
+differs from B3LYP-D3 by over 20% on depth, wB97M-V is the reference. If it cannot finish and the other two differ by
+over 20%, (c) is not passed. **One repair attempt per item, and the final set must pass all three together; otherwise C8 stops
 and reports, with no gate 1.**
 
 ⚠️ C8's own caveat, which is the honest one: **gate 0 cannot test the solvent-versus-stacking balance.**
@@ -130,7 +132,8 @@ mean the force field gets the physics that matters right; it means it is not obv
 (680ebca), with the gate-1 rules fixed in the same file before any gate-1 run.
 - **Burial pay / entropy bill, best case, in NH3 at 240 K:** aminoborane 2.3, phosphoramidate 1.5, mixPA_BN_one 1.5,
   thiazyl_phos 1.2 (peptide 2.6). C8 wants about 2 for a chain with no strong specific contacts.
-- **C8's plan:** aminoborane first, in explicit ammonia; phosphoramidate and mixPA_BN_one in reserve; thiazyl_phos dropped.
+- **C8's plan:** aminoborane first, in explicit ammonia; phosphoramidate and mixPA_BN_one in reserve; thiazyl_phos last
+  in line. Nothing is dropped (updated in d09c0fc).
 - ⚠️ **The screen cannot rule out chains held by stacking, metals or dative bonds:** mPE scores 0.51 in acetonitrile and
   still folds. Solubility parameters are partly from memory, so 1.2 against 1.5 is not a firm difference.
 - ❗ **The lead candidate has a B-N backbone, the bond type whose splitting barrier is still unknown** (section 5.7).
