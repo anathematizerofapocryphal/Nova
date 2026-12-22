@@ -67,6 +67,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | carbosilane:SiMe3:L2 | 10 | 0 / 64 | 11.2 | 0.30 BURIED | med |
 | carbosilane:TFP:L2 | 13 | 29 / 33 | 15.6 | 0.40 | med |
 | silane:SiMe3:L4 | 30 | 0 / 56 | 11.1 | 0.45 | low |
+| silane:TFP:L4 | 36 | 21 / 32 | 18.8 | 0.52 | low |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
