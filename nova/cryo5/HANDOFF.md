@@ -77,3 +77,11 @@ Folding MD is container 8's; not queued here.
   siloxane:SiMe3 in CH4 runs. (4) An offer of container 10's cores was cancelled the same evening (the user wants
   them free for the new coordinator); the CH4/C2H6 mdx jobs stay in this queue, about 1.5 h each per core in CH4. They could be moved to idle cores if the coordinator wants.
   (5) l12 for polar/silyl/fluoro groups now has to come from measured gas solubilities (Henry constants); a literature search is running -> lit_henry.md.
+- 22 Dec 18:40, measured solubilities (lit_henry.md, IUPAC; henry_l12.py): methane l12 is +0.049 with a methylsiloxane and +0.055 with a perfluoroalkane (each about +-0.035), against
+  0.00-0.02 assumed before. This weakens the silicon- and fluorine-shelled designs. Provisional verdicts now: C2H6 184 K passes with NEOPENTYL (all-carbon) shells; CH4 111 K is
+  marginal; CH4 94 K has one marginal design (phosphinoborane:nPe), the others fail; N2 and CO2 220-250 K fail. SiMe3 is no longer the preferred shell.
+  Read with care: phosphinoborane tops the lists partly because its backbone l12 is still ASSUMED (isobutane) while Si backbones now carry the measured analog. Ethane uses methane's values.
+  Folding on paper (needs both bill and solubility): neopentyl shell with CH2OH in CH4 111 K, amide in C2H6 184 K. No longer in CH4 94 K. This replaces the message sent to C0 at 15:00.
+  Polar groups: methane in methanol / N-methylformamide gives l12 about -0.33 (methane dissolves far better than the delta picture says). That is not the same as a lone polar
+  group in methane, which loses its hydrogen bonds, so it is not used; but it shows that delta-based burial energies for OH and amide could be off by several fold.
+  Missing: measured alcohol, nitrile or amide solubility in light alkanes, and any ethane, N2 or CO2 data for silyl/fluoro liquids.

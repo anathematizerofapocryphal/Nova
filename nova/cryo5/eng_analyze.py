@@ -82,9 +82,15 @@ if len(pts) >= 6:
       ("Used for the non-alkyl groups." if use else "Not predictive, so non-alkyl groups take the measured isobutane value of the same solvent."))
 else: p(f"(b) dim2 DFT scans: {len(pts)} of 12 calibration pairs finished; until 6 are in, non-alkyl groups take the measured isobutane value (flag 'assumed').")
 p("The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdrawn; see HANDOFF.md 22 Dec.")
+p("(c) analog: methane l12 from measured solubilities at 298 K (henry_l12.py): silyl and siloxane groups take octamethylcyclotetrasiloxane, CF3 groups perfluoroheptane, "
+  "furan tetrahydrofuran. Uncertainty about +-0.035; assumed temperature-independent, and used for ethane too (no ethane data found). Methanol and N-methylformamide give about "
+  "-0.33 that way, but that is methane entering an intact hydrogen-bonded liquid, not a lone polar group in methane, so it is not used.")
+HEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "henry_l12.json")))
+AN = {"TMS": "D4 siloxane", "HMDSO": "D4 siloxane", "CF3Me": "perfluoroheptane", "furan": "THF"}
 def l12(s, T, g):
     m = gerg(s, T, g)
     if m is not None: return m, "measured"
+    if s in ("CH4", "C2H6") and g in AN: return HEN[AN[g]]["l12"], "analog"
     if CAL and lraw(s, g) is not None: return CAL[0] + CAL[1] * lraw(s, g), "DFT-cal"
     return gerg(s, T, "iBu"), "assumed"
 p(); p("| group | " + " | ".join(f"{s} {TREF[s]}K" for s in SOLV4) + " |"); p("|---" * (1 + len(SOLV4)) + "|")

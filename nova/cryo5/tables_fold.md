@@ -10,14 +10,14 @@ mismatched groups on both sides of the solvent and still be soluble if its MEAN 
 |---|---|---|---|---|---|---|---|
 | CH2SMe | 18.4 | 6.3 (10) | 3.1 (4) | 3.3 (4) | 1.6 (1) | 2.3 (1) | 3.3 (2) |
 | CH2CN | 24.4 | 15.4 (24) | 10.3 (13) | 10.7 (12) | 7.5 (5) | 5.6 (3) | 8.0 (4) |
-| furyl | 19.0 | 7.5 (12) | 3.9 (5) | 4.1 (4) | 2.1 (1) | 2.6 (1) | 3.8 (2) |
+| furyl | 19.0 | 7.5 (12) | 3.8 (5) | 4.5 (5) | 2.7 (2) | 2.6 (1) | 3.8 (2) |
 | iBu | 13.7 | 2.0 (3) | 0.7 (1) | 0.4 (0) | 0.0 (0) | 3.2 (2) | 2.6 (1) |
 | amide CH2C(O)NH2 | 31.0 | 33.4 (52) | 25.3 (32) | 26.2 (28) | 20.4 (13) | 15.3 (8) | 19.2 (9) |
 | CH2OH | 29.6 | 21.7 (34) | 16.1 (21) | 16.7 (18) | 12.8 (8) | 9.6 (5) | 12.2 (6) |
-| phenyl | 18.8 | 10.1 (16) | 5.2 (7) | 5.5 (6) | 2.8 (2) | 3.5 (2) | 5.2 (3) |
-| SiMe3 | 12.4 | 1.7 (3) | 0.8 (1) | 0.1 (0) | 0.3 (0) | 5.7 (3) | 3.9 (2) |
+| phenyl | 18.8 | 10.1 (16) | 5.1 (7) | 6.1 (7) | 3.6 (2) | 3.5 (2) | 5.2 (3) |
+| SiMe3 | 12.4 | 1.7 (3) | 2.2 (3) | 2.0 (2) | 2.5 (2) | 5.7 (3) | 3.9 (2) |
 | nPe | 12.9 | 1.8 (3) | 0.7 (1) | 0.2 (0) | 0.1 (0) | 4.4 (2) | 3.2 (2) |
-| TFP | 15.5 | 3.7 (6) | 1.4 (2) | 1.3 (1) | 0.3 (0) | 2.6 (1) | 2.7 (1) |
+| TFP | 15.5 | 3.7 (6) | 2.9 (4) | 3.2 (3) | 2.5 (2) | 2.6 (1) | 2.7 (1) |
 
 ## Two-population 12-mers: k buried polar groups, 12-k shell groups on other units; siloxane backbone
 chi uses the chain mean; bill = 12 T (15-25 J/mol/K); payable = 70% burial of the k groups. The group sum runs about 2 above the cluster delta for SiMe3 designs (and 2-3 below for CF3), hence the second chi.
@@ -29,21 +29,21 @@ chi uses the chain mean; bill = 12 T (15-25 J/mol/K); payable = 70% burial of th
 | N2 77K | SiMe3 | iBu | 5 | 15.2 | 1.14 | 0.58 | 7 | 14-23 | no | no | assumed/assumed/measured |
 | N2 77K | SiMe3 | iBu | 6 | 15.2 | 1.16 | 0.59 | 9 | 14-23 | no | no | assumed/assumed/measured |
 | N2 77K | SiMe3 | CH2SMe | 3 | 15.4 | 1.24 | 0.62 | 13 | 14-23 | no | no | assumed/assumed/assumed |
-| CH4 94K | SiMe3 | CH2OH | 5 | 16.4 | 0.49 | 0.33 | 57 | 17-28 | yes | yes | assumed/assumed/assumed |
-| CH4 94K | SiMe3 | amide CH2C(O)NH2 | 3 | 16.1 | 0.44 | 0.34 | 53 | 17-28 | yes | yes | assumed/assumed/assumed |
-| CH4 94K | SiMe3 | CH2OH | 4 | 16.1 | 0.44 | 0.34 | 45 | 17-28 | yes | yes | assumed/assumed/assumed |
-| CH4 94K | SiMe3 | CH2CN | 5 | 16.2 | 0.46 | 0.34 | 36 | 17-28 | yes | yes | assumed/assumed/assumed |
-| CH4 94K | SiMe3 | CH2OH | 3 | 15.8 | 0.40 | 0.36 | 34 | 17-28 | yes | yes | assumed/assumed/assumed |
-| CH4 111K | SiMe3 | amide CH2C(O)NH2 | 5 | 16.9 | 0.43 | 0.09 | 92 | 20-33 | yes | yes | assumed/assumed/assumed |
-| CH4 111K | SiMe3 | amide CH2C(O)NH2 | 4 | 16.5 | 0.33 | 0.06 | 73 | 20-33 | yes | yes | assumed/assumed/assumed |
-| CH4 111K | nPe | amide CH2C(O)NH2 | 4 | 17.1 | 0.49 | 0.11 | 73 | 20-33 | yes | yes | assumed/measured/assumed |
-| CH4 111K | SiMe3 | CH2OH | 6 | 16.7 | 0.37 | 0.07 | 70 | 20-33 | yes | yes | assumed/assumed/assumed |
-| CH4 111K | SiMe3 | CH2OH | 5 | 16.3 | 0.30 | 0.06 | 59 | 20-33 | yes | yes | assumed/assumed/assumed |
-| C2H6 184K | SiMe3 | amide CH2C(O)NH2 | 6 | 17.0 | 0.09 | 0.02 | 86 | 33-55 | yes | yes | assumed/assumed/assumed |
-| C2H6 184K | nPe | amide CH2C(O)NH2 | 6 | 17.7 | 0.18 | 0.01 | 86 | 33-55 | yes | yes | assumed/measured/assumed |
-| C2H6 184K | SiMe3 | amide CH2C(O)NH2 | 5 | 16.5 | 0.05 | 0.05 | 71 | 33-55 | yes | yes | assumed/assumed/assumed |
-| C2H6 184K | nPe | amide CH2C(O)NH2 | 5 | 17.2 | 0.11 | 0.01 | 71 | 33-55 | yes | yes | assumed/measured/assumed |
-| C2H6 184K | SiMe3 | amide CH2C(O)NH2 | 4 | 16.1 | 0.02 | 0.09 | 57 | 33-55 | yes | yes | assumed/assumed/assumed |
+| CH4 94K | nPe | iBu | 3 | 15.5 | 0.51 | 0.50 | 1 | 17-28 | no | no | analog/measured/measured |
+| CH4 94K | nPe | iBu | 4 | 15.5 | 0.51 | 0.50 | 2 | 17-28 | no | no | analog/measured/measured |
+| CH4 94K | nPe | iBu | 5 | 15.5 | 0.52 | 0.50 | 2 | 17-28 | no | no | analog/measured/measured |
+| CH4 94K | nPe | iBu | 6 | 15.6 | 0.52 | 0.50 | 3 | 17-28 | no | no | analog/measured/measured |
+| CH4 94K | nPe | CH2SMe | 3 | 15.9 | 0.55 | 0.48 | 7 | 17-28 | no | no | analog/measured/assumed |
+| CH4 111K | nPe | CH2OH | 3 | 16.3 | 0.46 | 0.21 | 35 | 20-33 | yes | yes | analog/measured/assumed |
+| CH4 111K | nPe | CH2CN | 3 | 16.1 | 0.44 | 0.20 | 23 | 20-33 | at 15 only | yes | analog/measured/assumed |
+| CH4 111K | nPe | phenyl | 4 | 16.2 | 0.47 | 0.23 | 17 | 20-33 | no | yes | analog/measured/analog |
+| CH4 111K | nPe | furyl | 5 | 16.2 | 0.48 | 0.23 | 16 | 20-33 | no | yes | analog/measured/analog |
+| CH4 111K | nPe | CH2SMe | 6 | 16.3 | 0.46 | 0.21 | 14 | 20-33 | no | yes | analog/measured/assumed |
+| C2H6 184K | nPe | amide CH2C(O)NH2 | 6 | 17.7 | 0.39 | 0.19 | 86 | 33-55 | yes | yes | analog/measured/assumed |
+| C2H6 184K | nPe | amide CH2C(O)NH2 | 5 | 17.2 | 0.31 | 0.19 | 71 | 33-55 | yes | yes | analog/measured/assumed |
+| C2H6 184K | nPe | amide CH2C(O)NH2 | 4 | 16.7 | 0.25 | 0.20 | 57 | 33-55 | yes | yes | analog/measured/assumed |
+| C2H6 184K | nPe | CH2OH | 6 | 16.9 | 0.29 | 0.20 | 54 | 33-55 | at 15 only | yes | analog/measured/assumed |
+| C2H6 184K | nPe | CH2OH | 5 | 16.5 | 0.25 | 0.21 | 45 | 33-55 | at 15 only | yes | analog/measured/assumed |
 | CO2 220K | TFP | amide CH2C(O)NH2 | 3 | 17.8 | 0.70 | 0.78 | 32 | 40-66 | no | no | assumed/assumed/assumed |
 | CO2 220K | TFP | CH2CN | 5 | 17.8 | 0.70 | 0.79 | 20 | 40-66 | no | no | assumed/assumed/assumed |
 | CO2 220K | TFP | CH2OH | 4 | 17.8 | 0.70 | 0.79 | 27 | 40-66 | no | no | assumed/assumed/assumed |
