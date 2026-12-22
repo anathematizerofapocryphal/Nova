@@ -106,11 +106,27 @@ rather than from main, and do not edit it on main.
 7. The energy of `PA1_NH4`'s last structure.
 8. **The three BN2 jobs, handed back** — see below.
 
-### Container 8 — approved today, not yet started
+### Container 8 — approved and starting
 The user approved roughly 3 days of explicit-solvent folding, **on condition that a thermodynamic screen
-comes first and decides what gets simulated** (section 9.1 of the detailed doc; see §6 below). C8 owes you,
-before it starts: a **pre-registered stopping criterion** and a **budget table**, both on its branch, not
-only in a message. Nothing is running there now.
+comes first and decides what gets simulated** (section 9.1 of the detailed doc; see §6 below). C8 reports the
+user then said "Start explicit solvent" to it directly.
+
+✅ **C8 has pre-registered its gate 0, fixed in `PLAN_MD.md` before any data** (GAFF2 + RESP charges). This is
+exactly the discipline that made its GFN-FF result trustworthy, so **hold it to these and do not let them
+soften**:
+- (a) density at 298 K, 1 bar within 3% — acetonitrile 0.776, chloroform 1.479 g/cc;
+- (b) torsion profiles, aryl-alkyne-aryl and aryl-ester, each RMSE ≤ 2 kJ/mol;
+- (c) methyl benzoate stacking, 2 orientations — well depth within 20%, distance within 0.2 Å.
+
+Reference for (b) and (c): B3LYP-D3(BJ)/def2-TZVP, counterpoise-corrected, with SAPT0 as a check (wB97M-V
+too slow). **One repair attempt per item, and the final set must pass all three together; otherwise C8 stops
+and reports, with no gate 1.**
+
+⚠️ C8's own caveat, which is the honest one: **gate 0 cannot test the solvent-versus-stacking balance.**
+Gate 1 does that — the helix should hold in acetonitrile and loosen in chloroform. So passing gate 0 does not
+mean the force field gets the physics that matters right; it means it is not obviously broken.
+
+Still outstanding from C8: the **thermodynamic budget table** the user's condition asked for.
 
 ### Containers 2, 4, 5, 7 — continuing
 C2 on H2SO4 calibration. C4 on IM2+NH3 and PP3+NH3, then two-relay IM2. C5 on soluble engineered backbones
@@ -119,11 +135,23 @@ Me3N-BMe3 and Me2O-BF3 (now also asked whether a link too weak to be a backbone 
 folding contact).
 
 ### ⚠️ The three BN2 jobs — dying with this container, checkpoints saved
-`amm_BN2_shuttle`, `amm_BN2_NH4`, `split_BN2`, at 18 / 17 / 49 DFT steps, **none converged**. Checkpoints
-are pushed to `ws0-anion` at `nova/acn/ckpt/` with a `README_BN2.md`; `geomeTRIC_optim.xyz` holds every
-step, so the last frame restarts them. **C6 has been asked to take them back** — its container has no 2-hour
-ceiling, which is why they should have been its from the start. **No dG_act was ever quoted from any of the
-three**, so nothing needs withdrawing.
+All three were stopped by this container's 2-hour ceiling at 19 / 17 / 51 DFT steps, **none converged**.
+Checkpoints are on `ws0-anion` (034bde13) under `nova/acn/ckpt/` with a `README_BN2.md`.
+
+❗❗ **But C6 has since found that all three searches had gone wrong, so do not resume them.** Checked on its
+container in gas and ALPB with an xTB mode check, **the last structure of each rolls to PRODUCTS on both
+sides and never back to the reactants**; the shuttle was still falling ~25 kJ/mol a step, 422 in total — a
+slide downhill to products, not a saddle search. **C6 is building better starts instead**, so the
+checkpoints are of little value and the ~90 min per job I thought they saved is not saved.
+**No dG_act was ever quoted from any of the three**, so nothing needs withdrawing — but §8.10's
+"all three look sound" applies to the GUESSES only, and is corrected in place.
+
+⚠️ **The methodological lesson, which generalises past BN2:** my per-iterate geometry snapshots were
+accurate as snapshots, and my logged caveat about the 541.7 kJ/mol scan climb was the right warning. But
+I checked whether each structure *looked reasonable at a moment*, never whether the optimisation was
+converging on a saddle at all — and a run sliding downhill shows plausible geometries all the way down.
+**A snapshot cannot distinguish a saddle search from a slide. Check the energy trend, not just the
+geometry.**
 
 ---
 

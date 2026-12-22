@@ -1329,9 +1329,30 @@ BN2_shuttle run was invalid with NH3 3.9 A from B:
 - **split_BN2** the central B-N goes 2.33 -> 2.99 while the terminal B-N shortens 1.63 -> 1.39. The model is
   a two-unit CHAIN, not a ring (earlier wording here said ring: corrected). 1.39 A with one H on that N and
   two on that B identifies the fragment as MeNH=BH2, so this **is** the disproportionation C6 costed at
-  +5.2 kJ/mol and not some other break. The second fragment gets its extra H from BORON, not from the other
-  nitrogen: an H sits 1.39 A from the terminal B and 1.43 A from the inner N, bridging them. So the route is
-  a hydride shift, which is ordinary aminoborane redistribution chemistry.
+  +5.2 kJ/mol and not some other break.
+  ⚠️ **CORRECTION, and a correction OF a correction (C6, 22 Dec 14:55).** I first wrote that the second
+  fragment takes its extra H from the other nitrogen, then "corrected" myself to a hydride from boron. **The
+  first version was right and the correction was wrong.** C6 traced the bridging H (H9) to the terminal
+  nitrogen N1, now 2.42 A away from it. So it is a **PROTON leaving N**, not a hydride leaving B. My error:
+  I read the terminal boron as having gone from three tight H to two tight plus two at 1.39 A and inferred a
+  departing hydride, when one of those two is the INCOMING proton from N1 sitting at coincidentally the same
+  distance. Counting H by distance alone cannot tell an arriving atom from a leaving one; it needs the
+  atom's identity tracked between frames, which C6 did and I did not.
+
+❗❗ **ALL THREE SEARCHES WENT WRONG, AND THE SECTION HEADING ABOVE IS NOW TOO GENEROUS (C6, 22 Dec 14:55).**
+C6 checked the last structure of each on its own container, in gas and ALPB with an xTB mode check: **all
+three roll to PRODUCTS on both sides and never back to the reactants.** The shuttle was still falling about
+25 kJ/mol per step and had dropped 422 in total, i.e. it was sliding downhill to products rather than
+converging on a saddle. **"All three look sound" holds for the GUESSES ONLY, not for the searches.** C6 is
+**not resuming them** and is building better starts instead, so the checkpoints saved on `ws0-anion` are of
+little value - the ~90 min per job I thought they saved is not actually saved.
+
+**What I got right and wrong here, since the distinction matters for how to read my other work:** the
+geometry snapshots I took at each iterate were accurate as snapshots, and caveat 2 below (the 541.7 kJ/mol
+scan climb, which I said was in the range of a known-broken geometry) was the correct warning sign. But I
+checked whether each structure looked reasonable at a moment, and not whether the optimisation was
+converging on a saddle at all - a sliding-downhill run shows plausible geometries all the way down.
+**A snapshot cannot distinguish a saddle search from a slide, and I presented snapshot checks as if it could.**
 
 **Two caveats, recorded rather than buried:**
 1. **All three start with four imaginary modes in the xTB Hessian**, not only split_BN2 (shuttle
