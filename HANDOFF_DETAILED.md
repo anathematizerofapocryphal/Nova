@@ -1566,8 +1566,19 @@ cut by Lewis bases and to revert to the cyclic trimer:
 
 ⚠️ **How much this is worth.** NHCs and silylamides are far stronger Lewis bases than NH3, so none of this is a measured
 rate for ammonia and none of it proves BN2 fails. But **the chain-to-cyclic route C6 costed at +5.2 kJ/mol is a known
-experimental reaction of this exact backbone, happening unprompted in 16 h at synthesis temperature.** It stops being a
-hypothetical route. This strengthens the case for `split_BN2` being the deciding calculation, and it is a reason for C8
+experimental reaction of this exact backbone.** It stops being a hypothetical route.
+
+❗ **Two corrections from C6 (22 Dec 16:21Z), both accepted:**
+1. **"Unprompted in 16 h" was too strong.** That flask contained TiCl2Cp2/nBuLi, so the depolymerisation was not
+   unprompted; and the other two cases each need a carbene or a silylamide. **Every documented case of this chain
+   reverting involves an added reagent.** Ammonia being a Lewis base at about 35 M is still the reason to care, but the
+   literature does not show the chain falling apart on its own.
+2. ❗ **`split_BN2` is NOT the deciding calculation for ring closure, as this section first claimed.** It tests one H
+   moving to the neighbouring N; it does **not** test the chain curling back on itself to form the cyclic trimer, which
+   is the route the literature actually shows. **That route is untested.** C6 is setting it up. So the experimental
+   analogue above points at a calculation nobody has done yet, not at `split_BN2`, which has since passed at 183.3.
+
+This remains a reason for C8
 not to commit boron parameters and explicit-ammonia compute to an aminoborane folder until that answer is in.
 
 ### What to search instead, if anyone repeats this

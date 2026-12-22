@@ -287,7 +287,7 @@ PN1 36.4 / 57.1 — **the three small margins are zero within DFT error.**
   backbone and the two pieces drift apart, exactly as in the short model. Tethering helps only if something
   else holds the pieces together (a ladder, a duplex, a fold). With K about 0.074 M for BN2, a dilute chain of
   thousands of links falls apart at equilibrium. So **BN2 survives only if its splitting barrier is high
-  enough, which makes `split_BN2` a deciding calculation.** PN1 ring closure (about 0.02 M) is the same kind of
+  enough — and `split_BN2` has since come back at 183.3, which passes (§9.5).** PN1 ring closure (about 0.02 M) is the same kind of
   problem. Both are at best metastable. They are not eliminated, because no barrier is known yet. The +5.2 is
   itself within DFT error and rests on one conformer.
 
@@ -513,11 +513,12 @@ produced a wrong verdict today.
 
 ## 9. What I would do next, in order
 
-1. ❗ **Treat `split_BN2` as the deciding calculation for the whole B–N family.** The literature search (§9.4) found
-   that polyaminoborane chains — the same backbone as BN2 *and* as C8's lead folding candidate — are cut by Lewis bases
-   and revert to the cyclic trimer unprompted in 16 h during their own synthesis. C6's computed +5.2 kJ/mol
-   chain-to-cyclic route is a known experimental reaction, not a hypothetical one. C8 is holding its aminoborane work
-   until C6 answers.
+1. ❗ **Get the B–N RING-CLOSURE barrier.** `split_BN2` came back at **183.3** and passes, but C6 has pointed out it
+   tests the wrong thing for this purpose: it moves one H to the neighbouring N, and does **not** test the chain
+   curling back to form the cyclic trimer — the route the literature actually shows for this backbone (§9.4).
+   **That calculation does not exist yet**; C6 is setting it up. C8's aminoborane hold should rest on it, not on
+   `split_BN2`. **BN2 has now passed two routes and is still not cleared.** See §9.5 for all the new numbers, and note
+   that **PA1's acid route at ~104 ±15 is now the most exposed link on the board.**
 2. **Make sure every container running barriers has taken `ts_opt.py` and `barrier.py` from main** (§7.5). C6's
    fix is there now; older branch copies are still broken.
 3. **Ask C6 how its better BN2 starts are going.** Do NOT ask it to resume the checkpoints on `ws0-anion`:
