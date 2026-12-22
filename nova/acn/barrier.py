@@ -68,6 +68,9 @@ REACTIONS = {
     "amm_PN1H_base": ("N", "C[P+](C)(C)NP(C)(C)=NC", "sn2:[P:1](=NC)[NH:2][P+]", 1),
     # chain protonated where the proton is most stable (the N on the other side of the attacked P); NH3 attacks, a second NH3 relays
     "amm_PN1Hplus_shuttle": ("N", "CP(C)(C)=N[P+](C)(C)NC", "subst:[P+:1]([NH]C)[N:2]=P", 1),
+    # 22 Dec: the leaving N has no lone pair until B-N breaks, so NH3 pushes it off from behind first and the proton moves later
+    "amm_BN2_SN2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 0),
+    "amm_BN2_SN2base": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 1),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
@@ -136,7 +139,7 @@ def build(nu, el, kind, shuttle):
         if shuttle == 1:               # a second NH3 acts as the base: it takes the attacker's spare proton
             sN = n0 + n1; pr.RemoveBond(nuN, nuH); pr.AddBond(nuH, sN, Chem.BondType.SINGLE)
             return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, 1.68), (nuH, sN, 1.04)], [(eC, L), (nuN, nuH)]
-        return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, {"C": 1.50}.get(rmol.GetAtomWithIdx(eC).GetSymbol(), 1.75))], [(eC, L)]
+        return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, {"C": 1.50, "B": 1.62}.get(rmol.GetAtomWithIdx(eC).GetSymbol(), 1.75))], [(eC, L)]
     if kind.startswith("subst:"):   # Nu-H + X-L -> Nu-X + H-L (ammonolysis of a backbone link); SMARTS maps :1 = X, :2 = L
         patt = Chem.MolFromSmarts(kind[6:])
         mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}

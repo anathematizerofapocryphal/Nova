@@ -83,7 +83,7 @@ def soft_scan(name, wd, tries=6):
     frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
     pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
     # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
-    line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) == "C" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
+    line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) in "CB" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
     if line and sh == 2:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
         o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
         pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
@@ -395,7 +395,7 @@ def run(name):
     t0 = time.time()
     B.CHARGE = total_charge(name)
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
-    ion = B.REACTIONS[name][2].startswith("sn2:")   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
+    ion = B.REACTIONS[name][2].startswith(("sn2:", "elim:"))   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
     B.SOLV = " --alpb acetonitrile" if ion else ""
     Gsep = separated_G(name)           # first, so that missing energies stop the job now and not after days
     tsx = os.path.join(wd, "ts_dft.xyz")
