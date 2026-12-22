@@ -77,34 +77,23 @@ Other windows:
 - Chirality (A10): phosphoramidate P is stereogenic; B-N (BH2), sulfamide and symmetric phosphazene are achiral. Selectivity needed 18-28 kJ/mol.
 - Coordinator's window ranges span L = 1e3-1e5 and adapt variants, so they differ from the single L = 3760 table above (coordinator report, unverified for the ranges; the point values above are recomputed).
 
-### 1.1b Reversibility screen: a thermodynamic rule-out that needs no simulation (added 22 Dec)
+### 1.1b Reversibility screen (added 22 Dec, then LARGELY RETRACTED the same day)
 
-Microscopic reversibility ties the two windows together. If a link is made by direct condensation, ligation is the exact reverse of solvolysis, so dG‡(decay) = dG‡(ligation) - dG(ligation). Imposing both window conditions (dG‡_lig <= G_lig_max and dG‡_dec >= G_dec_min) and subtracting gives
+⚠️ **The strong form of this screen is WRONG. It is kept here as a recorded error, because it was acted on.** C6 refuted it (review in HANDOFF.md on ws6-barriers); the retraction was sent to C2 and C6 on 22 Dec.
 
-  **dG(solvolysis of the link) >= gap, where gap = G_dec_min - G_lig_max.**
+**What was claimed.** That microscopic reversibility links the two copy-cycle windows, so dG(solvolysis) >= G_dec_min - G_lig_max for any link, and that this ruled out BN0/BN1 in NH3 and ten link types in HF.
 
-A bond that is easy to make is easy to break. The project had been judging link thermodynamics by "is dG positive" (survives); the correct threshold is "is dG >= gap" (can be both made and kept). The gap is already in copycycle (= drive - RT ln cM); it had not been applied to the measured link dG values.
+**Why it is wrong.**
+1. **The two windows are not two barriers on one path.** G_lig_max is a ceiling for CATALYSED ligation (a replicase analogue at the growing end); G_dec_min is a floor for UNCATALYSED background solvolysis. Microscopic reversibility holds per reaction path, so the two cannot be subtracted. A cell that catalyses ligation is not bound by the gap. This is exactly what a polymerase does.
+2. **The DNA test refuted it and was misread as confirming it.** The screen demands about 76 kJ/mol of activation for DNA in water and biology supplies about 64. That is the screen rejecting the one example known to work. It was written up as "within 12 kJ/mol, predicts both steps", which was motivated reasoning.
+3. **Sign error on BN0/BN1.** linkchem.py writes BN0 (amine exchange onto H3N-BH3) and BN1 (dehydrocoupling) as FORMATION reactions, while BN2/PN1/PA1/SA1 are ammonolysis. Negative BN0/BN1 means they form downhill, which is favourable. The "RULED OUT" verdicts on them were a sign flip, from reading the section 2 summary table instead of linkchem.py.
+4. **BN2 is not made by the reverse of its decay.** Its link is formed by dehydrocoupling with loss of H2 (BN1), so reversibility never connected its ligation to its ammonolysis.
 
-| solvent / T | gap (kJ/mol) | | solvent / T | gap |
-|---|---|---|---|---|
-| N2 77 K | 14.0 | | NH3 / SO2 240 K | 43.6 |
-| CH4 / C2H6 94 K | 17.1 | | CO2 250 K | 45.5 |
-| CH4 111 K | 20.2 | | HF 273 K | 49.7 |
-| C2H6 184 K | 33.4 | | H2SO4 298 K | 54.2 |
-| H2S 200 K | 36.4 | | S8 400 K / NaAlCl4 450 K / S8 500 K | 72.7 / 81.8 / 90.9 |
+**What survives.**
+- **Narrow form, still valid:** for UNCATALYSED, UNACTIVATED direct condensation, where ligation really is the reverse of solvolysis, dG(solvolysis) >= G_dec_min - G_lig_max. On that basis PA1 and SA1 fail in NH3 and PN1 passes. Most cell architectures of interest catalyse ligation, so this case is narrow.
+- **Catalysis-independent equilibrium floor (C6):** the polymer must be favoured over free monomer at the working concentration, dG(solvolysis) > RT ln(1/cM) = 9.2 kJ/mol at NH3 240 K, cM = 10 mM. By solvent/T (kJ/mol): N2 77 2.9 | CH4/C2H6 94 3.6 | CH4 111 4.2 | C2H6 184 7.0 | H2S 200 7.7 | CO2 250 9.6 | NH3/SO2 240 9.2 | HF 273 10.5 | H2SO4 298 11.4 | S8 400 15.3 | NaAlCl4 450 17.2 | S8 500 19.1. PA1 (+5.0) and SA1 (+6.1) miss the NH3 floor by 3-4, which is inside DFT error; BN2 (+8.1) is marginal. ⚠️ This is an EQUILIBRIUM statement and is NOT a rule-out either: DNA's phosphodiester is downhill to hydrolysis in water and survives behind a barrier (half-life of order 1e7 yr). A driven, kinetically trapped system can hold a thermodynamically doomed link.
 
-With an activated monomer the ligation is no longer the reverse of solvolysis, and the requirement becomes that the activation chemistry supply the shortfall (gap - dG). Currencies available: SS1 -26, PP3 -30, IM2 -50 kJ/mol (C4, ws4).
-
-**NH3 240 K (neat-NH3 activity, gap 43.6):** PN1 +51.6 works unactivated (margin 8); PA2 +31.0 shortfall 12.6 (SS1 suffices); BN2 +8.1 / SA1 +6.1 / PA1 +5.0 shortfall 35-39 (need IM2); **BN1 -15.2 and BN0 -21.0 are RULED OUT: shortfall 59-65 exceeds the best currency.**
-
-**HF 273 K (gap 49.7):** only amide +37.3 and sulfenamide +34.3 are comfortable (shortfall 12-15). **RULED OUT in HF, beyond IM2: imine, thioester, phosphotriester, borinate, phosphoramidate, aminoborane, pyrophosphate, siloxane, silazane, disilane (shortfall 59-227).** This covers all three links whose HF barriers C2 is rerunning, so no barrier value can rescue them for synthesis in HF.
-
-**Validation against the one real example.** DNA in water at 298 K: phosphodiester hydrolysis about -22 kJ/mol (approximate, from memory, NOT verified here) gives a required activation of about 76. Biology supplies roughly -45 (dNTP to dNMP + PPi) plus about -19 (PPi to 2 Pi), about -64 total. The screen therefore predicts that DNA needs BOTH nucleotide hydrolysis AND pyrophosphate removal, which is correct, and lands within about 12 kJ/mol. A useful consistency check, not a proof.
-
-**Scope and caveats.**
-- The screen constrains SYNTHESIS in a given solvent. It does not rule a solvent out as a medium for reading, folding or processing a polymer made elsewhere, which the project's standing rules explicitly allow.
-- It does not say a thermodynamically unstable link cannot persist. DNA in water is metastable, and a large barrier is exactly what protects it. "Fails the screen" means the link cannot be both formed fast enough and kept long enough in that solvent by direct condensation, not that it decays quickly.
-- It assumes the ligation and decay reactions are the same chemistry in reverse, and uses the solvolysis dG values with their own model-compound caveats (see the P-N discrepancy in section 2.15).
+**The standing conclusion.** There is no cheap thermodynamic rule-out for links in a catalysed cell. The binding constraint is kinetic: the decay barrier must exceed G_dec_min. That is what C2 and C6 were already computing, and the barrier work was correctly prioritised before this detour.
 
 ### 1.2 Solubility model
 
