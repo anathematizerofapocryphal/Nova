@@ -229,3 +229,6 @@ principle" for the backbone, not a prediction for a nova solvent.
 - Awaiting the user's go for gates 0-1. Nothing is running. Tools are in scratch only (reinstall from the plan's Setup).
 - 22 Dec 04:05: ACTIVE PLAN is now nova/fold2/PLAN_METHOD.md (coordinator's design: GFN-FF, umbrella sampling on d6,
   MBAR). PLAN_MD.md is the fallback. Next: step 1, hold8.py (4 helices x 500 ps unbiased; results in hold8.json).
+- Step 1 launched 22 Dec ~04:06: `cd nova/fold2 && python hold8.py > hold8.log` (rerun the same command to resume; checkpoints in
+  hold8_ck/, needs f2work8/gdiag8 only for the start structures). Rule added before any result: the contact count flickers
+  near its cutoff, so if it says "melts" while d6 stays < 7.5 A, call it MIXED, not melted.
