@@ -13,7 +13,7 @@ for d in $A/work_tsopt/*/; do d=${d%/};
   done
 done
 cd $R
-git add -A nova/acn/ckpt nova/acn/ts nova/acn/ts_opt.py HANDOFF.md 2>/dev/null || true
+git add -A nova/translation nova/solvolysis/data nova/acn/ckpt nova/acn/ts nova/acn/ts_opt.py HANDOFF.md 2>/dev/null || true
 git add nova/acn/ts_*.log 2>/dev/null || true
 git diff --cached --quiet || git commit -qm "ws6: checkpoint sync $(date -u +%H:%MZ)
 
