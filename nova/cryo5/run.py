@@ -276,7 +276,7 @@ def tasks():
     T = [f"coh:ref:{k}" for k in REFS]
     E, D = [f"coh:eng:{k}" for k in ENG], [f"dim2:{a}:{b}" for a, b in dim2_pairs()]
     # 22 Dec 18:20: best-dimer l12 does not reproduce the measured values (r2 0.17), so only the polar self-pairs stay up front;
-    # the rest of dim2 goes to the very end. mdx jobs in jobs_c10.txt are offered to container 10 and run here only as a last resort.
+    # the rest of dim2 goes to the very end.
     hot = [d for d in D if d in ("dim2:MeOH:MeOH", "dim2:AcNH2:AcNH2", "dim2:C2H6:AcNH2", "dim2:N2:iBu", "dim2:CO2:iBu", "dim2:MeCN:MeCN", "dim2:CH4:MeCN")]
     T += hot + E
     T += [f"coh:poly:{p}" for p in POLY] + [f"coh:apo:{p}" for p in APOLAR] + [f"coh:{s}" for s in sol]
@@ -284,12 +284,11 @@ def tasks():
     T += [f"md:{f}:{q}:{s}:0" for f, q, s in MDS]
     smd = list(LETTERS) + [f"mono:{f}" for f in FAMS if f != "mixPA_BN_one"] + [f"tet:{f}" for f in FAMS]
     T += [f"smd:{s}" for s in smd]
-    T += [f"mdx:{k}:{s}:0" for s in ("CH4", "N2", "C2H6", "CO2") for k in MDX]
+    T += [f"mdx:{k}:{s}:0" for s in ("CH4", "C2H6", "N2", "CO2") for k in MDX]
     T += [f"rx:{f}:{s}" for s in ("CO2", "S8", "LiKNO3") for f in FAMS]
     T += [f"md:{f}:{q}:{s}:1" for f, q, s in MDS]
     T += [f"mdx:{k}:{s}:1" for s in ("CH4", "N2") for k in MDX]
-    f = os.path.join(HERE, "jobs_c10.txt"); c10 = [l.strip() for l in open(f) if l.strip() and l[0] != "#"] if os.path.exists(f) else []
-    T = [t for t in T if t not in c10] + [d for d in D if d not in hot] + c10
+    T += [d for d in D if d not in hot]
     return T
 
 

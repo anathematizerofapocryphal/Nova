@@ -11,10 +11,6 @@ push() {
   rm -rf ckpt; mkdir -p ckpt
   (cd work 2>/dev/null && find . \( -name 'seg_*' -o -name meta.json -o -name start.xyz -o -name 'frame*.json' \) \
      -size -50M -print0 | xargs -0 -r cp --parents -t ../ckpt)
-  if (cd "$REPO" && git fetch -q origin ws5-c10) 2>/dev/null; then    # container 10's finished mdx results
-    git -C "$REPO" ls-tree -r --name-only FETCH_HEAD nova/cryo5/res/ | grep '/mdx_[^/]*\.json$' | while read f; do
-      [ -e "$REPO/$f" ] || { git -C "$REPO" show "FETCH_HEAD:$f" > "$REPO/$f.tmp" && $PY -m json.tool "$REPO/$f.tmp" > /dev/null && mv "$REPO/$f.tmp" "$REPO/$f"; }; done
-  fi
   $PY analyze.py > /dev/null 2>&1; $PY eng_analyze.py > /dev/null 2>> run.log; $PY two_pop.py > /dev/null 2>> run.log
   (cd "$REPO" && git add -A nova/cryo5/ckpt nova/cryo5/res nova/cryo5/run.log nova/cryo5/tables.md nova/cryo5/tables_eng.md nova/cryo5/tables_fold.md \
      nova/cryo5/lit_l12.md > /dev/null 2>&1

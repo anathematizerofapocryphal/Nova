@@ -74,5 +74,6 @@ Folding MD is container 8's; not queued here.
 - 22 Dec 18:30: (1) dim2 checked against measured l12: r2 0.17 over 6 pairs, leave-one-out rms 0.05, so NOT predictive. Non-alkyl groups keep isobutane's measured l12 ("assumed").
   Only 7 dim2 pairs stay at the front (polar self-pairs and calibration), the rest run last. (2) The dim2 contact filter rejected hydrogen bonds: methanol dimer 8.6 kJ/mol
   instead of about 20 (GFN2). Fixed; MeOH:MeOH and AcNH2:AcNH2 redone. (3) All SiMe3 mdx jobs would have crashed (3D embedding failed); fixed, all 12 designs embed and
-  siloxane:SiMe3 in CH4 runs. (4) Container 10 offered 4 free cores: given the CH4/C2H6 mdx jobs (README_c10.md, jobs_c10.txt), imported from ws5-c10 by queue.sh.
+  siloxane:SiMe3 in CH4 runs. (4) An offer of container 10's cores was cancelled the same evening (the user wants
+  them free for the new coordinator); the CH4/C2H6 mdx jobs stay in this queue, about 1.5 h each per core in CH4. They could be moved to idle cores if the coordinator wants.
   (5) l12 for polar/silyl/fluoro groups now has to come from measured gas solubilities (Henry constants); a literature search is running -> lit_henry.md.
