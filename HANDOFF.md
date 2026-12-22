@@ -282,3 +282,4 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   Phenol-line correction: proton loss -> ~50, floor -> ~78. This extrapolates far past the measured acids (calc 15-70) and to B-N acids, so treat 78-129 as the range. Same shape of problem as SA1 but ~20 kJ/mol dearer in proton loss (50 vs 31). MEASURED or explicit-NH3 acidity of an amine-borane N-H in liquid NH3 is what is needed.
   xTB gives a rise with no peak when the B-N bond is pulled; DFT energies along it running (an/fragdft_bn.log).
   SAchain_anion: 11 steps, now 25 below its start (start was ~75 above the anion), so the anion's C-N break looks more like 50-65 than 65-75. xTB cannot follow this path, so driftcheck says "not connected"; the DFT Hessian must judge it.
+- 22:53Z: BN2_H2_NH4 CONVERGED: PRELIMINARY dG_act 113.2 kJ/mol at 1 M NH4+ (early reading 113.3). Final DFT Hessian running; it matters here because xTB sees 3 modes.
