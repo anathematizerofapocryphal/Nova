@@ -478,6 +478,14 @@ produced a wrong verdict today.
 
 ---
 
+### A vocabulary rule, added 22 Dec after it caused real confusion
+
+❗ **"Final" and "best shape found" are not the same claim, and a barrier without its Hessian is a candidate, not a
+result.** C6 called BN2's 124.0 "final" and corrected itself within a minute; the Hessian had not run. The same class of
+slip is what let the O-CH3 model's 113 stand as PA's number for most of a day (§9.6). **When you quote any barrier in a
+summary, state which of these it is:** converged with a confirmed single imaginary frequency; converged without a
+Hessian; or a flat search that has not formally converged. Most numbers in this project are the second or third.
+
 ## 8. Infrastructure
 
 - **Working layout:** `/home/user/nova_git` stays on `main`. `/home/user/anion` is a worktree on
