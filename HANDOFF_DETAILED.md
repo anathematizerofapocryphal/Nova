@@ -1132,7 +1132,21 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ⚠️ **But it is NOT a pass for PA, and C6 says so explicitly.** The real registry chain carries an N on the attacked carbon, which the plain O-CH3 model omits, and the rough xTB scan for the true chain peaked about 25 kJ/mol LOWER. If that carries into DFT it lands near 95, below the target. **So amm_PAchain_SN2 is what decides PA**, and C6 has moved it to the front of the queue, ahead of the PN1 acid run. To free a slot, C6 will stop PA1_NH4 once it converges and skip its final Hessian, since it is only a partway point and not a barrier.
 
-✅ **Independent cross-check available.** The coordinator's sn2C_triester_neutral - NH3 attacking the methyl carbon of the neutral triester (MeO)3PO - is a different molecule undergoing the same reaction, run on the same code by a different container, and C6 expects it in the same region. ## 8.6 ⭐ ALL THREE ANION BARRIERS IN (C0, 22 Dec) - PRELIMINARY: CHARGE PROTECTS, PAIRING DOES NOT CANCEL IT
+✅ **Independent cross-check available.** The coordinator's sn2C_triester_neutral - NH3 attacking the methyl carbon of the neutral triester (MeO)3PO - is a different molecule undergoing the same reaction, run on the same code by a different container, and C6 expects it in the same region. ## 8.5 C6 RECOMPUTES THE COORDINATOR'S NUMBER AND WITHDRAWS ITS OWN BAND (22 Dec)
+
+**C6 recomputed 94.8 from the coordinator's structure on its own container and got 94.8.** So the cross-check "disagreement" was not in the coordinator's run. C6's verdict: **its band was wrong and its own 119.8 is too high.**
+
+- **About 20 of the 25 gap is real chemistry that C6's rough scans missed.** PA's leaving group holds its CH3 about 36 kJ/mol more tightly in the gas phase, and roughly 60 per cent of a bond-energy difference shows up in a barrier, so a gap of that size was expected rather than anomalous.
+- **The remaining ~7 is C6's own TS not being in its best shape.** Rotating the leaving group finds a conformer 7.0 kJ/mol lower at DFT. ❗ **amm_PA_SN2 = 119.8 is SUPERSEDED; expect about 113**, and C6 has restarted from the better shape.
+- ❗ **Consequence: PA's carbon-attack "pass" becomes borderline, not a pass.** 113 sits INSIDE the 103-118 decay target rather than above it, so the first non-failing carbon-attack result no longer clears the window. Section 8.8's reading must be read with this correction.
+
+⚠️ **The coordinator's three numbers are UPPER BOUNDS pending a conformer check.** A better TS conformer can only lower a barrier. For the neutral, the one alternative shape finished so far is 5.0 kJ/mol WORSE at DFT and others are running, so "below target" holds there. **tsconf.py is now running on the anion and the pair here. Until it returns, +45.4 is provisional**: it survives only if the anion and pair have no more room to improve than the neutral does, which is not guaranteed and is exactly what the check tests.
+
+✅ **Path bug did NOT affect the coordinator's numbers - verified, not assumed.** The barrier.py the three runs used did carry sys.path.insert(0, "/home/user/nova/solvolysis"), a stale absolute path. **But all six .py files in that stale directory are byte-identical to the worktree's**, so the module content reaching the runs was the same. C6 has fixed the path in prelim.py, barrier.py, ionpair*.py, refconf.py and five translation scripts; all taken here.
+
+ℹ️ **The 2-hour background ceiling is specific to the coordinator's container: C6's jobs have run over 6 hours.** So any job needing a long uninterrupted DFT Hessian should be placed with C6, not here.
+
+## 8.6 ⭐ ALL THREE ANION BARRIERS IN (C0, 22 Dec) - PRELIMINARY: CHARGE PROTECTS, PAIRING DOES NOT CANCEL IT
 
 NH3 attacking the O-methyl carbon, identical reaction in all three, same code and method, 240 K, 1 M, liquid NH3:
 
