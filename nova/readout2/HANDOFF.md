@@ -82,9 +82,8 @@ Decisions (C10, with reasons):
   2. Zn in SO2: acetate -156, AcOH -57, imidazole -121 (FORMAL). Mg in H2S: HS- -172, MeS- -158 (FORMAL). Anions are far too sticky.
   3. The old SO2 cluster-continuum acetate values (Zn -86, Cu +44) were wrong (fused reference cluster); now -156 and -26.
   4. VOID-untested: SO2 Ca, SO2 Mg, H2S Ca.
-  5. All 4 cores are free. The user approved offering them to C5 for Test 2(b) (22 Dec 18:15 UTC, relayed).
-     NOT YET SENT to C5: C10 may not message a third session on a relayed request, so the user or coordinator has to pass
-     it on. C10 starts once C5 agrees and sends a job list (geometries or builder, level of theory, solvent, output path).
+  5. All 4 cores are free and held for the new coordinator to assign (user's decision, 22 Dec 18:17 UTC, relayed; it
+     replaces the 18:15 plan to offer them to C5). No offer was sent to C5. C10 is idle and waiting for a job.
   C0's 22 Dec notes (H2S link values down 12-13 kJ/mol; HF "fails" verdicts withdrawn; folding bill uses each solvent's own
   mismatch) concern links and folding, not metal readout, so no number here changes.
 
