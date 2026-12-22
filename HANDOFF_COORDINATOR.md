@@ -255,8 +255,13 @@ CO2 220 K / 13.9–23.7. A1–A6 score χ 0.94–4.05 (all fail in N2); the engi
   to C4 are both out of date on this. IM2 remains well-posed.
   ❗ **No barrier yet on that track:** all three first searches hit the 80-step limit and need fresh DFT
   Hessians, which C4 estimates at **12–26 h each** at the old speed (it has moved them to main's `ts_opt.py`,
-  which should be faster). **12–26 h per job sits badly against the user's 10% reset rule** unless those
-  Hessians checkpoint and resume. Check that with C4 before letting them run.
+  which should be faster). I queried this against the user's 10% reset rule and **C4 has answered it
+  satisfactorily**: every gradient is saved as it finishes, one every 7–9 min, **including the final
+  Hessian's**. C4 killed and restarted the jobs at 14:48 as a live test and they kept all their gradients.
+  **A reset costs about 10 min per job, or 30–40 min if the disk goes too** — comfortably inside the rule.
+  ⚠️ The one catch: **the jobs then need a MANUAL relaunch.** They do not come back by themselves, so after
+  any reset on that container someone has to restart them or they sit idle. Details are in C4's own
+  `HANDOFF.md` on `ws4-switch`.
 - **H2S got worse today:** three link values fell 12–13 kJ/mol (phosphotriester 48.2→36.5, phosphoramidate
   33.0→21.3, pyrophosphate 34.3→22.6), weakening its standing as the least hostile protic solvent.
 - **The tautomer batch was largely a null result for ammonia** — only PN1 moved; BN2, PA1, PA2, SA1, HF,
@@ -426,13 +431,20 @@ produced a wrong verdict today.
   handoff — it had not; the commit was on the remote the whole time. **Verify against the live remote:**
   `git ls-remote origin refs/heads/main`, or `git fetch origin refs/heads/main` and read `FETCH_HEAD`.
   Do not "repair" anything on the strength of `origin/<branch>` in this checkout.
-  ❗ **This is not confined to my checkout — it is project-wide, and it caused two false alarms within the
-  hour.** C6 reported that the BN2 checkpoints were "NOT on ws0-anion" and quoted an 11:49Z commit; C4
-  reported that this handoff "wasn't on main". **Both were wrong**: `git ls-remote` showed main at b05256dc
-  with the handoff present and `ws0-anion` at d7cb8e0a with 16 checkpoint files. C6 even recommended
-  `git ls-tree -r origin/ws0-anion`, which is precisely the command that returns the stale answer. **When a
-  container tells you something is missing from a branch, check `git ls-remote` before you act** — otherwise
-  you will redo work that already exists, which in C6's case would have been about 90 minutes per job.
+  ⚠️ **Scope: this is a fault in THIS checkout, not a project-wide one.** `git config --get-all
+  remote.origin.fetch` returns nothing here; other checkouts have the normal refspec and are fine. **Check it
+  per checkout** rather than assuming. The `FETCH_HEAD` form above works either way, so prefer it.
+
+  ❗ **A correction worth reading, because the mistake is instructive.** I first wrote here that C6 and C4 had
+  both fallen into this trap when they reported my pushes missing. **That was wrong, and both of them were
+  reporting accurately.** The commit times settle it: the handoff (acb662fb) was committed at **14:50:25**
+  and C4 looked at **14:46** — it genuinely did not exist yet. The BN2 checkpoints (a847a908) were committed
+  at **14:47:32** and C6 looked at **14:47** — also genuinely not there yet. I had confused "it is there when
+  I check" with "it was there when they checked", then generalised from my own real stale-ref case to two
+  cases that were simply me being slower than I thought. C4 pushed back with its reflog and was right to.
+  **The lesson for you: when a container reports your work missing, compare its timestamp against your commit
+  time before concluding its tooling is at fault.** Suspecting the other party's instruments is the
+  comfortable explanation and it was the wrong one here, twice.
 
 ---
 
