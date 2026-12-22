@@ -76,6 +76,8 @@ REACTIONS = {
     "amm_PA1H_SN2base": ("N", "CP(=O)(OC)[NH2+]C", "sn2:[P:1][NH2+:2]C", 1),
     "amm_SA1H_SN2": ("N", "CNS(=O)(=O)[NH2+]C", "sn2:[S:1][NH2+:2]C", 0),
     "amm_BN2_SN2_NH4": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 2),
+    # NH4+ meets a B-H: H2 leaves and NH3 takes the hydride's place on that B (middle BH2, not the BH3 end, which a chain does not have)
+    "BN2_H2_NH4": ("[NH4+]", "C[NH2+][BH2-][NH+](C)[BH3-]", "h2:[BH2-:1]", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
@@ -125,6 +127,11 @@ def build(nu, el, kind, shuttle):
         h = [n.GetIdx() for n in rmol.GetAtomWithIdx(D_).GetNeighbors() if n.GetSymbol() == "H"][0]
         pr = Chem.RWMol(rmol); pr.RemoveBond(X, L_); pr.RemoveBond(D_, h); pr.AddBond(h, L_, Chem.BondType.SINGLE)
         return rmol, pr.GetMol(), (h, L_), [(h, L_, 1.03)], [(D_, h), (X, L_)]
+    if kind.startswith("h2:"):      # N-H(+) + H-B -> H2 + N-B
+        a = Chem.AddHs(Chem.MolFromSmiles(nu)); b = Chem.AddHs(Chem.MolFromSmiles(el)); rmol = Chem.CombineMols(a, b); n0 = a.GetNumAtoms(); Chem.SanitizeMol(rmol)
+        X = n0 + b.GetSubstructMatches(Chem.MolFromSmarts(kind[3:]))[0][0]; hy = lambda i: [n.GetIdx() for n in rmol.GetAtomWithIdx(i).GetNeighbors() if n.GetSymbol() == "H"][0]
+        hN, hB = hy(0), hy(X); pr = Chem.RWMol(rmol); pr.RemoveBond(0, hN); pr.RemoveBond(X, hB); pr.AddBond(hN, hB, Chem.BondType.SINGLE); pr.AddBond(0, X, Chem.BondType.SINGLE)
+        return rmol, pr.GetMol(), (0, X), [(0, X, 1.62), (hN, hB, 0.76)], [(0, hN), (X, hB)]
     parts = [Chem.AddHs(Chem.MolFromSmiles(nu)), Chem.AddHs(Chem.MolFromSmiles(el))]
     if shuttle:
         parts.append(Chem.AddHs(Chem.MolFromSmiles(SHUTTLE[shuttle])))

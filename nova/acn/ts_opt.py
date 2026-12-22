@@ -133,6 +133,7 @@ def soft_scan(name, wd, tries=6):
             opt(prev, f"s{k}.inp", f"s{k}")
             prev = f"s{k}.xtbopt.xyz"; errs.append(bad(prev))
             if one: errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{a}" in re.split("[ -]", e))]   # the moving H may brush past a neighbour
+            if kind.startswith("h2:"): errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{form[1][0]}-{syms[b]}{b}" in e)]   # H2 leaves side-on from B
             if not os.path.exists(os.path.join(wd, prev)): break
             # energy without the restraint penalty: single point
             o = B.xtb(f"{prev} --sp --namespace e{k}", wd)
