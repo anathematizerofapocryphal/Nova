@@ -1575,3 +1575,23 @@ Not synthesis papers. Look for **stability or storage studies in ammonia at or a
 work below about 500 K, autoclave corrosion and fertiliser-industry studies (phosphoramides in anhydrous ammonia),
 or ask whether the Huddersfield group has unpublished phosphorus substrates. A single "no change after 24 h at 120 °C"
 for any of the four classes would bound its barrier at ≥128 and settle more than every calculation in this project.
+
+---
+
+## 9.5 New barriers, 22 Dec ~16:20Z (C6; all preliminary or rough; 240 K, 1 M; target 103-118 kJ/mol)
+
+| route | dG_act | reading |
+|---|---|---|
+| `split_BN2` (one H to the neighbouring N) | **183.3** | passes comfortably |
+| `amm_BN2_SN2` (NH3 backside at B) — NEW route | **127.6**, about **123** after reshaping | passes, but near the top of the window |
+| `amm_BN2_NH4` (acid-assisted) | running | — |
+| PA1 acid route (NH4+ protonates the leaving N, then NH3 attacks) | **~104 ±15** (69 for the proton step) | ❗ borderline at 1 M NH4+ |
+| SA1 acid route | ~130-160 | passes |
+
+❗ **BN2 has passed two routes and is still NOT cleared** — the chain curling back to the cyclic trimer is untested
+(§9.4), and the acid-assisted route is running.
+
+❗ **PA1's acid route is the most dangerous number on the board.** At about 104 it sits at the bottom edge of the
+103-118 window, with an error of ±15 that straddles it. It gains **+4.6 kJ/mol per tenfold drop in [NH4+]**, so the
+verdict depends on how acidic the cell is. **PA1 is the same link as the `amm_PA_SN2` model, so this limits PA as well**
+— and PA was already borderline on both footings (§5.3). The two independent concerns now point at the same link.
