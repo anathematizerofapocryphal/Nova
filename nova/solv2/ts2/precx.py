@@ -136,6 +136,8 @@ def pa1_v2():
 
 
 if __name__ == "__main__":
+    if os.path.exists(os.path.join(B.HERE, "PAUSED")):     # coordinator, 22 Dec: HF barrier reruns stopped
+        print("PAUSED: delete ts2/PAUSED to resume", flush=True); sys.exit(0)
     n = sys.argv[1]                        # PA1 | HF_PAO_shuttle | HF_BN_shuttle ; an error gives exit code 1
     if n == "PA1":
         n = "HF_PA1_v2"; w = os.path.join(B.HERE, "work_tsopt"); pa1_v2()

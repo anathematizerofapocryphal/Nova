@@ -111,7 +111,9 @@ def ts_dft(syms, X, wd, rounds=6, maxsteps=80):
     """TS search in rounds; each starts with a fresh FD Hessian. Only a CONVERGED geometry (ts_conv.xyz) gets the
     final check. Round 0 of the 15-16 Dec runs stopped unconverged at 80 steps (ts_opt_done.xyz): that geometry and
     its complete FD Hessian (fd_final) are the start of round 1. Resumes from the last trajectory frame."""
+    from pyscf.geomopt import geometric_solver as GS
     from pyscf.geomopt.geometric_solver import kernel
+    GS._make_hessian = lambda scanner, opt, tmp: opt   # pyscf recomputes and OVERWRITES "file:" Hessians; use ours as given
     fin = os.path.join(wd, "ts_conv.xyz"); old = os.path.join(wd, "ts_opt_done.xyz")
     for r in range(1 if os.path.exists(old) else 0, rounds):
         if os.path.exists(fin):

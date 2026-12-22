@@ -128,6 +128,31 @@ withdrawn. Old JSONs are in ts2/ts/unconverged/. The Hessians themselves are sou
 | HF_PA1_v2 (P-N, DFT-scan guess) | 9e-4 / 3e-3 | - | - | not converged |
 
 - Fix: the search now continues in rounds of 80 steps, each from a fresh FD Hessian, and only a converged geometry gives
-  a barrier. All three links are rerunning, each followed by a new pre-complex. Minimisations are now convergence-checked
+  a barrier. The reruns are PAUSED (22 Dec 04:37, coordinator); geometries and Hessians are saved. Minimisations are convergence-checked
   too. The P-N scan maximum (point 7) hit its own step limit, so it is only a guess.
 - Pass/fail threshold for HF at 273.15 K: G_dec >= 134 / 139 / 144 kJ/mol for L = 1e3 / 1e4 / 1e5 (cellmodels/copycycle.req). A link passes HF only if its intrinsic barrier (from the pre-complex) clears this.
+
+## P-N discrepancy with nova/solvolysis: resolved (22 Dec)
+Not an error: the two screens use different compounds. Shared species have identical energies, and amide (+37.3) and B-N
+(-34) agree between the screens.
+
+| HF, 273 K, kJ/mol | Model | dE | dRRHO | dPCM | dG |
+|---|---|---|---|---|---|
+| here, "phosphoramidate P-N" | CP(=O)(OC)NC, a **phosphonamidate** (P-CH3) | -47.2 | -2.0 | -8.3 | -48.7 |
+| nova/solvolysis | COP(=O)(OC)NC, a true **phosphoramidate** (P-OCH3) | -29.8 | -0.9 | -9.7 | -31.6 |
+
+The 17 kJ/mol gap is electronic (P-CH3 vs P-OCH3). Use -31.6 for a phosphoramidate backbone. The same applies to P-O-C:
+-35 here is the P-methyl compound CP(=O)(NC)OC; -17 there is trimethyl phosphate. The P-N and P-O-C rows above should be
+read as P-methyl models in every solvent.
+
+## Check of the reversibility screen (HANDOFF_DETAILED 1.1b) for HF
+- Direct condensation: the rule dG(solvolysis) >= gap is correct. The gap depends on length: 43.6 / 54.1 kJ/mol for
+  L = 1e3 / 1e4 at 273 K (49.7 corresponds to L about 3.8e3).
+- Activated monomers: "shortfall must be covered by the currency" is exact only with the released leaving group at 1 M.
+  At concentration x the requirement drops by RT ln(1/x). Beyond IM2 (-50), P-O-C / B-N / P-N need x below
+  6e-4 / 4e-7 / 1e-6 M. So "ruled out" should read "needs continuous leaving-group removal". Hydrolysis by the solvent is
+  then a different reaction from ligation, and its barrier still decides survival.
+- The HF values ignore product protonation. Methylamine (pKBH+ 10.6) is protonated in HF. With amide and amine both
+  protonated (N-methylacetamide pKBH+ -0.42), amide solvolysis is 37.3 - 57.8 = **-20.5 kJ/mol**, independent of H0. Amide
+  therefore fails the screen too. Sulfenamide (+34.3) also releases methylamine; it would need pKBH+ >= 13.6 to pass.
+  Aqueous pK values are used on the H0 scale, so treat these as estimates.

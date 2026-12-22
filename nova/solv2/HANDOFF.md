@@ -47,3 +47,7 @@ The keep-awake is a Haiku subagent that waits on ~/WAKE.
 None of the HF TS searches had converged (80-step limit accepted as converged). "P-O-C fails" and "B-N fails" are withdrawn.
 ts_opt.py, precx.py and prot2_reopt.py now check convergence. queue.sh lanes: calibration; precx.py PA1 (HF_PA1_v2);
 precx.py HF_PAO_shuttle then HF_BN_shuttle. Restart after a container loss: queue.sh + ckpt_loop.sh, as above (they resume).
+
+## 22 Dec 04:40 UTC: HF barriers paused, all 3 DFT lanes on the H2SO4 calibration
+ts2/PAUSED makes precx.py exit at once; delete it to resume the HF TS runs (P-O-C is nearly converged). After the calibration
+the lanes run ext.py (trace water, IL eps). No amide/sulfenamide barriers in HF: see the reversibility check in RESULTS.md.
