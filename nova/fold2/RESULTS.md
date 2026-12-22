@@ -64,7 +64,7 @@ ch2cl2 has 2 sequences / 4 runs so far; the rest are in ws8-fold-b res2 or still
 Interim (container 8, 15 Dec 18:16): aminoborane L12 acetonitrile, 8/8 runs at 450 ps, CLEAR- (signal −0.04 / +0.01 / +0.03, E/G/U). To be re-checked here once ws8-fold-b res2 is merged.
 
 ## Positive control: mPE 12-mer, acetonitrile (15–16 Dec; partial and failed)
-Oligo(m-phenylene ethynylene) 12-mer with 2-methoxyethyl esters, pipe2 settings (25 ps pieces, 25 opts/piece), 4 replicates. Every replicate died before 450 ps, at 75–225 ps. Snapshot opts stopped converging: the metadynamics bias (kpush scaled by atom count, 302 atoms) detaches atoms ("no bond partners for atom 89"), and the GFN-FF topology then breaks. A gas-phase pre-opt fallback did not rescue it. From the intact conformers saved so far (`ctrl_an.py`):
+Oligo(m-phenylene ethynylene) 12-mer with 2-methoxyethyl esters, pipe2 settings (25 ps pieces, 25 opts/piece), 4 replicates. Every replicate died before 450 ps, at 50–225 ps. Snapshot opts stopped converging: the metadynamics bias (kpush scaled by atom count, 302 atoms) detaches atoms ("no bond partners for atom 89"), and the GFN-FF topology then breaks. A gas-phase pre-opt fallback did not rescue it. From the intact conformers saved so far (`ctrl_an.py`):
 | rep | ps | conformers | i/i+6 contacts in lowest-E (full helix = 6) |
 |---|---|---|---|
 | r0 | 175 | 39 | 2 |
@@ -72,3 +72,7 @@ Oligo(m-phenylene ethynylene) 12-mer with 2-methoxyethyl esters, pipe2 settings 
 | r2 | 100 | 48 | 2 |
 | r3 | 225 | 47 | 1 |
 Replicate similarity (240 K weighted Jaccard): 0.00–0.08, except r0–r3 at 0.53. **The sampler neither found the known helix nor reproduced one fold across replicates.** So the L12 CLEAR- verdicts mean "not detectable with this sampler", not "no sequence control". Before L20: cap kpush (do not scale it with atom count), check that every frame stays intact, and rerun the control.
+
+**Correction and update, 22 Dec.** The cause given above (bias scaled by atom count) was a hypothesis, and it is not confirmed. Bonds do break during the biased MD, but container 8's diag8 (ws8-fold-b, 16 Dec; 8 x 25 ps per variant, plus a shorter first run) saw about one break in both the uncapped and the 100-atom-capped variants, which is too few to tell them apart. The NATCAP = 200 cap in pipe2 is therefore untested as a fix; the per-frame integrity check is the part known to help.
+Container 8 also reran this control with the frame check: 3 of 4 replicates finished (450–470 ps, intact), and the lowest-energy conformers have 3, 0 and 2 of the 6 helix contacts (r1/r2/r3, re-read here from res_ctrl8). So the sampler misses the known helix even when nothing breaks. In its gdiag8 test, a built helix scored below every MTD minimum in all six energy measures, though the spread among built helices (~50 kJ/mol) was as large as the gaps. That points to sampling as at least part of the problem.
+**Consequence:** no L12 verdict in this file, CLEAR- or otherwise, is evidence about sequence control.
