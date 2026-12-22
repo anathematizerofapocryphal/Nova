@@ -58,7 +58,9 @@ Container 1 has restarted the GFN-FF control on ws1-fold with a capped bias; tha
 
 ## ACTIVE AGAIN: the user said "Start explicit solvent" (22 Dec, ~08:00)
 ### Gate 0 pass criteria, fixed before any gate-0 data
-References: experiment for densities; wB97M-V/def2-TZVP (counterpoise-corrected for dimers) for energies. Force field: GAFF2 with RESP
+References: experiment for densities; B3LYP-D3(BJ)/def2-TZVP (counterpoise-corrected
+for dimers) for energies, on B3LYP-D3(BJ)/def2-SVP geometries. SAPT0/jun-cc-pVDZ at each well bottom as an independent check.
+(Changed from wB97M-V before any gate-0 data: that did not finish one monomer in 100 s here.) Force field: GAFF2 with RESP
 charges (HF/6-31G*) fitted on a capped repeat unit.
 - (a) Density at 298 K, 1 bar: acetonitrile within 3% of 0.776 g/cc; chloroform within 3% of 1.479 g/cc (needed in gate 1).
 - (b) Torsions: relaxed-geometry profiles, RMSE <= 2 kJ/mol each, for aryl-C#C-aryl twist (diphenylacetylene) and aryl-ester

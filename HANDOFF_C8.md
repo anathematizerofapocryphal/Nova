@@ -242,3 +242,5 @@ principle" for the backbone, not a prediction for a nova solvent.
   started. Nothing is running. Waiting for the coordinator/user: explicit solvent (PLAN_MD.md gates 0-1, ~3 days), or stop here.
 - 22 Dec 07:58: coordinator decided: two-solvent gate will NOT be run; container stays idle. The explicit-solvent question is with the user.
   If yes: first send the coordinator the gate-0 pass criteria (already fixed in PLAN_MD.md), then start gate 0.
+- 22 Dec 14:55: USER SAID GO for explicit solvent. Gate 0 running (nova/fold2/gate0): qm.py (references; resumable: rerun with the same
+  item list), dens.sh (solvent densities), mm.py (force field vs reference). Criteria in PLAN_MD.md. Tools live in scratch 238311045798/scratchpad/mm.
