@@ -16,6 +16,7 @@ while True:
         for d in sorted(glob.glob(os.path.join(B.HERE, "work_tsopt", n, "fdh_*"))):
             x0f = os.path.join(d, "x0.npy")
             if not os.path.exists(x0f): continue
+            if ".stale" in d: continue
             x0 = np.load(x0f); syms, _, _ = B.read_xyz(os.path.join(os.path.dirname(d), "ts_guess.xyz"))
             for i in reversed(range(x0.size)):
                 stop = False
@@ -25,6 +26,7 @@ while True:
                     if os.path.exists(os.path.join(d, f"{i - 1:03d}m.npy")): stop = True; break   # met the main job
                     x = x0.copy(); x[i] += sgn * h
                     mf = T._mf(syms, x.reshape(-1, 3)); mf.kernel(); gr = mf.nuc_grad_method().kernel()
+                    if not os.path.exists(x0f) or not np.array_equal(np.load(x0f), x0): stop = True; break   # geometry changed
                     tmp = f[:-4] + ".h.npy"; np.save(tmp, gr); os.replace(tmp, f); did = True
                     print(f"help {n} {os.path.basename(d)}: {i}{t}", flush=True)
                 if stop: break

@@ -37,3 +37,11 @@ Hessian helper. It restarts push_ckpt.sh if dead and writes ~/WAKE on queue empt
 After a container restart, just rerun queue.sh: every job resumes from its checkpoints. Done jobs: tsopt/ts/*.json, logs/queue.log.
 barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, kind "co2".
 - 22 Dec 03:40: resumed after the weekly reset. Found that the root .gitignore (work*/) had kept tsopt/work_tsopt checkpoints out of every push; push_ckpt.sh now force-adds them (*.npy/xyz/txt/json <50 MB). Queue relaunched; IM2 is in its final TS Hessian, SS1 Hessian guess 36/78.
+- **22 Dec 04:00, correction.** The 03:40 line "IM2 is in its final TS Hessian" was wrong: the IM2 search had stopped at the 80-step limit,
+  NOT converged (old ts_opt.py accepted that as converged). No barrier was ever reported from it. tsopt/ts_opt.py is now main's fixed version (7fc0182).
+  - IM2: its 14 "final" gradients were all made at the step-80 geometry (x0 matches ts_last to 1e-6 bohr, one uninterrupted run), kept as fdh_r1; round 1 continues with a fresh Hessian.
+  - PP3: 31 steps, trust radius collapsed on a Hessian from 0.9 bohr away; restarted as round 1 with a fresh Hessian (own decision).
+  - SS1: guess was junk (reactant complex already dissociated, S-S 5.5 A); moved to work_tsopt/SS1_MeSH_shuttle_badguess, restarted from seed 7.
+  - tsrun.py now requires all intended bonds in the scan's reactant and product before DFT starts. The other 5 jobs pass (seed 3).
+  - Caveat: IM2 fails that product check (N-S 2.60 A in the xTB product), and both IM2/PP3 guess Hessians had 8 and 11 imaginary modes.
+    Before using either barrier, check one imaginary mode AND that the mode connects reactant and product.

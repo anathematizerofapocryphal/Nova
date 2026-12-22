@@ -32,7 +32,43 @@ def setup(name):
             G = (d["E_gas"] + d["E_d3"] + d["dG_pcm_svp"]["CO2"] + g[k]) * B.H2KJ + B.R * B.T * math.log(0.0831446 * B.T)
             return G - (B.R * B.T * math.log(24.0) if s == "O=C=O" else 0.0)
         analyze.G_solute = gco2; ts_opt.cat_G = gco2
+    if not hasattr(ts_opt, 'WS4'): ts_opt.soft_scan = checked_scan(ts_opt); ts_opt.WS4 = True
     return ts_opt
+
+
+def bonds_ok(mol, X):
+    """All bonds of mol present in geometry X (< 1.3 x covalent-radius sum)."""
+    from rdkit import Chem
+    import numpy as np
+    r = Chem.GetPeriodicTable().GetRcovalent
+    return all(np.linalg.norm(X[b.GetBeginAtomIdx()] - X[b.GetEndAtomIdx()])
+               < 1.3 * (r(b.GetBeginAtom().GetSymbol()) + r(b.GetEndAtom().GetSymbol())) for b in mol.GetBonds())
+
+
+def checked_scan(ts_opt, seeds=(3, 5, 7, 11, 13, 17, 19, 23)):
+    """soft_scan, repeated over embedding seeds until the reactant AND product complexes have the intended bonds.
+    (22 Dec: SS1 with seed 3 had fallen apart before the scan started.) A stored ts_guess.xyz is never replaced."""
+    orig, emb = ts_opt.soft_scan, B.embed
+    def scan(name, wd):
+        sf = os.path.join(wd, "seed.txt")
+        if os.path.exists(os.path.join(wd, "ts_guess.xyz")):
+            use = [int(open(sf).read())] if os.path.exists(sf) else [3]
+        else: use = list(seeds)
+        nu, el, kind, sh = B.REACTIONS[name]; rmol, pmol, *_ = B.build(nu, el, kind, sh)
+        for sd in use:
+            B.embed = lambda m, _s, sd=sd: emb(m, sd)
+            try: out = orig(name, wd)
+            except Exception as ex:
+                print(f"{name} seed {sd}: scan failed {ex!r}"[:200], flush=True); continue
+            finally: B.embed = emb
+            if len(use) == 1: return out
+            ok = [bonds_ok(m, B.read_xyz(os.path.join(wd, f"{t}.xtbopt.xyz"))[1]) for m, t in ((rmol, "r"), (pmol, "p"))]
+            sc = [(e - out[3][0]) * 627.5 for e in out[3]]
+            print(f"{name} seed {sd}: reactant ok {ok[0]}, product ok {ok[1]}, max at step {out[2]}: {max(sc):.0f} kcal", flush=True)
+            if all(ok) and 0 < out[2] < len(sc) - 1:
+                open(sf, "w").write(str(sd)); return out
+        raise RuntimeError(f"{name}: no seed gives intact reactant and product complexes")
+    return scan
 
 
 if __name__ == "__main__":

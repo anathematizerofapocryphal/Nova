@@ -131,4 +131,4 @@ Amine -> carbamic acid (C1, C3) lies within +-5 kJ/mol: a reversible CO2 switch 
   they are kinetically stable.
 
 ## Pending
-- ts_opt barriers IM2, PP3 (finite-difference Hessian of the guess, ~20% done at 12:10)
+- ts_opt barriers IM2, PP3: no converged TS yet (22 Dec). The first IM2 search hit its step limit; both continue with fresh Hessians (see HANDOFF.md)
