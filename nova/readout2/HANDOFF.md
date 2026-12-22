@@ -30,3 +30,10 @@ All NH3 readout_all jobs and all 42 carrier-letter jobs are done except C:Fe:imi
 cu2fix now uses claims (claim_* dirs) and every slot runs it first, so the remaining Cu(II)/Fe(II) jobs (Cu2 HS-, Cu2 MeS-, Fe NH3, Fe HS-) run in parallel.
 Extension queued after that: trace metals Ni(II), Co(II), Mn(II) high-spin in NH3 (parent + the ORDER_L letters, 27 jobs). V, Mo and W are left out because their oxidation state and spin in NH3 are not settled.
 Resume after a reclaim: touch /tmp/ws3_no_readout2; rm -f ~/WAKE; setsid nohup bash nova/readout2/super_ws3.sh &
+
+## 22 Dec, 12:15 UTC: SCF fix for Fe(II)/Co(II) in cu2fix.py
+- C:Fe:HS- sat for over an hour on one geometry step with its SCF oscillating at about 1e-6 Eh. PySCF raises an error when a step's SCF fails, and that would have dropped the whole job.
+- Fe/Co optimisations now run a short DIIS with a 0.15 Eh level shift, then PySCF's second-order solver. A failed step restarts from the last geometry, up to 3 times.
+- Tried on a small Fe-SH+ quintet: the new route converged and its optimisation finished. It also ended 5 mEh below the unconverged 50-cycle DIIS energy.
+- Starting the second-order solver from the raw guess landed 68 mEh too high there, so the DIIS stage has to stay.
+- C:Fe:NH3 and C:Cu2:MeS- were not restarted, so they still run the older code.
