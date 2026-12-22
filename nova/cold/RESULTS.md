@@ -73,33 +73,34 @@ The rule: each reader acid must prefer its own letter base over every other lett
 
 ## 4. Exchange barriers and link lifetimes with free base (22 Dec; table in cold/summary_lifetimes.txt)
 
-> **Under correction (22 Dec ~15:45). Don't use the verdicts for the Al, Ga and BF3-ether links in sections 4 and 4c yet.** All barriers here use a small basis set (def2-SVP), which makes crowded exchange geometries look too stable. At Me2O-BF3 the bigger basis raises dG_ex from ~2 to 18, and MP2 puts it at 19-25, above the 14.3 limit it was said to fail. The same correction is running for the other scans (hump_tz.py, exchange/tz_*.txt).
+> **Corrected 22 Dec, ~19:00.** Earlier versions used barriers from a small basis set (def2-SVP), which makes crowded exchange geometries look too stable. The table now has B3LYP-D3/def2-TZVP energies plus the SVP solvent shift (hump_tz.py), and MP2 where it was run. Every barrier that exists went up, by 6-17 kJ/mol. Me2O-BF3 and MeCN-GaMe3 changed verdict. The three rows marked SVP are not corrected.
 
-Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan of the new A-L distance, B3LYP-D3/def2-SVP/PCM energies on the scan frames, and GFN2 RRHO free energy at the highest frame. The result is an estimate, not a true TS: a scan maximum overestimates the electronic barrier, and there is no MP2 correction (B3LYP underbinds these links by 0-20 kJ/mol). The full TS optimisation for Me3N/BMe3 is still running.
+Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan of the new A-L distance, B3LYP-D3/def2-SVP/PCM energies to find the highest frame up to the symmetric point, def2-TZVP energy there, and GFN2 RRHO free energy at the highest frame. The result is an estimate, not a true TS: a scan maximum overestimates the electronic barrier, and MP2 was only run for three of them (range = without / with counterpoise). The full TS optimisation for Me3N/BMe3 is still running.
 
 | free base, link | solvent | dG_diss | dG_exchange (1 M) | mechanism | half-life: no free base / 1 mM / 1 M (yr) |
 |---|---|---|---|---|---|
-| NMe3, Me3N-BMe3 | N2 77 K | 55.8 | 38.6 | interchange: old bond breaks once the new N reaches 2.9 Å | 1e18 / 2e9 / 2e6 |
-| quin, quin-BMe3 | CH4 111 K | 63.1 | 60.3 | interchange at 2.8 Å | 3e9 / 3e9 / 1e8 |
-| PEt3, Et3P-BMe3 | CH4 94 K | 50.7 | 65.8 | interchange, but above dG_diss: dissociation wins | 2e8 at any base level |
-| PMe3, Me3P-BF3 | CH4 94 K | 51.4 | 58.0 | as above | 4e8 at any base level |
-| py, py-BMe3 | CH4 94 K | 47.5 | ~99 | not resolved: the old bond only snaps at 2.3-2.4 Å, so the hump is far too high | 3e6 at any base level |
-| NEt3, Et3N-GaMe3 | CH4 111 K | 57.5 | ~6 | associative, essentially no barrier (5-coordinate Ga) | 7e6 / ~260 ns / ~0.3 ns |
-| SMe2, Me2S-GaMe3 | N2 77 K | 43.5 | none | associative: the whole path lies below L + A-L, a stable 5-coordinate adduct | 4e9 / ~70 ns / ~0.1 ns |
+| NMe3, Me3N-BMe3 | N2 77 K | 55.8 | 45-54 | interchange: old bond breaks once the new N reaches 2.9 Å | 1e18 / 4e16 / 4e13 |
+| quin, quin-BMe3 | CH4 111 K | 63.1 | 66.5 | interchange at 2.8 Å, now above dG_diss | 3e9 at any base level |
+| PEt3, Et3P-BMe3 | CH4 94 K | 50.7 | 75.6 | interchange, well above dG_diss: dissociation wins | 2e8 at any base level |
+| PMe3, Me3P-BF3 | CH4 94 K | 51.4 | 70.2 | as above | 4e8 at any base level |
+| py, py-BMe3 | CH4 94 K | 47.5 | ~99 (SVP) | not resolved: the old bond only snaps at 2.3-2.4 Å, so the hump is far too high | 3e6 at any base level |
+| NEt3, Et3N-GaMe3 | CH4 111 K | 57.5 | 13 | associative (5-coordinate Ga); the barrier is all entropy | 7e6 / ~0.4 ms / ~0.4 µs |
+| SMe2, Me2S-GaMe3 | N2 77 K | 43.5 | none | associative: the whole path lies below L + A-L, a stable 5-coordinate adduct (still 17-25 below in TZVP) | 4e9 / ~70 ns / ~0.1 ns |
 | SMe2, Me2S-AlMe3 | N2 77 K | 43.0 | none | as above; Al(SMe2)2 is ~15 kJ/mol below the 1:1 complex (SVP, electronic) | 2e9 / ~70 ns / ~0.1 ns |
-| OMe2, Me2O-BF3 | N2 77 K | 41.5 | ~2 in SVP; 18-25 corrected, see 4c | associative, almost no barrier | 2e8 / ~70 ns / ~0.1 ns (at ~2) |
+| OMe2, Me2O-BF3 | N2 77 K | 41.5 | 19-25 | associative | 2e8 / ~5 days / ~7 min |
 | OMe2, Me2O-GaMe3 | N2 77 K | 39.1 | none | associative, 5-coordinate Ga | 4e6 / ~70 ns / ~0.1 ns |
-| MeCN, MeCN-GaMe3 | N2 77 K | 38.8 | ~19 | associative; highest at the symmetric 5-coordinate point | 3e6 / ~1 h / ~5 s |
-| PMe3, Me3P-BEt3 | CH4 111 K | 56.8 | 60.4 | interchange, above dG_diss | 4e6 at any base level |
+| MeCN, MeCN-GaMe3 | N2 77 K | 38.8 | 12-27 | associative; highest at the symmetric 5-coordinate point | 3e6 / ~1.6 h / ~6 s |
+| PMe3, Me3P-BEt3 | CH4 111 K | 56.8 | 60.4 (SVP; TZVP running) | interchange, above dG_diss | 4e6 at any base level |
 
-Half-life = ln2/(k_diss + k_ex[L]), capped at diffusion (1e10 /M/s). The "no free base" column is the pure dissociation half-life from section 2.
+Half-life = ln2/(k_diss + k_ex[L]), capped at diffusion (1e10 /M/s). Where a range is given, the half-lives use its middle. The "no free base" column is the pure dissociation half-life from section 2.
 
 What this says:
-- **Boron with amines or phosphines is the only link class here that shows a real exchange barrier.** Four-coordinate boron has no room for a fifth donor, so exchange has to wait for the old bond to stretch. Me3N-BMe3 exchanges below its dissociation barrier, so free base matters there: the half-life drops from 1e18 yr to 2e9 yr at 1 mM.
+- **Boron with amines or phosphines is the only link class here with a high exchange barrier.** Four-coordinate boron has no room for a fifth donor, so exchange has to wait for the old bond to stretch. Me3N-BMe3 exchanges below its dissociation barrier, so free base does shorten its life, but only from 1e18 yr to about 4e16 yr at 1 mM.
 - **Not shown: that free base is harmless for the bulkier boron links** (quinuclidine, PEt3, pyridine on BMe3; PMe3 on BF3). An earlier version of this section said so. Their scan barriers come out near or above dG_diss, but in these driven scans the old bond hangs on and then snaps, so the hump is an upper bound. An upper bound above dG_diss can't rule out a faster exchange path. The half-lives with free base in those four rows are therefore upper limits.
-- **Al and Ga links with ethers, sulfides or amines, and BF3 with ethers, swap partners almost instantly if any free base is present** (MeCN-GaMe3 is slower, about an hour at 1 mM). Bulk on the base (NEt3) does not stop it at Ga. In a cell with these links the free donor concentration would have to be extremely low (about 2e-18 M for a 1-year half-life at the diffusion cap), so copying fidelity would be set by exchange, not by bond strength. That rules out Al/Ga and BF3·ether as permanent "backbone" links. They could only work as fast, reversible reading contacts.
-- My earlier statement in this section that bulk raises the B interchange barrier by ~14 kJ/mol stands. Scan estimates: NMe3 38.6 at 77 K, quinuclidine 60.3 at 111 K. Part of that gap is the temperature difference in the thermal term.
-- Caveats: SVP scan estimates, about ±10-15 kJ/mol (my judgement, not benchmarked). At 77-111 K that is a factor of roughly 1e5 to 1e10 in rate, so the lifetimes with free base are order-of-magnitude guides at best; the Me3N-BMe3 values (2e9 / 2e6 yr) are the most exposed. The scan for py-BMe3 looks badly behaved (high hump with an unstretched old bond), so read it as "unknown", not as 99. The MeCN-GaMe3 scan was first labelled "dissociative" as well: it was driven past the symmetric point, and the strain beyond that point was read as the barrier. For identity exchange only the frames up to the symmetric point count now. No other scan changes. The two SMe2 scans were first labelled "dissociative" by the code; they're actually barrierless, and the label has been fixed in exchange_bulky.py and lifetimes.py.
+- **Sulfide and ether links to Al and Ga swap partners with no barrier at all.** The whole path stays 14-34 kJ/mol below the separated molecules even with the bigger basis, so this verdict is firm. With any free base around, bond strength doesn't matter for them: they last ~70 ns at 1 mM and would need under ~2e-18 M free base to last a year. They could only be fast, reversible reading contacts.
+- **Et3N-GaMe3, Me2O-BF3 and MeCN-GaMe3 sit in between:** about half a millisecond, 5 days and 1.6 hours at 1 mM, on barriers uncertain by 10-15 kJ/mol. An earlier version said these also swap instantly. That was the basis-set error.
+- Bulk: quinuclidine's barrier (66.5 at 111 K) is ~22 above Me3N's TZVP value (44.9 at 77 K). About 14 of that is electronic; the rest is mostly the temperature in the thermal term.
+- Caveats: scan estimates, about ±10-15 kJ/mol (my judgement, not benchmarked). At 77-111 K that is a factor of roughly 1e5 to 1e10 in rate, so the lifetimes with free base are order-of-magnitude guides at best; the links with middling barriers are the most exposed. The scan for py-BMe3 looks badly behaved (high hump with an unstretched old bond), so read it as "unknown", not as 99. The MeCN-GaMe3 scan was first labelled "dissociative" as well: it was driven past the symmetric point, and the strain beyond that point was read as the barrier. For identity exchange only the frames up to the symmetric point count now. No other scan changes. The two SMe2 scans were first labelled "dissociative" by the code; they're actually barrierless, and the label has been fixed in exchange_bulky.py and lifetimes.py.
 
 ## 4b. AlMe3 dimerisation (Al2Me6, same composite, no MP2 correction)
 
@@ -121,31 +122,34 @@ Same copy-cycle model as the windows (10 mM monomer, 3760-letter strand). Loss b
 | CH4/C2H6 94 K | 40.9 | 42.7 | 46.3 |
 | CH4 111 K | 48.7 | 50.9 | 55.1 |
 
-- Me3N-BMe3 (38.6 at 77 K) reaches its ceiling at ~4 M, about 340 times the 10 mM of monomer. That is a margin of only 4 kJ/mol on a barrier uncertain by 10-15, so **the case is undecided**: at -15 kJ/mol the ceiling is ~1e-10 M.
-- No bulky boron link sits in the N2 77 K window, so for those the test uses their own solvent's floor. With the scan barriers, none has a ceiling below neat liquid base. At -15 kJ/mol quinuclidine-BMe3 drops to ~3e-5 M and Me3P-BF3 to ~0.02 M. PEt3-BMe3 still holds (~300 M, so no real limit). Pyridine's scan is too poor to use.
+- **Me3N-BMe3 at 77 K now passes.** Its barrier is 45-54 against 34.8 at 10 mM, a margin of 10-19. The earlier "undecided" came from the small basis. With the lowest value and a further 15 off, it would still miss by 5, so this is likely, not certain.
+- No bulky boron link sits in the N2 77 K window, so for those the test uses their own solvent's floor. Quinuclidine-BMe3 (66.5 against 50.9), Me3P-BF3 (70.2 against 42.7) and Et3P-BMe3 (75.6 against 42.7) all pass by 15 or more. Pyridine's scan is too poor to use.
+- Me2O-BF3, MeCN-GaMe3 and all the Al and Ga links fail this version by 8 kJ/mol or more.
 
 **If ligation is barrierless** (1e10 /M/s, what a bare Lewis acid and base should do) and the free base is the monomers' own base end, the concentration cancels: more monomer means faster copying and faster exchange in the same proportion. What's left is a condition on the barrier alone: **dG_ex above 14.3 kJ/mol at 77 K, 17.6 at 94 K, 21.1 at 111 K.**
-- Boron with amines or phosphines passes by 24 kJ/mol or more, which is more than the assumed error.
-- Et3N-GaMe3, Me2S-GaMe3, Me2S-AlMe3 and Me2O-BF3 fail by 13-15 kJ/mol, about the size of the error. They fail on the best estimate, and the flat, barrierless profiles point the same way.
+- Boron with amines or phosphines passes by 30 kJ/mol or more. That's solid.
+- **Me2O-BF3 passes by 5-10 and MeCN-GaMe3 by about 5 (-3 to +13).** Both are inside the error, so call them possible, not proven.
+- **Et3N-GaMe3 fails by 8** (13 against 21.1), also inside the error.
+- **Me2S-AlMe3, Me2S-GaMe3 and Me2O-GaMe3 fail outright.** They have no barrier, and correcting the basis didn't give them one.
 
 What this means for the cell: free base is not a hard ceiling for boron links as long as ligation is fast. It becomes one if ligation has to be slowed down, for example by capping monomers. If the cap is itself a base, each ligation is an exchange and releases one free base, so [B] climbs towards the monomer concentration.
 
-Not covered: exposed letter bases on single strands are free bases too, at high local concentration, and the barriers here are for a link's own base only. "Upper bound" for the humps also holds only within B3LYP. MP2 makes the Me3N-BMe3 bond 19 kJ/mol stronger, so the real barrier could be higher as well as lower. A CP-MP2 check of that hump is queued (hump_mp2.py).
+Not covered: exposed letter bases on single strands are free bases too, at high local concentration, and the barriers here are for a link's own base only. "Upper bound" for the humps also holds only within B3LYP; MP2 can move them either way.
 
-**Is the MP2 shift the same for every link? No.** Across the 46 pairs done, the correction to the bond strength runs from -17 to +19 kJ/mol. The +19 is specific to trialkylamines on trialkylboranes (Me3N, Et3N and quinuclidine on BMe3, Me3N on BEt3: all +19). Pyridines on boron get +8 to +11, phosphines on BMe3/BEt3 +2 to +5, and most BF3, Al and S/P-Ga links go down. For the four links that fail the barrierless test it is small and mostly negative: Et3N-GaMe3 +2.0, Me2O-BF3 -3.5, Me2S-GaMe3 -5.1, Me2S-AlMe3 -7.2. These are shifts in the bond, not the barrier, so they don't settle it, but they give no reason to expect a rescue of 13-15 kJ/mol. A direct CP-MP2 check at the hump is the only real test:
+**Is the MP2 shift the same for every link? No.** Across the 46 pairs done, the correction to the bond strength runs from -17 to +19 kJ/mol. The +19 is specific to trialkylamines on trialkylboranes (Me3N, Et3N and quinuclidine on BMe3, Me3N on BEt3: all +19). Pyridines on boron get +8 to +11, phosphines on BMe3/BEt3 +2 to +5, and most BF3, Al and S/P-Ga links go down. For the links that fail or nearly fail the barrierless test it is small: Et3N-GaMe3 +2.0, Me2O-BF3 -3.5, Me2S-GaMe3 -5.1, Me2S-AlMe3 -7.2. These are shifts in the bond, not the barrier. A direct CP-MP2 check at the hump is the only real test:
 
 | exchange | MP2 shift in the bond | MP2 shift in the barrier (without counterpoise) | dG_ex: SVP / TZVP / TZVP + MP2 | limit |
 |---|---|---|---|---|
 | Me2O at Me2O-BF3, 77 K | -3.5 | +6.4 (+1.1) | 1.6 / 18.3 / 19-25 | 14.3 |
-| Me3N at Me3N-BMe3, 77 K | +19.1 | +9.0 (-0.2) | 38.6 / running / ? | 14.3 fast, 34.8 slow |
-| MeCN at MeCN-GaMe3, 77 K | +3.6 | -1.5 (-16.9) | 19.2 / running / ? | 14.3 |
+| Me3N at Me3N-BMe3, 77 K | +19.1 | +9.0 (-0.2) | 38.6 / 44.9 / 45-54 | 14.3 fast, 34.8 slow |
+| MeCN at MeCN-GaMe3, 77 K | +3.6 | -1.5 (-16.9) | 19.2 / 28.6 / 12-27 | 14.3 |
 
-**So the barrier shift does not follow the bond shift**, and the bond numbers above can't be used to guess it. The basis-set correction matters more than MP2 does.
+**So the barrier shift does not follow the bond shift**, and the bond numbers above can't be used to guess it. The basis-set correction (+6 to +17) matters at least as much as MP2 does, except for MeCN-GaMe3, where MP2 is very sensitive to counterpoise.
 
 **What the barrierless case assumes.** The concentration only cancels if the same free base end does both jobs: a monomer's base end joins the strand's bare acid end, and that same kind of end attacks existing links.
 - Tying up base ends (protonation, coordination to stray acids or AlMe3) slows joining and exchange by the same factor, so the ratio survives. Joining only becomes too slow if almost every end is tied up.
 - It breaks if joining runs the other way round (strand base end onto a monomer's acid end), because then the two rates depend on different ends. It also breaks if a base that isn't part of the monomers is present.
-- **The more serious threat is a base sitting on the acid ends** (trace ammonia, water or ethers, or other monomers). Joining a capped acid end is itself an exchange, not a barrierless step. If the cap binds like the link's own base, the step costs dG_ex: 38.6 kJ/mol for Me3N-BMe3 against a joining limit of 23.8 at 77 K, and 60.3 for quinuclidine-BMe3 against 34.8 at 111 K. The first is over the limit by about the assumed error, the second by more. So the scheme needs bare acid ends, or a cap that comes off more easily than the link itself. None of this has been simulated for a real contaminant.
+- **The more serious threat is a base sitting on the acid ends** (trace ammonia, water or ethers, or other monomers). Joining a capped acid end is itself an exchange, not a barrierless step. If the cap binds like the link's own base, the step costs dG_ex: 45-54 kJ/mol for Me3N-BMe3 against a joining limit of 23.8 at 77 K, and 66.5 for quinuclidine-BMe3 against 34.8 at 111 K. Both are over the limit by more than the assumed error. The same high barrier that protects these links also blocks joining through a cap. So the scheme needs bare acid ends, or a cap that comes off more easily than the link itself. None of this has been simulated for a real contaminant.
 
 ## 4d. Can a pair fail as a link but still hold a fold? (22 Dec; contacts.py, summary_contacts.txt; answers main's section 9.1)
 
@@ -161,7 +165,7 @@ Not covered: exposed letter bases on single strands are free bases too, at high 
 
 With only two contacts, route A asks for about 8-13, 10-16 and 12-19.
 
-**There is a ceiling as well as a floor.** A chain finds its fold by trying contacts and dropping wrong ones. In these liquids a contact above ~26-38 kJ/mol takes over a year to let go, so the chain sets in whatever tangle forms first. That rules out most of the strong pairs as contacts. The exceptions are Al, Ga and BF3-ether pairs, which swap partners almost without a barrier (section 4), provided a spare base end is nearby.
+**There is a ceiling as well as a floor.** A chain finds its fold by trying contacts and dropping wrong ones. In these liquids a contact above ~26-38 kJ/mol takes over a year to let go, so the chain sets in whatever tangle forms first. That rules out most of the strong pairs as contacts. The exceptions are the sulfide and ether pairs of Al and Ga, which swap partners without a barrier (section 4), provided a spare base end is nearby.
 
 **What clears both limits** (strength inside a chain, kJ/mol, at 77 / 94 / 111 K):
 
