@@ -351,7 +351,7 @@ def separated_G(name):
         g = nh3() if s == "N" else analyze.G_solute(s, "NH3")
         if g is None:   # link-chemistry species: same composite stored by solvolysis/run (linkchem.py)
             d = analyze.load(s)
-            if d is None: Gsep += cat_G(s); continue      # not in the caches: same composite, lowest of 8 GFN2 conformers
+            if not d or "E_gas" not in d: Gsep += cat_G(s); continue      # not in the caches: same composite, lowest of 8 GFN2 conformers
             gk = min(d["G_rrho"], key=lambda k: abs(float(k) - B.T))
             g = (d["E_gas"] + d["E_d3"] + d["dG_pcm_svp"]["NH3"] + d["G_rrho"][gk]) * B.H2KJ + B.R * B.T * math.log(0.0831446 * B.T)
         Gsep += g
