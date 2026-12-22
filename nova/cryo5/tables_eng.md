@@ -31,7 +31,7 @@ delta(T) = delta(298) x g, g = (V298/VT)^1.25 with alpha 8e-4 /K above 180 K and
 
 ## Test 2: l12
 (a) Measured: alkanes from reference mixture equations of state (GERG-2008 family, CoolProp), inverted with the same chi expression.
-(b) dim2 DFT scans against (a): l12 = 0.005 + 0.092 l_raw, n = 6, r2 0.17, leave-one-out rms 0.050. Not predictive, so non-alkyl groups take the measured isobutane value of the same solvent.
+(b) dim2 DFT scans against (a): l12 = 0.018 + 0.049 l_raw, n = 8, r2 0.03, leave-one-out rms 0.045. Not predictive, so non-alkyl groups take the measured isobutane value of the same solvent.
 The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdrawn; see HANDOFF.md 22 Dec.
 (c) analog: methane l12 from measured solubilities at 298 K (henry_l12.py): silyl and siloxane groups take octamethylcyclotetrasiloxane, CF3 groups perfluoroheptane, furan tetrahydrofuran. Uncertainty about +-0.035; assumed temperature-independent, and used for ethane too (no ethane data found). Methanol and N-methylformamide give about -0.33 that way, but that is methane entering an intact hydrogen-bonded liquid, not a lone polar group in methane, so it is not used.
 
