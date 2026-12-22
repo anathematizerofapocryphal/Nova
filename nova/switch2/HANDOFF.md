@@ -36,3 +36,4 @@ C1 in liquid CO2 (MeNH2 relay), IM4, PP4, C1 in NH3, IM2 direct. 3 DFT slots; re
 Hessian helper. It restarts push_ckpt.sh if dead and writes ~/WAKE on queue empty / >3 fails in a row / disk >90%.
 After a container restart, just rerun queue.sh: every job resumes from its checkpoints. Done jobs: tsopt/ts/*.json, logs/queue.log.
 barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, kind "co2".
+- 22 Dec 03:40: resumed after the weekly reset. Found that the root .gitignore (work*/) had kept tsopt/work_tsopt checkpoints out of every push; push_ckpt.sh now force-adds them (*.npy/xyz/txt/json <50 MB). Queue relaunched; IM2 is in its final TS Hessian, SS1 Hessian guess 36/78.
