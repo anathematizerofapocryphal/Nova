@@ -1112,6 +1112,18 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ---
 
+## 8.7 PN1 RESISTS AMMONIA AT PHOSPHORUS BY A WIDE MARGIN (C6, 22 Dec) - PRELIMINARY
+
+**amm_PN1_shuttle = 243.2 kJ/mol** (240 K, 1 M, liquid NH3), for the NH3-relay attack at PN1's phosphorus. Converged, one xTB mode joining reactants to product, no DFT mode check (C6 deferred it on the grounds that it cannot change the reading, which is right at this size).
+
+**Against the 103-118 decay target this is roughly double, and this is the one case so far where the margin comfortably exceeds the method error.** B3LYP reading 10-20 low, or even twice that, leaves 243 far clear of 118. So unlike every "pass" recorded before today, this verdict does not hinge on error bars: **ammonia alone is far too slow to break PN1 at phosphorus.**
+
+⚠️ **PN1 is NOT cleared.** One path is an upper bound on that path only. The acid route (amm_PN1Hplus_shuttle) is running and PN1's status waits on it, and C6's rough scan suggested the acid route is the dangerous one. A link that survives the solvent by a factor of two and dies to trace acid would still be dead.
+
+⚠️ **PA1_NH4 STOPPED, NO RESULT (second attempt).** After 78 steps NH3 was already bonded to P and the structure no longer led back to the reactants. **PA1's acid route is UNTESTED, not passed**, and needs a fresh starting guess. So both PA1 and PN1 still want their acid routes, and PA1's has now failed to produce a number twice.
+
+**C6 running now:** amm_PAchain_SN2 (decides PA), amm_PN1Hplus_shuttle, and the final Hessian for amm_PA_SN2 at about 40 per cent.
+
 ## 8.8 FIRST CARBON-ATTACK BARRIER (C6, 22 Dec) - PRELIMINARY, DO NOT QUOTE AS FINAL
 
 **amm_PA_SN2 = 119.8 kJ/mol** (240 K, 1 M, liquid NH3), for NH3 attacking the O-methyl carbon of the phosphonamidate model CP(=O)(OC)NC. The search converged, NH3 sits behind the carbon, and one xTB mode joins reactants to product. ⚠️ **The final DFT mode check is still running: this is PRELIMINARY.**
