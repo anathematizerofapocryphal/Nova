@@ -60,3 +60,4 @@ Restart after a container loss: queue.sh + ckpt_loop.sh.
 ## 22 Dec 04:46 UTC: HF barriers paused again, H2SO4 calibration first (coordinator)
 ts3.py HF_PN2 / HF_POC2 stopped at their first Hessian, with the new guesses saved. To resume: delete ts2/PAUSED, run both. Old HF runs stay obsolete.
 Reply owed to the coordinator at the next H2SO4 break (5 lines max): amide-in-HF firm-up calculation yes/no; P-CH3 model rows are P-N and P-O-C, in every solvent.
+Also owed at that break: (a) ts2/conn.py + ts2/guess2.py are only on ws2-solvents; the coordinator wants them on main as the one shared check. (b) View on soft_scan: test bonds (all atoms, H included) at three points: the start complex must equal the reactant (else fail before scanning); each scan step may differ only in the forming/breaking bonds; the end point must equal the product. Then the TS must have one imaginary mode and minimise to the reactant on one side.
