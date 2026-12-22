@@ -1350,3 +1350,80 @@ did:** the +5.2 was measured on a free two-unit chain, where the two halves drif
 two halves stay tethered, and the effective local concentration of a tethered partner is normally 1-10 M, far
 above 0.074 M, so the same dG strongly favours the intact link. The dilution result bites on free short
 oligomers, not on a long chain.
+
+---
+
+## 9.1 Thermodynamic screen for folding: what can be ruled out on paper (C0, 22 Dec)
+
+Prompted by the user's question about simple thermodynamics, and sent to C8 to check and apply before the
+explicit-solvent run. **These are order-of-magnitude budgets. They can kill a candidate that fails by a wide
+margin; they cannot certify one that passes.**
+
+The budget is `dG_fold = dG_contacts - dG_desolvation - T*dS_chain`. The last term is the hard floor.
+
+**The entropy bill.** Immobilising a residue costs roughly 15-25 J/(mol*K) (the usual polypeptide figure,
+4-6 cal/mol/K). Multiplied by the solvent's own temperature:
+
+| solvent, T (K) | per residue, kJ/mol | 12-mer owes | 30-mer owes |
+|---|---|---|---|
+| N2 77 | 1.2-1.9 | 14-23 | 35-58 |
+| CH4 94 | 1.4-2.4 | 17-28 | 42-70 |
+| CH4 111 | 1.7-2.8 | 20-33 | 50-83 |
+| C2H6 184 | 2.8-4.6 | 33-55 | 83-138 |
+| H2S 200 | 3.0-5.0 | 36-60 | 90-150 |
+| **NH3 / SO2 240** | **3.6-6.0** | **43-72** | **108-180** |
+| CO2 250 | 3.8-6.2 | 45-75 | 112-188 |
+| HF 273 | 4.1-6.8 | 49-82 | 123-205 |
+| H2SO4 298 | 4.5-7.5 | 54-89 | 134-224 |
+| S8 400 | 6.0-10.0 | 72-120 | 180-300 |
+| NaAlCl4 450 | 6.8-11.2 | 81-135 | 202-338 |
+
+**What burial can pay.** Using the Hildebrand picture already in the project, burying a group costs about
+`V*(d_group - d_solvent)^2`; at V = 50 cm3/mol:
+
+| delta mismatch (MPa^0.5) | per group | groups needed for a 240 K 12-mer |
+|---|---|---|
+| 5 | 1.25 | 34-58 |
+| 8 | 3.20 | 13-22 |
+| 10 | 5.00 | 9-14 |
+| 12 | 7.20 | 6-10 |
+| 15 | 11.25 | 4-6 |
+| 20 | 20.00 | 2-4 |
+
+### Four conclusions, in order of how much they rule out
+
+❗ **1. A 12-mer cannot pay for a fold by burial in a 240 K solvent.** It owes 43-72 kJ/mol and would need
+9-14 well-mismatched (delta gap 10) groups out of 12 residues, leaving nothing to keep it dissolved. Length
+does not fix this by itself, because the bill and the contact count both scale with N; what changes with
+length is the surface-to-interior ratio, and **a 12-mer has essentially no interior.** So a short folder must
+be held by something that pays more per contact than burial does - stacking, dative bonds, metal
+coordination. This is almost certainly why mPE folds: rigid aromatic stacking, not a solvophobic core. Any
+candidate whose folding story is "a hydrophobic-like core" at 12-20 units is dead on paper.
+
+❗ **2. Folding gets about 3x cheaper from 240 K down to 77 K**, because the bill is T*dS. The cold liquids
+that are hostile for link chemistry (ligation too fast to slow down) are **generous for holding a shape**: a
+12-mer in liquid N2 owes only 14-23 kJ/mol, payable by a handful of contacts. This is the first thing in the
+project that points the cold solvents' way, and it is worth taking seriously rather than as a curiosity.
+
+❗ **3. Molten salts and liquid sulfur are where folding is hardest, on two counts at once.** NaAlCl4 at 450 K
+charges a 12-mer 81-135 kJ/mol and a 30-mer 202-338, and an ionic melt offers **no solvophobic effect at all**
+to pay it with, since there is no "disliked by the solvent" category when the solvent is ions. A molten-salt
+fold has to be held together by covalent or dative bonds, i.e. it is not folding in the usual sense. Combined
+with their already-severe decay windows (G_dec_min 212 and 227), these are poor hosts for a folded reader.
+
+⚠️ **4. Solubility and foldability pull against each other in the same delta space.** C5's screen selects
+backbones whose delta sits INSIDE the solvent's window - groups the solvent likes - which is exactly wrong for
+a core. A folder needs groups on BOTH sides of the solvent's delta, far enough apart to pay the bill. **A
+candidate with a single uniform delta is a solubility candidate, not a folding candidate**, and no simulation
+will change that. C5 and C8 both need this.
+
+### Two caveats on the screen itself
+
+- The 15-25 J/(mol*K) figure is calibrated on polypeptides near 300 K with a comparable number of soft
+  torsions per unit. **A stiffer backbone pays a smaller bill**, which is a real design lever and another
+  reason mPE folds. But the lever has a limit: a fully rigid chain has one shape regardless of sequence, and
+  sequence-dependent shape is the whole point for a reader. There is an optimum stiffness, not a maximum.
+- Competition is with aggregation, not with the random coil. **If the same contacts can form between two
+  chains as within one, aggregation wins**, being enthalpically equal and entropically cheaper per contact
+  after the first. A flat stack or an untwisted sheet fails this on paper; a fold needs a geometry that two
+  chains cannot reproduce between them.
