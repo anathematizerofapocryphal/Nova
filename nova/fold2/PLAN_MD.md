@@ -55,3 +55,15 @@ micromamba, conda-forge: env 1 = openmm ambertools openmmforcefields openff-tool
 'gromacs=*=nompi*'. The conda GROMACS build has no PLUMED/REST2 tested yet: check that before gate 2.
 Settings timed: GAFF2, PME, 0.9 nm cutoffs, H-bond constraints, hydrogen mass 3.024, v-rescale 300 K.
 Container 1 has restarted the GFN-FF control on ws1-fold with a capped bias; that is separate from this plan.
+
+## ACTIVE AGAIN: the user said "Start explicit solvent" (22 Dec, ~08:00)
+### Gate 0 pass criteria, fixed before any gate-0 data
+References: experiment for densities; wB97M-V/def2-TZVP (counterpoise-corrected for dimers) for energies. Force field: GAFF2 with RESP
+charges (HF/6-31G*) fitted on a capped repeat unit.
+- (a) Density at 298 K, 1 bar: acetonitrile within 3% of 0.776 g/cc; chloroform within 3% of 1.479 g/cc (needed in gate 1).
+- (b) Torsions: relaxed-geometry profiles, RMSE <= 2 kJ/mol each, for aryl-C#C-aryl twist (diphenylacetylene) and aryl-ester
+  twist (methyl benzoate).
+- (c) Stacking: methyl benzoate dimer, parallel-displaced and antiparallel. Rigid distance scans: well depth within 20% and best
+  distance within 0.2 A, for both.
+- One repair attempt per item. The final set must pass (a), (b) and (c) together. If an item still fails: stop, report, no gate 1.
+- Not covered by gate 0: whether the balance of solvent and stacking is right. That is what gate 1 tests.
