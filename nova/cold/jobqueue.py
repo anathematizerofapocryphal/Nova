@@ -27,6 +27,9 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
         ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
 NEWM = set(NEWMONO)
 job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6)   # resumes from its .part file
+for n in ["MeCN_x_MeCN-GaMe3@N2_77", "OMe2_x_OMe2-GaMe3@N2_77", "SMe2_x_SMe2-GaMe3@N2_77", "SMe2_x_SMe2-AlMe3@N2_77", "PMe3_x_PMe3-BF3@CH4_94",
+          "NEt3_x_NEt3-GaMe3", "quin_x_quin-BMe3", "PEt3_x_PEt3-BMe3@CH4_94", "PMe3_x_PMe3-BEt3@CH4_111", "NMe3_x_NMe3-BMe3"]:
+    job("tz_" + n, [PY, "hump_tz.py", n], 3.6)     # basis-set correction of every exchange scan: SVP was ~12-17 kJ/mol too low at Me2O-BF3
 job("exc_task4", [PY, "exchange.py"], 3.3)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
 job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 4.4)
 job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
