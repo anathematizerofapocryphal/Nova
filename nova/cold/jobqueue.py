@@ -27,8 +27,8 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
         ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
 NEWM = set(NEWMONO)
 job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6)   # resumes from its .part file
-job("exc_task4", [PY, "exchange.py"], 2.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
-job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 5.5)
+job("exc_task4", [PY, "exchange.py"], 3.3)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
+job("hump_NMe3-BMe3", [PY, "hump_mp2.py"], 4.4)
 job("hump_OMe2-BF3", [PY, "hump_mp2.py", "OMe2_x_OMe2-BF3@N2_77"], 3.0)   # smallest of the links that fail RESULTS 4c
 #      # CP-MP2 check of the Me3N/BMe3 exchange hump
 for m in NEWMONO:
@@ -36,7 +36,7 @@ for m in NEWMONO:
 def adduct_jobs(k):
     b, a = k.split("-", 1)
     job("cmp_" + k, [PY, "dative_bulky.py", k], 4.4, ["cmp_" + x for x in (a, b) if x in NEWM])
-    job("mp2_" + k, [PY, "mp2_corr.py", k], 5.5, ["cmp_" + k])
+    job("mp2_" + k, [PY, "mp2_corr.py", k], 4.4, ["cmp_" + k])
 xw = iter(XWIN)
 for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exchange scan on an in-window link
     adduct_jobs(k)
@@ -48,6 +48,8 @@ for x in xw:
     job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
 for k in range(3):
     job(f"fdh_help{k}", [PY, "fdh_help.py", os.path.join(HERE, "exchange/w_NMe3_x_NMe3-BMe3/fdh_guess"), str(k), "3"], 2.4)
+    fd = os.path.join(HERE, "exchange/w_NMe3_x_NMe3-BMe3/fdh_final")      # same help for the final Hessian, once the search gets there
+    job(f"fdh_final_help{k}", [PY, "fdh_help.py", fd, str(k), "3"], 2.4); J[-1]["need"] = os.path.join(fd, f"{k:03d}m.npy")
 for j in J:
     if j["name"] == "exb_PEt3-GaMe3@CH4_111":
         j["mem"] = 7.6                    # OOM-killed three times at ~7 GB
@@ -146,7 +148,7 @@ def main():
         for j in list(J):
             if cores < 1:
                 break
-            if j["name"] in run or j["name"] in [EXTERNAL[p] for p in ext] or any(d not in fin for d in j["deps"]):
+            if j["name"] in run or j["name"] in [EXTERNAL[p] for p in ext] or any(d not in fin for d in j["deps"]) or not os.path.exists(j.get("need", HERE)):
                 continue
             m = j["mem"] * (2 if tries.get(j["name"], 1) == 2 and j["name"].startswith("mp2_") else 1)
             if m > mem and (run or ext or m > MEM):
