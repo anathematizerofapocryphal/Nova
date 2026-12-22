@@ -86,3 +86,7 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
   to about 0.03). This uses item (b)'s one repair. Direction to keep in mind: flat links are closer to the helix, so the fix may help it a
   little, and B3LYP may overstate the preference for flat rings. Gate 1 therefore reports results with this term stated.
 - (c) partial, 2 of 7 distances per orientation: no verdict yet.
+- (a) 17:12. Chloroform repair (published AmberTools model, unmodified): 1.4675 +- 0.0006 g/cc over 2 ns = -0.8%: PASS. Item (a) passes. Gate 1 must use
+  this model for chloroform.
+- (c) 17:12, 6 of 7 distances: force field 7.7% (parallel-displaced) and 5.4% (antiparallel) too shallow, best distance 3.4 A in both methods.
+  Not final: the 3.2 A points and the wB97M-V depth check are still to come.
