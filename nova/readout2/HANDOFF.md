@@ -17,7 +17,7 @@
 **Open item, nobody is blocked on it:** the reader model has no measured NH3/MeCN exchange rate to anchor it (Helm & Merbach 2005 is the place to look).
 
 **Resume after a container restart** (nothing finished is redone; checkpoints are picked up):
-1. On a fresh machine: `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`. run_ws3.sh and super_ws3.sh have this container's scratch path (venv, logs) written in, so change it there first.
+1. On a fresh machine: `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`. run_ws3.sh has this container's scratch path (venv, logs) and /home/user/nova written in, so change them there first.
 2. Read ~/WAKE if it exists, then `touch /tmp/ws3_no_readout2; rm -f ~/WAKE`.
 3. `setsid nohup bash nova/readout2/super_ws3.sh > /dev/null 2>&1 < /dev/null &`
    Every 30 min it restarts dead slots and pushes results and checkpoints. It writes ~/WAKE when it needs help.
