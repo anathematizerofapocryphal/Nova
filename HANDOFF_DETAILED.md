@@ -1608,9 +1608,9 @@ for any of the four classes would bound its barrier at ≥128 and settle more th
 routes "agree", and quoted a 10 mM crossover. All three are withdrawn; see the corrections at the end.**
 
 PA decays by whichever route is easiest, so its barrier is the **lower** of two:
-- **Acid route** (NH4+ protonates the leaving N, then NH3 attacks): about **104 at 1 M NH4+**, rising **+4.6 kJ/mol per
-  tenfold drop in [NH4+]**, with no saturation — the protonated link is a trace species (69 kJ/mol uphill), so the rate
-  stays proportional to [NH4+] all the way down.
+- **Acid route** (NH4+ protonates the leaving N, then NH3 attacks): **about 113 at 1 M NH4+ after calibration**
+  (was 104 — see below), rising **+4.6 kJ/mol per tenfold drop in [NH4+]**, with no saturation — the protonated link is
+  a trace species (69 kJ/mol uphill), so the rate stays proportional to [NH4+] all the way down.
 - **Carbon route** (NH3 at the O-CH3 carbon, no NH4+ needed): **113 raw, 123–133 corrected.** Independent of acidity.
 
 ❗ **So the carbon route is a CEILING on how safe PA can be, not a floor.** However dry of ammonium the cell is, PA's
@@ -1620,13 +1620,26 @@ route, and that is the useful statement.**
 ⚠️ **The ceiling is not final.** 113 is the O-CH3 model, which omits the nitrogen the real chain carries on the attacked
 carbon. **`amm_PAchain_SN2` replaces it and may come out lower.**
 
-❗ **Acidity matters far below 10 mM — do not quote a 10 mM crossover (C6's own correction).** That figure compared two
+### Calibration of the proton step (C6, 22 Dec 16:36Z) — the acid route moves UP to ~113
+
+C6 calibrated the proton transfer against amines of measured pKa. **In solution its method lets NH4+ give up its proton
+too easily — by about 6 kJ/mol for MeNH2 and about 9 for Me2NH** (calculated −17.7 against a measured −8.5; Me2NH is the
+right comparison because it has two N–H like the protonated link). In the gas phase the errors are within 2 and 6, so
+**the fault is in the solution treatment, not the proton chemistry.**
+
+Corrected: **PA1 acid route ~113 at 1 M NH4+** (was 104) and **SA1 ~140–170** (was 130–160).
+**Crossover with the carbon route: roughly 10 mM to 50 µM NH4+ — quote it only as a range.**
+
+⚠️ **Still rough, and the remaining errors point downwards.** It assumes the link behaves like Me2NH, and C6 judges the
++35 for bringing NH3 in is probably too high, so **the real number is more likely below 113 than above it.** The measured
+pKa values were quoted from memory and need a source check. Details in `HANDOFF.md` on `ws6-barriers`.
+
+❗ **Acidity still matters below 10 mM — do not quote a single 10 mM crossover (C6's own correction).** That figure compared two
 raw numbers. The carbon barrier takes the usual +10–20 correction (123–133); the acid number does not take it the same
-way, because its main component is a proton-transfer energy rather than a barrier. Comparing like with like, **the
-crossover drops to roughly 0.1 mM–1 µM.** So drying out the ammonium keeps helping well past 10 mM, and **PA is NOT
-robustly independent of cell acidity.** ❗ **This makes C6's calibration of the proton step load-bearing** (NH4+ → Me2NH
-against amines of measured pKa, matching the two N–H of the protonated link): it sets where the crossover falls, and the
-crossover now sits in a range a real cell could occupy.
+way, because its main component is a proton-transfer energy rather than a barrier. Comparing like with like gave roughly
+0.1 mM–1 µM; **the calibration above has since moved it to roughly 10 mM–50 µM.** Either way, drying out the ammonium
+keeps helping below 10 mM and **PA is NOT robustly independent of cell acidity.** The calibration was load-bearing for
+exactly this reason, and it has now been done.
 
 Ion pairing is not included and lowers free NH4+, pushing towards the carbon-limited side.
 

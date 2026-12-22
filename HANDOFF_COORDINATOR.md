@@ -520,9 +520,10 @@ produced a wrong verdict today.
    `split_BN2`. **BN2 has now passed two routes and is still not cleared.** See §9.5 for all the new numbers, and note
    that **PA's acid-free carbon route is a CEILING on its protection** — PA can never be safer than that route
    (113 raw, 123–133 corrected), and a more acidic cell only makes it worse. ⚠️ That ceiling is **not** final: it is the
-   O-CH3 model, and `amm_PAchain_SN2` replaces it and may be lower. ❗ **Acidity matters far below 10 mM** — an earlier
-   crossover estimate of 10 mM compared corrected with uncorrected numbers and the real figure is nearer 0.1 mM–1 µM, so
-   **PA is not independent of cell acidity** and C6's calibration of the proton step is load-bearing.
+   O-CH3 model, and `amm_PAchain_SN2` replaces it and may be lower. ❗ **PA is not independent of cell acidity.** The acid route is
+   **~113 at 1 M NH4+** after C6's calibration (its solution treatment was letting NH4+ release its proton 6–9 kJ/mol too
+   easily), and the crossover with the carbon route is **roughly 10 mM–50 µM — a range, never a single figure.**
+   ⚠️ C6 judges the remaining errors point **downwards**, so the real acid barrier is more likely below 113 than above.
 2. **Make sure every container running barriers has taken `ts_opt.py` and `barrier.py` from main** (§7.5). C6's
    fix is there now; older branch copies are still broken.
 3. **Ask C6 how its better BN2 starts are going.** Do NOT ask it to resume the checkpoints on `ws0-anion`:
