@@ -36,7 +36,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | neoP | 0.039 | 0.112 | 0.116 | - |
 | CF3Me | 0.025 | 0.126 | 0.083 | - |
 | CF4 | -0.016 | 0.080 | 0.084 | - |
-| C2F6 | 0.012 | 0.079 | - | - |
+| C2F6 | 0.012 | 0.079 | 0.071 | - |
 | HMDSO | 0.134 | 0.147 | - | - |
 | PNMe | 3.129 | 0.080 | - | - |
 | PBH3 | 0.274 | 0.110 | - | - |
@@ -74,6 +74,8 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | phosphazene:SiMe3:L4 | 30 | 0 / 35 | 11.3 | 0.45 | low |
 | phosphazene:TFE:L4 | 38 | 23 / 0 | 23.5 | 0.61 | low |
 | phosphazene:nPe:L4 | 31 | 0 / 0 | 12.8 | 0.49 | low |
+| phosphazene:SiMe3:L2 | 11 | 0 / 49 | 10.9 | 0.23 BURIED | med |
+| phosphazene:TFE:L2 | 16 | 35 / 0 | 21.6 | 0.46 | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
@@ -92,6 +94,12 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | silane:TFP:L2.5 | 20 | 29 / 32 | 19.5 | - | med |
 | silane:TFP:L3.0 | 25 | 27 / 32 | 19.2 | - | low |
 | silane:TFP:L3.5 | 31 | 24 / 32 | 19.0 | - | low |
+| phosphazene:SiMe3:L2.5 | 16 | 0 / 45 | 11.0 | - | med |
+| phosphazene:SiMe3:L3.0 | 20 | 0 / 42 | 11.1 | - | low |
+| phosphazene:SiMe3:L3.5 | 25 | 0 / 39 | 11.2 | - | low |
+| phosphazene:TFE:L2.5 | 21 | 32 / 0 | 22.1 | - | med |
+| phosphazene:TFE:L3.0 | 27 | 29 / 0 | 22.5 | - | low |
+| phosphazene:TFE:L3.5 | 32 | 26 / 0 | 23.0 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -107,14 +115,14 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:nPe:L4 | 29 | 11.6 | 0.113 (DFT-cal(4)) | 2.25 | 0.73 / 0.60 / 0.50 | -1.75 | fails | low, 0.0 | exposed |
 | 2 | phosphazene:SiMe3:L4 | 30 | 11.3 | 0.110 (DFT-cal(4)) | 2.26 | 0.73 / 0.60 / 0.50 | -1.76 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.114 (DFT-cal(4)) | 2.31 | 0.72 / 0.59 / 0.50 | -1.81 | fails | low, 0.0 | exposed |
+| 3 | phosphazene:SiMe3:L3.5 | 25 | 11.2 | 0.110 (DFT-cal(4)) | 2.28 | 0.73 / 0.60 / 0.50 | -1.78 | fails | low, 0.0 | interp |
 
 ### CH4 111K (delta 13.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphazene:SiMe3:L4 | 30 | 11.3 | 0.110 (DFT-cal(4)) | 1.69 | 0.74 / 0.60 / 0.50 | -1.19 | fails | low, 0.0 | exposed |
-| 2 | carbosilane:nPe:L4 | 29 | 11.6 | 0.113 (DFT-cal(4)) | 1.70 | 0.74 / 0.60 / 0.50 | -1.20 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 11.4 | 0.114 (DFT-cal(4)) | 1.74 | 0.73 / 0.60 / 0.50 | -1.24 | fails | low, 0.0 | exposed |
+| 2 | phosphazene:SiMe3:L3.5 | 25 | 11.2 | 0.110 (DFT-cal(4)) | 1.70 | 0.73 / 0.60 / 0.50 | -1.20 | fails | low, 0.0 | interp |
+| 3 | carbosilane:nPe:L4 | 29 | 11.6 | 0.113 (DFT-cal(4)) | 1.70 | 0.74 / 0.60 / 0.50 | -1.20 | fails | low, 0.0 | exposed |
 
 ### C2H6 94K (delta 19.1)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
