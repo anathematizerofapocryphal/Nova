@@ -14,6 +14,9 @@ for f in sorted(glob.glob(os.path.join(HERE, "exchange", "*.json"))):
     j = json.load(open(f)); n = j["name"]; add = n.split("_x_")[1].split("@")[0]; nuc = n.split("_x_")[0]
     cond = n.split("@")[1] if "@" in n else TC.get(round(j["T"], 1))
     g, src = (j["dG_act_1M"], "TS") if "dG_act_1M" in j else (j.get("dG_act_est_1M"), "scan est") if "dG_act_est_1M" in j else (None, "dissociative")
+    pe = [r["dE_svp"] for r in j.get("profile", []) if "dE_svp" in r]
+    if src == "dissociative" and pe and max(pe) < 0:     # whole path below L + A-L: stable 5-coordinate adduct, no barrier
+        g, src = 0.0, "barrierless"
     if (nuc, add, cond) not in best or src == "TS":
         best[(nuc, add, cond)] = (g, src, j.get("mechanism", ""))
 out = ["free base L, link   solvent      dG_diss  dG_ex(src)          tau_diss      tau@1mM       tau@1M    [years]"]

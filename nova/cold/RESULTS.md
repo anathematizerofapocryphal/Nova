@@ -71,15 +71,32 @@ The rule: each reader acid must prefer its own letter base over every other lett
 - The single-acid "spread" asked for (one reader, several bases) is large: 40-91 kJ/mol. A spread is not enough for copying, though. A copier needs complementarity, meaning each reader prefers its own letter, so the table above uses the stricter test.
 - With only 2 letters, the error formula's factor 3 becomes 1, which lowers ddG_min by RT ln 3 (0.7 kJ/mol at 77 K). That doesn't change any of these verdicts.
 
-## 4. Exchange barriers (preliminary, first pair)
+## 4. Exchange barriers and link lifetimes with free base (22 Dec; table in cold/summary_lifetimes.txt)
 
-NMe3 + Me3B-NMe3, back-side approach. A GFN2 constrained scan drives the new B-N distance from 3.4 to 1.68 Å, followed by B3LYP-D3/def2-SVP/PCM(N2) single points. Energies are relative to the separated reactants:
+Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan of the new A-L distance, B3LYP-D3/def2-SVP/PCM energies on the scan frames, and GFN2 RRHO free energy at the highest frame. The result is an estimate, not a true TS: a scan maximum overestimates the electronic barrier, and there is no MP2 correction (B3LYP underbinds these links by 0-20 kJ/mol). The full TS optimisation for Me3N/BMe3 is still running.
 
-| new B-N (Å) | 3.40 | 3.10 | 2.90 | 2.79 | 2.49 | 2.08 | 1.78 |
-|---|---|---|---|---|---|---|---|
-| old B-N (Å) | 1.78 | 1.85 | 1.96 | 3.61 | 3.79 | 3.97 | 4.09 |
-| dE (kJ/mol) | -7.2 | 11.1 | 26.4 | 18.7 | 9.6 | -7.3 | -17.3 |
+| free base, link | solvent | dG_diss | dG_exchange (1 M) | mechanism | half-life: no free base / 1 mM / 1 M (yr) |
+|---|---|---|---|---|---|
+| NMe3, Me3N-BMe3 | N2 77 K | 55.8 | 38.6 | interchange: old bond breaks once the new N reaches 2.9 Å | 1e18 / 2e9 / 2e6 |
+| quin, quin-BMe3 | CH4 111 K | 63.1 | 60.3 | interchange at 2.8 Å | 3e9 / 3e9 / 1e8 |
+| PEt3, Et3P-BMe3 | CH4 94 K | 50.7 | 65.8 | interchange, but above dG_diss: dissociation wins | 2e8 at any base level |
+| PMe3, Me3P-BF3 | CH4 94 K | 51.4 | 58.0 | as above | 4e8 at any base level |
+| py, py-BMe3 | CH4 94 K | 47.5 | ~99 | blocked: the ring clashes and the old bond never stretches | 3e6 at any base level |
+| NEt3, Et3N-GaMe3 | CH4 111 K | 57.5 | ~6 | associative, essentially no barrier (5-coordinate Ga) | 7e6 / ~70 ns / ~0.1 ns |
+| SMe2, Me2S-GaMe3 | N2 77 K | 43.5 | none | associative: the whole path lies below L + A-L, a stable 5-coordinate adduct | 4e9 / ~70 ns / ~0.1 ns |
+| SMe2, Me2S-AlMe3 | N2 77 K | 43.0 | none | as above; Al(SMe2)2 is ~15 kJ/mol below the 1:1 complex (SVP, electronic) | 2e9 / ~70 ns / ~0.1 ns |
+| OMe2, Me2O-BF3 | N2 77 K | 41.5 | ~2 | associative, no real barrier | 2e8 / ~70 ns / ~0.1 ns |
 
-- The old bond stretches only slightly (1.78 → 1.96 Å) and then breaks in one step as the new N reaches about 2.85 Å. Both amines are never bound at once, so this is a concerted interchange with dissociative character, not an associative SN2-like path. That fits a four-coordinate boron that has no room for a fifth donor.
-- The electronic hump is about +26 kJ/mol over the separated partners, or +34 over the encounter complex. At B3LYP/SVP the same bond is bound by roughly 50-55 kJ/mol, so exchange beats full dissociation by about 20 kJ/mol here.
-- Caveats: this is a driven scan, so the real saddle lies between frames 5 and 6 and the hump is an upper bound. The scan isn't symmetric either (the end complex is 10 kJ/mol lower than the start), which shows the path isn't fully relaxed. B3LYP underbinds this pair by about 20 kJ/mol, and no MP2 correction is applied to the TS yet. The proper TS optimisation and free energy at 77 K are running now (exchange.py, then the NMe3/AlMe3 and PMe3/BMe3 pairs).
+Half-life = ln2/(k_diss + k_ex[L]), capped at diffusion (1e10 /M/s). The "no free base" column is the pure dissociation half-life from section 2.
+
+What this says:
+- **Boron with amines or phosphines is the only link class whose lifetime doesn't collapse when free base is around.** Four-coordinate boron has no room for a fifth donor, so exchange has to wait for the old bond to stretch. With bulk (quinuclidine, PEt3, pyridine) or a weaker donor, the interchange barrier ends up at or above the dissociation barrier. Then free base doesn't matter at all. Small amines (Me3N-BMe3) still exchange 20 kJ/mol below dissociation, so for them free base matters: the half-life drops from 1e18 yr to 2e9 yr at 1 mM.
+- **Al and Ga links, and BF3 with ethers, swap partners almost instantly if any free base is present.** Bulk on the base (NEt3) does not stop it at Ga. In a cell with these links the free donor concentration would have to be extremely low (below ~1e-15 M for a 1-year half-life at 77 K), so copying fidelity would be set by exchange, not by bond strength. That rules out Al/Ga and BF3·ether as permanent "backbone" links. They could only work as fast, reversible reading contacts.
+- My earlier statement in this section that bulk raises the B interchange barrier by ~14 kJ/mol stands. Scan estimates: NMe3 38.6 at 77 K, quinuclidine 60.3 at 111 K. Part of that gap is the temperature difference in the thermal term.
+- Caveats: SVP scan estimates, about ±10-15 kJ/mol. The scan for py-BMe3 looks badly behaved (high hump with an unstretched old bond), so read it as "blocked", not as 99. The two SMe2 scans were first labelled "dissociative" by the code; they're actually barrierless, and the label has been fixed in exchange_bulky.py and lifetimes.py.
+
+## 4b. AlMe3 dimerisation (Al2Me6, same composite, no MP2 correction)
+
+- Gas dH298 for Al2Me6 → 2 AlMe3 is 76.8 kJ/mol. The experimental value I remember is about 81-85, which I haven't checked. If that's right, B3LYP-D3 is a little low here, as it is for the dative links.
+- dG_dim (1 M standard state): 63.8 at 77 K, 60.2 at 94 K, 57.4 at 111 K, 45.9 at 184 K.
+- Effect on Al links: if the freed AlMe3 dimerises, dissociation A-L → ½ Al2Me6 + L is downhill by an extra ½dG_dim. Every Al link is effectively ~29-32 kJ/mol weaker at 77-111 K and ~23 at 184 K. That's somewhat less than my earlier ~40 guess. It doesn't change the rate of bond breaking, only where the equilibrium lies.

@@ -126,7 +126,9 @@ def run(name):
                    thermal_term=dGth, frame_imag=nim, dG_act_est_1M=km["dE_svp"] + dGth - R * T * math.log(0.0831446 * T),
                    note="scan-frame estimate, not a TS; SVP, no MP2 correction")
     else:
-        res.update(mechanism="no interior maximum: dissociative (barrier ~ dG_diss)")
+        allE = [r["dE_svp"] for r in rows]
+        res.update(mechanism="no interior maximum, whole path below separated L + A-L: associative, 5-coordinate adduct, no barrier"
+                   if max(allE) < 0 else "no interior maximum: dissociative (barrier ~ dG_diss)")
     json.dump(res, open(out, "w"), indent=1)
     return res
 
