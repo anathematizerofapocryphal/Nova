@@ -134,3 +134,11 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   amm_PA1_NH4 STOPPED at step 78, no result: energy still falling (6.5 kJ/mol over the last 27 steps), NH3 already bonded to P (1.80), two xTB imaginary modes, no longer leads back to reactants. So PA1's acid route is UNTESTED. It needs a guess for the first step (NH3 adding to P, helped by NH4+), not the later proton shift. Files in work_tsopt_bad/amm_PA1_NH4_midpoint.
   Now running: PA_SN2 final Hessian, PAchain_SN2 (decides PA), PN1Hplus_shuttle.
 - 11:59Z: amm_PN1_shuttle PRELIMINARY dG_act 243.2 kJ/mol (prelim.py; xTB mode check only). Uncatalysed ammonia attack at P is far too slow to matter (target 103-118). It is one path, so an upper bound: PN1 is not cleared until the acid route (amm_PN1Hplus_shuttle, running) is in. The final Hessian can't change that reading, so it now runs after the BN2 jobs.
+- 12:30Z: CROSS-CHECK. Coordinator's neutral triester gave 94.8, 25 below my PA 119.8 and outside the 20 I had set as the limit. Checked here:
+  (1) 94.8 reproduces (94.8) from its geometry with my code, so no stale-code problem.
+  (2) The gap is all gas-phase electronic energy (144.0 vs 118.9); solvent, D3 and entropy agree within 2.
+  (3) PA's leaving group holds CH3+ tighter by 36.3 (gas) / 27.7 (NH3), so about 20 of the gap is expected chemistry if ~60% shows up in the barrier (my assumption, C-O is partly broken).
+  (4) MY TS WAS NOT IN ITS BEST SHAPE: rotating the leaving group finds one 7.0 lower in DFT (tsconf.py, shape 10). So 119.8 is superseded; about 113 expected. Search restarted from it; the old one is in work_tsopt/amm_PA_SN2/shape0. The one better-in-xTB triester shape tested so far is 5.0 worse in DFT.
+  My 100-120 band was built on rough xTB scans that miss the leaving-group difference; the band was wrong, neither number is.
+  RULE from now: run tsconf.py on every converged SN2 TS before its final Hessian. Any single TS number could be several kJ/mol too high.
+  Also fixed: hard-coded /home/user/nova paths in prelim.py, barrier.py, ionpair*.py, refconf.py and five translation scripts now follow the script's own folder.
