@@ -40,7 +40,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | HMDSO | 0.134 | 0.147 | 0.142 | - |
 | PNMe | 3.129 | 0.080 | 0.086 | - |
 | PBH3 | 0.274 | 0.110 | 0.100 | - |
-| TMP | 0.810 | 0.141 | - | - |
+| TMP | 0.810 | 0.141 | 0.053 | - |
 | PAm | 0.557 | 0.123 | - | - |
 | DME | 0.065 | 0.105 | - | - |
 | acetone | 0.070 | 0.111 | - | - |
@@ -76,6 +76,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | phosphazene:nPe:L4 | 31 | 0 / 0 | 12.8 | 0.49 | low |
 | phosphazene:SiMe3:L2 | 11 | 0 / 49 | 10.9 | 0.23 BURIED | med |
 | phosphazene:TFE:L2 | 16 | 35 / 0 | 21.6 | 0.46 | med |
+| phosphinoborane:SiMe3:L4 | 28 | 0 / 33 | 11.2 | 0.51 | low |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
