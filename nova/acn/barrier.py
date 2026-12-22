@@ -138,7 +138,7 @@ def build(nu, el, kind, shuttle):
         a = Chem.AddHs(Chem.MolFromSmiles(nu)); b = Chem.AddHs(Chem.MolFromSmiles(el)); rmol = Chem.CombineMols(a, b); n0 = a.GetNumAtoms(); Chem.SanitizeMol(rmol)
         X = n0 + b.GetSubstructMatches(Chem.MolFromSmarts(kind[3:]))[0][0]; hy = lambda i: [n.GetIdx() for n in rmol.GetAtomWithIdx(i).GetNeighbors() if n.GetSymbol() == "H"][0]
         hN, hB = hy(0), hy(X); pr = Chem.RWMol(rmol); pr.RemoveBond(0, hN); pr.RemoveBond(X, hB); pr.AddBond(hN, hB, Chem.BondType.SINGLE); pr.AddBond(0, X, Chem.BondType.SINGLE)
-        return rmol, pr.GetMol(), (0, X), [(0, X, 1.62), (hN, hB, 0.76)], [(0, hN), (X, hB)]
+        return rmol, pr.GetMol(), (hN, hB), [(hN, hB, 0.76), (0, X, 1.62)], [(0, hN), (X, hB)]
     parts = [Chem.AddHs(Chem.MolFromSmiles(nu)), Chem.AddHs(Chem.MolFromSmiles(el))]
     if shuttle:
         parts.append(Chem.AddHs(Chem.MolFromSmiles(SHUTTLE[shuttle])))

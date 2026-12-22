@@ -133,7 +133,7 @@ def soft_scan(name, wd, tries=6):
             opt(prev, f"s{k}.inp", f"s{k}")
             prev = f"s{k}.xtbopt.xyz"; errs.append(bad(prev))
             if one: errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{a}" in re.split("[ -]", e))]   # the moving H may brush past a neighbour
-            if kind.startswith("h2:"): errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{form[1][0]}-{syms[b]}{b}" in e)]   # H2 leaves side-on from B
+            if kind.startswith("h2:"): errs[-1] = [e for e in errs[-1] if not (e.startswith("extra") and f"H{a}-B" in e)]   # H2 leaves side-on from B
             if not os.path.exists(os.path.join(wd, prev)): break
             # energy without the restraint penalty: single point
             o = B.xtb(f"{prev} --sp --namespace e{k}", wd)
@@ -379,6 +379,8 @@ def downhill(name, syms, X, H, wd, step=0.25):
         if not os.path.exists(f): out[t] = "xtb failed"; continue
         Y = B.read_xyz(f)[1]; D = np.linalg.norm(Y[:, None] - Y[None], axis=2); n = len(syms)
         now = {(i, j) for i in range(n) for j in range(i + 1, n) if "H" not in (syms[i], syms[j]) and D[i, j] < 1.3 * (RCOV[syms[i]] + RCOV[syms[j]])}
+        if kind.startswith("h2:"):      # H2 has no heavy atom, so the heavy-atom bond list cannot see it leave
+            if D[a, b] < 0.95 and D[brk[0]] > 1.4 and D[brk[1]] > 1.4: out[t] = "product"; out[t + "_H_changes"] = {"H2": "formed"}; continue
         nm = lambda q: [f"{syms[i]}{i}-{syms[j]}{j}" for i, j in sorted(q)]
         out[t] = "reactant" if now == R else "product" if now == P else f"other: +{nm(now - R)} -{nm(R - now)}"
         hc = lambda bonds: {f"{syms[i]}{i}": k for i in range(n) if syms[i] in "NOS" for k in [sum(1 for j in range(n) if syms[j] == "H" and bonds(i, j))]}
