@@ -71,6 +71,9 @@ REACTIONS = {
     # 22 Dec: the leaving N has no lone pair until B-N breaks, so NH3 pushes it off from behind first and the proton moves later
     "amm_BN2_SN2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 0),
     "amm_BN2_SN2base": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "sn2:[BH2-:1]([NH2+])[NH+:2]([CH3])[BH3-]", 1),
+    # acid route to PA1 in two steps: NH4+ protonates the bridging N first (a separate dG), then NH3 attacks P in line with it
+    "amm_PA1H_SN2": ("N", "CP(=O)(OC)[NH2+]C", "sn2:[P:1][NH2+:2]C", 0),
+    "amm_PA1H_SN2base": ("N", "CP(=O)(OC)[NH2+]C", "sn2:[P:1][NH2+:2]C", 1),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 
