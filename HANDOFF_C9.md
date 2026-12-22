@@ -27,6 +27,11 @@ only compares against them and has not re-derived them. The over-extension worry
 
 **Folding (section 9.1):** nothing in this track has tested a held shape. Phosphoramidate N-H...O=P is the one directional contact
 in the lead backbone; its strength in S8 has not been computed.
+A buried core is not ruled out (C0's correction, 22 Dec). With the section 9.1 formula V*(d_group - d_S8)^2 and d_S8 = 25.6 at 400 K,
+a 12-mer owing 72-120 kJ/mol needs, on paper:
+- alkyl groups (delta about 16): 16-26 of 50 cm3/mol, or 8-13 of 100 cm3/mol;
+- fluorocarbon groups (delta about 12.5, assumed): 8-14 of 50, or 4-7 of 100.
+So it takes large or fluorinated groups, more than in ammonia. Rough budget only; nothing dropped from the queue because of it.
 
 ## Resume after a reset (older; for queue5 use the runner command further down)
 1. Clone, `bash setup.sh`, `git checkout ws9-sulfur`.
