@@ -78,7 +78,8 @@ def soft_scan(name, wd, tries=6):
         raise ValueError(f"{name}: 'subst:' moves the proton in the same step, which keeps the attacker off the back of a saturated carbon; use 'sn2:'")
     keep, allowed = bond_sets(rmol, pmol, form, brk)
     nuH = []
-    if sh in (2, 3, 4) and not kind.startswith("sn2:"):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
+    if sh in (2, 3, 4) and not kind.startswith("sn2:") and brk:   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
+        # 22 Dec (C0): "and brk" guards kinds that break nothing, such as "add:", where there is no N-H to strip.
         nuH = [brk[0]]; form = [form[0]] + form[2:]; brk = brk[1:]
     frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
     pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
@@ -86,6 +87,14 @@ def soft_scan(name, wd, tries=6):
     line = [(a, brk[0][1], 4.33, 4.10) if syms0(rmol, b) == "C" else (a, brk[0][1], 4.55, 4.35)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
     if line and sh == 2:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
         o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
+        pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
+    elif kind.startswith("add:") and sh == 2:
+        # 22 Dec (C0): the acid must be held on the P=O for the first step of an acid route. The branch above
+        # finds it by formal charge, but in THESE reactants nothing is charged yet: the oxide only appears in the
+        # product. So locate the O by its double bond to the attacked atom instead.
+        o = next(x.GetIdx() for x in rmol.GetAtomWithIdx(b).GetNeighbors() if x.GetSymbol() == "O"
+                 and rmol.GetBondBetweenAtoms(b, x.GetIdx()).GetBondType() == Chem.BondType.DOUBLE)
+        q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
         pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
     else: pair = []
     syms, X = B.embed(rmol, 3)
