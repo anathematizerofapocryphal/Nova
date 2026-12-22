@@ -62,7 +62,7 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
     leaving group. So it is an upper bound: a low value shows the link is labile, a high one does NOT show it is stable. The same holds for PP3 and the other substitutions.
   - It is also the barrier for MeNH2. The lifetime in liquid NH3 needs attack by NH3 itself (solvent, about 35 M): jobs IM2/PP3 + NH3 are not set up yet.
 - **22 Dec 05:20, NH3-attack jobs (approved by the coordinator to go ahead of IM4/PP4), in preparation, NOT in queue.sh yet.**
-  - tsrun.py has IM2_NH3_shuttle, PP3_NH3_shuttle (one NH3 relay, 25/26 atoms) and *_shuttle2 (two-NH3 relay, 29/30 atoms, same size as the MeNH2 jobs, so affordable).
+  - tsrun.py has IM2_NH3_shuttle, PP3_NH3_shuttle (one NH3 relay, 25/27 atoms) and *_shuttle2 (two-NH3 relay, 29/31 atoms, about the size of the MeNH2 jobs (28/30), so affordable).
   - Root cause of the scrambled guesses: barrier.embed keeps fragments apart only from fragment 0, so relay and electrophile can overlap.
   - tsopt/tsguess.py replaces soft_scan for these: clash-free placement of both ends, xTB path finder, geomeTRIC TS search in xTB (ALPB acetonitrile),
     accepted only with one imaginary mode that relaxes to the right reactant AND product. Results: work_guess/*/res.json, `python guessreport.py`.
