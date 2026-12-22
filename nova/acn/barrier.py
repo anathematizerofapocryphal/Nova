@@ -54,8 +54,6 @@ REACTIONS = {
     "amm_SA1_shuttle": ("N", "CNS(=O)(=O)NC", "subst:[S:1][N:2]C", 1),
     "amm_BN2_NH4": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "subst:[BH2-:1][NH+:2]([CH3])[BH3-]", 2),
     "amm_PA1_NH4": ("N", "CP(=O)(OC)NC", "subst:[P:1][N:2]C", 2),
-    # 22 Dec (C0), at C6's request: FIRST step of PA1's acid route. C6's guess started after this step.
-    "amm_PA1_NH4_step1": ("N", "CP(=O)(OC)NC", "add:[P:1](=[O:2])", 2),
     "amm_PN1_NH4": ("N", "CP(C)(C)=NP(C)(C)=NC", "subst:[P:1](=NC)[N:2]=P", 2),
     "amm_SA1_NH4": ("N", "CNS(=O)(=O)NC", "subst:[S:1][N:2]C", 2),
     # 22 Dec: NH3 attacks the O-alkyl CARBON from behind (ion-pair product, no proton moved); a chain splitting with no NH3
@@ -131,16 +129,6 @@ def build(nu, el, kind, shuttle):
            and all(b.GetBondType() == Chem.BondType.SINGLE for b in a.GetBonds())][0]
     nuH = [n.GetIdx() for n in rmol.GetAtomWithIdx(nuN).GetNeighbors() if n.GetSymbol() == "H"][0]
     pr = Chem.RWMol(rmol)
-    if kind.startswith("add:"):     # 22 Dec (C0): Nu + X=O -> (+)Nu-X-O(-). ADDITION: nothing breaks, so no brk pairs.
-        # For the FIRST step of an acid-catalysed route at P: NH3 adds to a 5-coordinate P while NH4+ H-bonds the P=O.
-        # SMARTS maps :1 = the centre attacked (P), :2 = its oxide O, which takes the negative charge.
-        patt = Chem.MolFromSmarts(kind[4:]); mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
-        m = [m for m in rmol.GetSubstructMatches(patt) if n0 <= m[0] < n0 + n1][0]
-        eC, oO = m[mp[1]], m[mp[2]]
-        pr.AddBond(nuN, eC, Chem.BondType.SINGLE)
-        pr.GetBondBetweenAtoms(eC, oO).SetBondType(Chem.BondType.SINGLE)
-        pr.GetAtomWithIdx(oO).SetFormalCharge(-1); pr.GetAtomWithIdx(nuN).SetFormalCharge(1)
-        return rmol, pr.GetMol(), (nuN, eC), [(nuN, eC, 1.78)], []
     if kind.startswith("sn2:"):      # Nu + C-L -> Nu(+)-C + L(-), backside; the proton moves later, not in this step
         patt = Chem.MolFromSmarts(kind[4:]); mp = {a.GetAtomMapNum(): a.GetIdx() for a in patt.GetAtoms() if a.GetAtomMapNum()}
         m = [m for m in rmol.GetSubstructMatches(patt) if n0 <= m[0] < n0 + n1][0]; eC, L = m[mp[1]], m[mp[2]]
