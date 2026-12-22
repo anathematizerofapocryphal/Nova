@@ -1,11 +1,11 @@
 # WS3 handoff (container 3, branch ws3-readout)
-**State at 22 Dec 23:00 UTC. This section is current; the dated ones below are history.**
+**State at 22 Dec 22:50 UTC. This section is current; the dated ones below are history.**
 
 **Job:** the metal readout in NH3 at 240 K. Readout in other solvents (readout2.py) went to container 10 (ws10-readout-b).
 
 **Done:** all NH3 letters for the metals in readout_all.py except C:Fe:imidazole, all 42 carrier-letter jobs, and the DFT re-optimisation of Cu(II)-HS-. Numbers are in RESULTS.md and analysis.txt.
 
-**Warning, 22 Dec 23:00 UTC: Fe(II) exchange energies are provisional, by several kJ/mol.**
+**Warning, 22 Dec 22:50 UTC: Fe(II) exchange energies are provisional, by several kJ/mol.**
 - Cause: high-spin Fe(II) has near-degenerate d states, and separately started SCFs can land in different ones. For the DFT-optimised Fe(II)(NH3)6, the M06-2X TZVP energy was 3.1 kJ/mol too high and the PCM energy 3.2 kJ/mol too high, while the gas SVP energy was in the lower state. Together the reference came out about 6 kJ/mol too high, which makes every letter measured against it look too strongly bound by that much.
 - That figure applies to the cu2fix reference only. The older rows in inorganic/readout use other geometries and were never checked, so their error is unknown.
 - Fix: cu2fix.py and readout.py now carry one d state through all three SCFs for Fe and Co. C:Fe:NH3 was restarted with this. swap_slot2.sh restarts slot 2 the same way once the restrained C:Fe:HS- geometry is saved.
