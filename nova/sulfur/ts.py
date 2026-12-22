@@ -2,8 +2,8 @@
 Stages (idempotent; files in ts/<rxn>/):
   scan    GFN2/ALPB(CS2) relaxed scan of the driving distance (xtb $scan)           -> scan.json, scan_frames.xyz
   dftscan B3LYP-D3BJ/def2-SVP + PCM(eps 3.5, liquid S) single points on every frame   -> dftscan.json (DFT path maximum)
-  tsopt   SVP+PCM TS search with geomeTRIC from the DFT path maximum; GFN2 Hessian as the start, 6-step rounds,
-          geometry saved every step (ts_cur.xyz)                                      -> ts_svp.xyz
+  tsopt   SVP+PCM TS search with geomeTRIC from the DFT path maximum; GFN2 Hessian as the start, 25-step rounds,
+          stops if the driving distance slides > 0.45 A off the guess, geometry saved every step (ts_cur.xyz)                                      -> ts_svp.xyz
   sp      def2-TZVP+PCM on the TS (or the path max if tsopt failed) and on SVP-optimised separated reactants;
           G_RRHO from GFN2 (TS imag mode dropped); 1 M standard state               -> result.json
   table   ts/RESULTS.md
@@ -134,13 +134,49 @@ def energy(sy, X, chg, uhf, basis, log=None):
 def dftscan(name):
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
     R = json.load(open(out)) if os.path.exists(out) else dict(E=[])
-    if R.get("done"): return
+    if R.get("done"): envelope(name); return
     F = frames(os.path.join(wd, "scan_frames.xyz"))
     for k in range(len(R["E"]), len(F)):          # checkpoint after every frame
         R["E"].append(energy(F[k][1], F[k][2], I["chrg"], I["uhf"], "def2-svp")); jdump(R, out)
     E = np.array(R["E"]); k = int(np.argmax(E)); R.update(dE_kJ=list((E - E[0]) * HART), imax=k, done=True,
         flag="no_barrier" if k == 0 else ("max_at_end" if k == len(E) - 1 else "ok"))
-    wxyz(os.path.join(wd, "guess.xyz"), F[k][1], F[k][2], f"{name} DFT path max frame {k}"); jdump(R, out)
+    wxyz(os.path.join(wd, "guess.xyz"), F[k][1], F[k][2], f"{name} DFT path max frame {k}"); jdump(R, out); envelope(name)
+
+def envelope(name):
+    """Extra GFN2 scans back outward from the product end and from the frame after every sudden drop (> 20 kJ/mol), DFT on
+    their frames that beat the forward scan, then the lowest branch at each r. A one-way scan can hold a strained conformer
+    until it snaps (B7: 75 kJ/mol drop when S8 flips); its maximum is then no saddle guess."""
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
+    R = json.load(open(out))
+    if R.get("env"): return R
+    F = frames(os.path.join(wd, "scan_frames.xyz")); n = len(F); d0, d1 = I["drive"][2], I["drive"][3]
+    st = sorted({n - 1} | {k + 1 for k in range(n - 2) if (F[k + 1][0] - F[k][0]) * HART < -20})
+    st = [k for k in st if k > 0]; best = {k: ("f", F[k]) for k in range(n)}
+    for k0 in st:
+        bd = os.path.join(wd, f"back{k0}"); bf = os.path.join(bd, "frames.xyz"); os.makedirs(bd, exist_ok=True)
+        if not os.path.exists(bf):
+            r0 = d0 + (d1 - d0) * k0 / (n - 1); wxyz(os.path.join(bd, "start.xyz"), F[k0][1], F[k0][2], name)
+            open(os.path.join(bd, "scan.inp"), "w").write(
+                f"$constrain\n force constant=1.0\n distance: {I['i1'] + 1}, {I['i2'] + 1}, {r0:.4f}\n$scan\n 1: {r0:.4f},{d0},{k0 + 1}\n$end\n")
+            sh(f"{XTB} start.xyz --gfn 2 --alpb cs2 --opt --input scan.inp --chrg {I['chrg']} --uhf {I['uhf']} > scan.out 2>&1", bd)
+            if len(frames(os.path.join(bd, "xtbscan.log"))) < k0 + 1: raise RuntimeError(f"back scan from {k0} incomplete")
+            os.replace(os.path.join(bd, "xtbscan.log"), bf)
+        for k, f in enumerate(frames(bf)[::-1]):          # reversed: same driving distance as F[k]
+            if (f[0] - best[k][1][0]) * HART < -2: best[k] = (f"b{k0}", f)
+    EB = R.setdefault("E_back", {}); E = []; br = []
+    for k in range(n):
+        b, f = best[k]; e = R["E"][k]
+        if b != "f":
+            if str(k) not in EB: EB[str(k)] = energy(f[1], f[2], I["chrg"], I["uhf"], "def2-svp"); jdump(R, out)
+            if EB[str(k)] < e: e = EB[str(k)]
+            else: b, f = "f", F[k]
+        E.append(e); br.append(b); best[k] = (b, f)
+    E = np.array(E); k = int(np.argmax(E))
+    R.update(env=list((E - E[0]) * HART), branch=br, imax=k, env_max=float((E[k] - E[:k + 1].min()) * HART),
+             flag="no_barrier" if k == 0 else ("max_at_end" if k == n - 1 else "ok"))
+    wxyz(os.path.join(wd, "guess.xyz"), best[k][1][1], best[k][1][2], f"{name} envelope max frame {k} {br[k]}"); jdump(R, out); return R
+
+class Drift(Exception): pass
 
 def xtb_hess(sy, X, chg, uhf, T, wd, tag, opt=False):
     d = os.path.join(wd, f"x_{tag}_{T}"); os.makedirs(d, exist_ok=True); wxyz(os.path.join(d, "in.xyz"), sy, X)
@@ -154,23 +190,26 @@ def tsopt(name):
     from pyscf.geomopt import geometric_solver
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); os.chdir(wd)
     if os.path.exists("ts_svp.xyz") or os.path.exists("tsopt_skip.json"): return
-    R = json.load(open("dftscan.json"))
+    R = envelope(name)
     if R["flag"] != "ok":
         jdump(dict(reason=R["flag"]), "tsopt_skip.json"); return
+    i1, i2 = I["i1"], I["i2"]; dist = lambda X: float(np.linalg.norm(X[i1] - X[i2])); r0 = dist(rxyz("guess.xyz")[1])
     cur = "ts_cur.xyz" if os.path.exists("ts_cur.xyz") else "guess.xyz"
-    for rnd in range(10):
+    for rnd in range(3):       # 25-step rounds: the BFGS Hessian needs room to improve on GFN2
         sy, X = rxyz(cur); d, _ = xtb_hess(sy, X, I["chrg"], I["uhf"], 400, wd, "tsh")
         h = np.array([float(v) for v in open(os.path.join(d, "hessian")).read().split()[1:]]); n3 = 3 * len(sy)
-        H = h.reshape(n3, n3); np.savetxt("hess_au.txt", H)
         mf = mkmf(sy, X, I["chrg"], I["uhf"], "def2-svp")
         def cb(env):
-            try: wxyz("ts_cur.xyz", sy, env["mol"].atom_coords(unit="Angstrom"), "ts in progress")
-            except Exception: pass
-        conv, m2 = geometric_solver.kernel(mf, transition=True, hess_data=H.tolist(), maxsteps=6, callback=cb, prefix="geo")
+            Y = env["mol"].atom_coords(unit="Angstrom")
+            if abs(dist(Y) - r0) > 0.45: raise Drift(f"driving distance {r0:.2f} -> {dist(Y):.2f} A")
+            wxyz("ts_cur.xyz", sy, Y, "ts in progress")
+        try: conv, m2 = geometric_solver.kernel(mf, transition=True, hess_data=h.reshape(n3, n3).tolist(), maxsteps=25, callback=cb, prefix="geo")
+        except Drift as e:     # slid off the saddle: keep the path maximum instead
+            jdump(dict(reason=f"slid off the saddle: {e}"), "tsopt_skip.json"); return
         X = m2.atom_coords(unit="Angstrom"); wxyz("ts_cur.xyz", sy, X, f"round {rnd}"); cur = "ts_cur.xyz"
         if conv:
             wxyz("ts_svp.xyz", sy, X, name); return
-    raise RuntimeError("TS search not converged after 60 steps")
+    jdump(dict(reason="not converged after 75 steps"), "tsopt_skip.json")
 
 def fragref(f):
     fd = os.path.join(TSD, "frag", safe(f["smi"])); os.makedirs(fd, exist_ok=True); out = os.path.join(fd, "res.json")
@@ -188,15 +227,15 @@ def fragref(f):
 
 def sp(name):
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json")))
-    kind = "ts_svp" if os.path.exists(os.path.join(wd, "ts_svp.xyz")) else "path_max"
+    D = envelope(name); kind = "ts_svp" if os.path.exists(os.path.join(wd, "ts_svp.xyz")) else "path_max"
     sy, X = rxyz(os.path.join(wd, "ts_svp.xyz" if kind == "ts_svp" else "guess.xyz"))
     c = os.path.join(wd, f"sp_{kind}.json")
     if not os.path.exists(c):
         jdump(dict(E_tz=energy(sy, X, I["chrg"], I["uhf"], "def2-tzvp", log=os.path.join(wd, "sp_tz.log"))), c)
     Ets = json.load(open(c))["E_tz"]; G = {T: xtb_hess(sy, X, I["chrg"], I["uhf"], T, wd, "ts")[1] for T in (400, 500)}
     FR = [fragref(f) for f in I["frags"]]; nf = len(FR); dE = (Ets - sum(f["E_tz"] for f in FR)) * HART
-    res = dict(name=name, ts_kind=kind, flag=json.load(open(os.path.join(wd, "dftscan.json")))["flag"], dE_tz_kJ=dE,
-               dE_svp_path_kJ=max(json.load(open(os.path.join(wd, "dftscan.json")))["dE_kJ"]),
+    res = dict(name=name, ts_kind=kind, flag=D["flag"], dE_tz_kJ=dE,
+               dE_svp_path_kJ=D["env_max"],
                dE_gfn2_path_kJ=max(json.load(open(os.path.join(wd, "scan.json")))["dE_kJ"]))
     for T in (400, 500):
         res[f"dG{T}_kJ"] = dE + (G[T] - sum(f[f"G{T}"] for f in FR)) * HART + (1 - nf) * RG * T * np.log(0.0820574 * T)
@@ -213,7 +252,7 @@ def table():
             L.append(f"| {n} | {r['ts_kind']} | {r['flag']} | {r['dE_tz_kJ']:.1f} | {r['dG400_kJ']:.1f} | {r['dG500_kJ']:.1f} | "
                      f"{r['dE_svp_path_kJ']:.1f} | {r['dE_gfn2_path_kJ']:.1f} |")
         else: L.append(f"| {n} | not done | | | | | | |")
-    L += ["", "path_max = TZ energy at the DFT maximum along the GFN2 scan (upper-bound-like estimate, TS search failed or skipped).",
+    L += ["", "path_max = TZ energy at the DFT maximum of the lower envelope of the forward and backward GFN2 scans (upper-bound-like estimate, TS search failed or skipped).",
           "max_at_end: energy still rising at the end of the scan (the product is uphill; dE# is a lower bound).",
           "Pseudo-first-order in neat S8 (~7 M): subtract RT ln 7 (6.5 kJ/mol at 400 K) for the S8 reactions."]
     open(os.path.join(TSD, "RESULTS.md"), "w").write("\n".join(L) + "\n")

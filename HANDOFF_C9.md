@@ -1,6 +1,34 @@
 # Container 9 handoff: sulfur / S8 track (branch ws9-sulfur)
 
-## Resume after a reset
+## START HERE (22 Dec 2026, 15:00 UTC; for the new coordinator)
+**State:** nova/sulfur/runner.py works through queue5 on its own (log: runner.log; pushes every 30 min). A keep-awake subagent
+with watchdog.py restarts it if it dies. No open question for the coordinator.
+
+**Solid so far** (B3LYP-D3BJ/TZVP//GFN2, tables in nova/sulfur/SUMMARY.md)
+- P(III) letters and B-H are sulfurised downhill (-70 to -114 kJ/mol at 400 K). Polysulfide links are too weak
+  (MeSS-SSMe homolysis 81 against the 202 floor).
+- Phosphoramidate is the lead: P-N insertion +68, N-H attack +101 (both uphill), chi 0.30 with S8 letters.
+- Phosphazene fails on chi (2.56) and is downhill to P=S (-34).
+
+**Not decided:** kinetics. No barrier in S8 is final yet.
+- Do not quote the first B6/B7 numbers (dG# 162 and 152 at 400 K, now in ts/old_fwd/). The B7 "maximum" was a jump between
+  two S8 orientations in the one-way scan, not a saddle; its TS search slid back to the reactants (N-S 2.51 -> 3.25 A).
+- ts.py now adds outward scans after each jump, uses the lower envelope, and stops a TS search that slides off.
+  B6 and B7 are queued again. TS results will be in ts/RESULTS.md at the end, and in ts/<rxn>/result.json as they finish.
+- B6, B3, B4, B8 and B9 may be flagged max_at_end: still uphill where the scan stops, so not a located barrier.
+- The 400 K reactive MD screen has all 9 solutes (5 ps each, res_md/); the last one has not been read yet.
+
+**Copy-cycle windows for S8** (400 K: 129.0 / 201.7; 500 K: 162.2 / 253.1): nothing here tightens or contradicts them. This track
+only compares against them and has not re-derived them. The over-extension worry applies to the solvation side:
+- the S8 delta self-check reads 29.5 against 25.6 MPa^0.5, so chi rankings are usable but chi 0.30 against the 0.5 limit is not a
+  safe margin (it becomes 1.31 with l12 = 0.02, which fails);
+- barriers use a continuum with eps 3.5 and the reaction energies use ALPB(CS2); neither is a real S8 melt;
+- the ionic amine clusters were poorly sampled (the 3-amine one lost its N-S bond).
+
+**Folding (section 9.1):** nothing in this track has tested a held shape. Phosphoramidate N-H...O=P is the one directional contact
+in the lead backbone; its strength in S8 has not been computed.
+
+## Resume after a reset (older; for queue5 use the runner command further down)
 1. Clone, `bash setup.sh`, `git checkout ws9-sulfur`.
 2. `cd nova/sulfur && nohup bash queue.sh >> queue.log 2>&1 & nohup bash pusher.sh >/dev/null 2>&1 &`
    Every step skips finished work: sref skips species whose calc_*K/<name>/xtb.out has a free energy, coh skips
@@ -67,3 +95,4 @@
     and exits 1 when run with the `run` argument after a failure.
 - 16 Dec 10:34: the container rebooted at ~23:50 on 15 Dec and the runner died (about 10.5 h idle). Restarted it; md_screen_rest (thiazyl_phos, the last 400 K screen job) now leads the queue. The keep-awake loop now runs nova/sulfur/watchdog.py, which restarts runner.py if it is not running and returns early on ~/WAKE.
 - 22 Dec 03:37: found the container freshly rebooted. The runner had died around 16 Dec 11:00, after the keep-awake subagent hit the weekly limit. Restarted the runner (md_screen_rest resumes at 1/5 ps) and resumed the keep-awake subagent.
+- 22 Dec 15:00: ts.py fixed (envelope scans, drift stop, 25-step rounds instead of 6); B6/B7 dftscan, tsopt and sp markers cleared so the runner redoes them.
