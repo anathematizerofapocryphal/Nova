@@ -9,7 +9,7 @@ while true; do
   find nova/switch2/chk nova/switch2/proton -type f \( -name '*.chk' -o -name '*.part.json' -o -name 'res.json' -o -name 's0.xyz' -o -name 'o.xtbopt.log' -o -name '*.prep.json' \) -size -50M -print0 2>/dev/null | xargs -0 -r git add -f
   git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "WS4: results + checkpoints $(date -u +%H:%M)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vsox2cwV3eEQEiUjGXT" >/dev/null 2>&1 && \
   for i in 1 2 3 4; do git -c push.negotiate=true push -q origin ws4-switch >/dev/null 2>&1 && break || sleep $((i*10)); done
   # hide checkpoint churn between pushes (they change every SCF iteration)
