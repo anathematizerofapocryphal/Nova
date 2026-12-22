@@ -15,7 +15,9 @@ RX = [("BN2 -> MeNH=BH2 + MeNH2BH3", [BN], ["CNB", "C[NH2+][BH3-]"]),
       ("PA1 -> CH2=P(O)OMe + MeNH2 (cuts P-N)", [PA], ["C=P(=O)OC", "CN"]),
       ("PA1 methyl shift O to N (cuts P-O-C)", [PA], ["CP(=O)(O)N(C)C"]),
       ("PN1 -> Me3P=NMe + Me2PN monomer", [PN], ["CP(C)(C)=NC", "CP(C)#N"]),
-      ("PN1 -> Me3P=NMe + 1/3 cyclic trimer", [PN], ["CP(C)(C)=NC", "R3"])]
+      ("PN1 -> Me3P=NMe + 1/3 cyclic trimer", [PN], ["CP(C)(C)=NC", "R3"]),
+      # longer chain, so the unit removed is not next to both end caps; per ring multiply by 3
+      ("PN1 3-P chain -> 2-P chain + 1/3 cyclic trimer", ["CP(C)(C)=NP(C)(C)=NP(C)(C)=NC"], [PN, "R3"])]
 RING = "CP1(C)=NP(C)(C)=NP(C)(C)=N1"
 SS = 8.314462618e-3 * 240 * math.log(0.0831446 * 240)
 def G(s):
