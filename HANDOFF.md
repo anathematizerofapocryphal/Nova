@@ -179,3 +179,6 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   SA1H+ + NH3: clean xTB saddle (S-N 3.0, one mode, both guesses give the same one). Same rough composite running (an/top_sa1.log).
   Drift checks 15:46Z: amm_BN2_SN2 (15 steps, flat), split_BN2 (11 steps, flat), amm_PAchain_SN2 (20 steps, flat) all on path and near convergence; amm_PN1Hplus_shuttle on path, still falling slowly.
   autopre.sh replaces convwatch.sh: at convergence it runs prelim.py by itself, then wakes me.
+- 15:56Z: split_BN2 CONVERGED, PRELIMINARY dG_act 183.3 kJ/mol (prelim.py; one xTB mode, joins reactant to product). One proton moves N to N as the B-N bond opens, no NH3. Far above 103-118, so BN2 does not come apart by this route. One route, short model (its ends are MeNH2 and BH3, not chain). The final DFT Hessian is running.
+  amm_BN2_SN2 CONVERGED (B-N 2.09 in, 2.25 out); prelim.py running.
+- SA1 acid route, rough: +101.9 above NH3 + SA1 + NH4+ at the xTB saddle (93.3 + 8.6; S-N 3.0). That saddle is only the approach, so it is NOT the top of the route until the later part is checked: DFT energies along the path running (an/profile_sa1.log). Do not quote 102 as SA1's barrier.
