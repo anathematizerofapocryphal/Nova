@@ -61,3 +61,7 @@ excluded); the gaps in question are 10-20 kJ/mol. Every earlier G from fold8 and
 was checked for imaginary modes, and one local8 "minimum" had three (-1440, -707, -59 cm-1). Aminoborane was NOT scored.
 One last diagnostic (gdiag8: tight re-optimisation, imaginary-mode check, GFN2 energies, mRRHO with a 100 cm-1 cutoff)
 decides whether this route is fixable; see HANDOFF_C8.md on ws8-fold-b.
+- 22 Dec (container 8), gdiag8 outcome: with tight re-optimisation (no imaginary modes), GFN2 single points and mRRHO
+  (50 and 100 cm-1), the spread within 4 built mPE helices stays ~50 kJ/mol in every measure, larger than the helix-vs-MTD
+  gaps (-18 to -55 kJ/mol). Built-fold scoring is not fixable this way. The folding question needs a different method
+  (see HANDOFF_C8.md: population-based enhanced-sampling MD with a validated potential).

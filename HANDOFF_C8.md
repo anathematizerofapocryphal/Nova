@@ -202,3 +202,23 @@ principle" for the backbone, not a prediction for a nova solvent.
   (B3LYP-D3BJ/def2-SVP) NOT run: 302 atoms is hours per structure on 4 cores.
 - Afterwards: if the helix spread drops to a few kJ/mol, write the recipe here for a post-reset restart. If not, say
   the folding question needs a different method. Either way: don't score aminoborane and don't restart the screen.
+
+## gdiag8 result (finished 16 Dec 10:52 UTC; written up 22 Dec after the weekly reset): built-fold scoring is NOT fixable this way
+- All 8 structures (4 local8 helices, 4 lowest ck8 MTD minima) passed --opt vtight with 0 imaginary modes (the fold8b helix
+  lost its 3 imaginary modes after the tight re-opt). gdiag8.json.
+- Gap = lowest helix - lowest MTD minimum (kJ/mol), with the spread within the 4 helices as the error bar:
+  E_FF -54.6 (47.7) | E_GFN2 -41.9 (51.8) | E_FF+G50 -31.0 (50.7) | E_FF+G100 -28.9 (50.5) | E_GFN2+G50 -21.4 (50.5) | E_GFN2+G100 -18.1 (48.2)
+- Reading: a helix beats every MTD minimum in all six measures, so "the model favours the mPE helix" is robust. But the
+  spread within the helix set stays ~50 kJ/mol with every energy and every mRRHO cutoff, larger than the gaps.
+  The 100 cm-1 cutoff shifts all 8 structures by ~23-27 kJ/mol (nearly uniform) and fixes nothing. GFN-FF and GFN2
+  disagree on which helix is best (fold8b: lowest in GFN-FF, +48 in GFN2), and one GFN-FF MTD minimum is +184 kJ/mol in
+  GFN2. So the scatter is method error as well as sampling error.
+- Verdict: G(built fold) - G(MTD minima) with GFN-FF geometries, GFN-FF or GFN2 energies and (m)RRHO can't resolve
+  sequence-level folding free energies here. The folding question needs a different method.
+- What I'd use (suggestion, not tested): estimate folding free energy from state populations in enhanced-sampling MD,
+  not from minima plus RRHO. Replica-exchange (or REST2) MD in explicit solvent at the temperature of interest, with a
+  force field validated first on the mPE control (helix population in acetonitrile vs experiment). The nova backbones
+  (B-N, S=N-P) have no standard classical parameters, so they'd need fitted parameters or a validated
+  machine-learned potential, plus DFT single points on sampled clusters to check the energies. That's a new project, not
+  a patch, and needs a decision before any compute.
+- As instructed: aminoborane NOT scored, screen NOT restarted. Nothing is running.
