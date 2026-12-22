@@ -234,3 +234,7 @@ principle" for the backbone, not a prediction for a nova solvent.
   near its cutoff, so if it says "melts" while d6 stays < 7.5 A, call it MIXED, not melted.
 - 22 Dec 04:10: after step 1, go straight to the acetonitrile-vs-chloroform gate (PLAN_METHOD.md revision 2, rules fixed there).
   Then send the coordinator step 1 + gate result in 5 lines or fewer. No nova sequences before the gate passes.
+- 22 Dec 06:05, INTERIM (step 1 about half done): the helices are melting. d6 per 25 ps rises from ~7-9 A to 9-17 A by 225-250 ps in all 3
+  surviving runs, contacts mostly down to 0-3 of 6. helix8_s5 re-formed to 5 of 6 at 75-100 ps, then opened again. helix8_s8 ended at 43 ps (bond check).
+  solv8.py (same frames in ALPB chloroform; resumable): first pass, 161 frames, ddG between -0.6 and +7.8 kJ/mol depending on
+  the estimator, runs disagree in sign -> no verdict. To rerun denser when step 1 ends: `python solv8.py SCRATCH 4`.
