@@ -1153,7 +1153,7 @@ C6 asked for a starting guess for the FIRST step of PA1's acid route - NH3 addin
 **C6 recomputed 94.8 from the coordinator's structure on its own container and got 94.8.** So the cross-check "disagreement" was not in the coordinator's run. C6's verdict: **its band was wrong and its own 119.8 is too high.**
 
 - **About 20 of the 25 gap is real chemistry that C6's rough scans missed.** PA's leaving group holds its CH3 about 36 kJ/mol more tightly in the gas phase, and roughly 60 per cent of a bond-energy difference shows up in a barrier, so a gap of that size was expected rather than anomalous.
-- **The remaining ~7 is C6's own TS not being in its best shape.** Rotating the leaving group finds a conformer 7.0 kJ/mol lower at DFT. ❗ **amm_PA_SN2 = 119.8 is SUPERSEDED; expect about 113**, and C6 has restarted from the better shape.
+- **The remaining ~7 is C6's own TS not being in its best shape.** Rotating the leaving group finds a conformer 7.0 kJ/mol lower at DFT. ❗ **amm_PA_SN2 = 119.8 is SUPERSEDED. The rerun from the better shape gives 113.2 kJ/mol** (C6, 22 Dec, preliminary - no DFT Hessian yet), which matches the ~113 predicted above.
 - ❗ **Consequence: PA's carbon-attack "pass" becomes borderline, not a pass.** 113 sits INSIDE the 103-118 decay target rather than above it, so the first non-failing carbon-attack result no longer clears the window. Section 8.8's reading must be read with this correction.
 
 ⚠️ **The coordinator's three numbers are UPPER BOUNDS pending a conformer check.** A better TS conformer can only lower a barrier. For the neutral, the one alternative shape finished so far is 5.0 kJ/mol WORSE at DFT and others are running, so "below target" holds there. ❗ **C6's correction, and it is the important one: "pairing cancels nothing" rests on ONE counterion position.** C6 has extended tsconf.py to move the NH4+ as well: **of 46 arrangements the best is only 1.5 kJ/mol lower in xTB, so the finding looks solid**, and DFT on the best four, plus the anion, is running on C6's container. The coordinator's own tsconf run was stopped as redundant. **Until that DFT returns, +45.4 stays provisional**, since it survives only if the charged cases have no more room to improve than the neutral.
@@ -1281,3 +1281,50 @@ Nine older network files carry a dG_act that nobody has checked for the right mo
 | IEF-PCM | solvation | fair for neutrals, poor for ions (NH4+ ~55 kJ/mol under-solvated) |
 | ALPB | xtb solvent | stand-ins only (298 K parameters) |
 | SMD (B3LYP/SVP) | letters at cryo T | 2-4 kJ/mol error at 298 K, unknown at 77-111 K and in S8 |
+
+
+---
+
+## 8.10 DFT shape checks on the three anion runs, and the first BN2 barriers (22 Dec)
+
+**C6's DFT conformer checks on the coordinator's three structures are done**, and none of them moves the result:
+anion 0.5 kJ/mol lower, NH4+ pair nothing lower, neutral triester 1.4 lower. So the three numbers become
+about **93 (neutral) / 140 (anion) / 137 (from the ion pair)**. The charge is worth **about +46 kJ/mol** and ion
+pairing gives back only **about 3**, which is below C6's declared 5 kJ/mol no-difference threshold. C6 has
+cleared all three structures to go to the final Hessian, which it is running.
+
+⚠️ Still preliminary: no DFT Hessian on any of the three, and each remains an upper bound on its own path.
+
+### BN2: three barriers started, none finished
+
+BN2 had **no barrier of any kind**. C0 is running the three searches on C6's unmodified code
+(barrier.py, ts_opt.py, prelim.py from ws6-barriers c8c6b524); C6 keeps the final Hessians.
+
+| run | what it tests | why it matters |
+|---|---|---|
+| amm_BN2_shuttle | NH3 attacks B with an NH3 proton relay | direct ammonolysis |
+| amm_BN2_NH4 | NH3 attacks B, NH4+ protonates the leaving N | acid-assisted ammonolysis |
+| split_BN2 | the link splits with no NH3 at all | **the two ammonolysis runs cannot close BN2 without this one** |
+
+❗ **Only a failure is informative here.** A low barrier fails BN2; a high one proves nothing, because any one
+search bounds the barrier from above on that path alone. Do not write any BN2 number up as the link surviving.
+
+**Guess quality, checked explicitly** (guess -> current DFT iterate, B-N in A), because an earlier
+BN2_shuttle run was invalid with NH3 3.9 A from B:
+
+- **amm_BN2_shuttle** attacking N 2.25 -> 2.02, leaving N 2.08 -> 2.58. The proton relay is real: the
+  attacking N has given one away, the relay NH3 is taking it, the leaving N is taking one.
+- **amm_BN2_NH4** attacking N 2.39 -> 2.20, leaving N 1.98 -> 2.47. The NH4+ is mid-transfer to the
+  leaving nitrogen, which is the intended mechanism and is placed correctly.
+- **split_BN2** B-N 1.63 -> 1.39 on one side while the cross-ring B-N goes 2.33 -> 2.99. The ring opens to
+  two monomers and 1.39 A is about a B=N bond, so the products look like two aminoboranes, as they should.
+
+**Two caveats, recorded rather than buried:**
+1. **All three start with four imaginary modes in the xTB Hessian**, not only split_BN2 (shuttle
+   -1574/-927/-641/-280, NH4 -1167/-658/-119/-85, split -1377/-224/-187/-56). For the two shuttle runs there
+   is a benign reading - each proton in the relay is its own coordinate near the saddle - but that is a
+   guess, not a finding. The final DFT Hessian decides, and ts_opt.py labels a wrong count NOT_A_BARRIER.
+2. **amm_BN2_shuttle's restrained scan climbs 541.7 kJ/mol from its first point** (NH4 207.7, split 243.3).
+   542 is the range the coordinator's known-broken bent-attack geometry produced on 22 Dec. The geometry
+   above looks right, so the restraint handling several coordinates at once is the likely cause, but the
+   number is logged so nobody rediscovers it as a surprise.
