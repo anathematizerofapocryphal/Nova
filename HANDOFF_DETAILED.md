@@ -720,6 +720,19 @@ Solvent conditions: H2O 298.15 K eps 78.4 Pvap 0.0317 bar; NH3 240 K eps 22.4 1.
 
 ## 3. Folding screen
 
+### 3.0 THE POTENTIAL FAILS ITS POSITIVE CONTROL (C8, 22 Dec, decisive)
+
+**Step 1 verdict: MELTS.** 3 of 3 full 500-ps unbiased runs of the mPE 12-mer helix in GFN-FF with ALPB acetonitrile at 298 K unfolded: 0.0 / 0.7 / 1.4 of 6 helix contacts over the last 100 ps, 0 per cent folded across the last 250 ps. A 4th run stopped at 43 ps on a bond check. **GFN-FF/ALPB will not hold the one structure known experimentally to fold, so it cannot be trusted to fold anything.**
+
+**Scope: this undercuts EVERY fold verdict built on GFN-FF minima, not only mPE.** The -55 kJ/mol helix advantage reported earlier is a property of single minima, which survive only because nothing is allowed to move; it vanishes once the structure is free to evolve. The gdiag8 numbers (GFN-FF -55, GFN2 -42, with mRRHO -29 / -18) therefore describe minima, not a folded state.
+
+**Solvent cross-check: no verdict.** Over 1,234 saved frames the acetonitrile-against-chloroform free-energy difference came out +16 or +2 kJ/mol depending on estimator, and independent runs disagreed in sign. Whether ALPB gets the solvent trend backwards is still open, neither confirmed nor cleared.
+
+**C8 stopped at the pre-set gate and did NOT start the 36-hour two-solvent run**, since the model already fails the simpler test. Correct under the gate as written.
+
+**What remains.** Explicit solvent (C8 PLAN_MD.md gates 0-1, about 3 days on its hardware) is the only route left to a trustworthy folding answer for this chemistry. C8 flags it as the user's decision, not one to start unasked. Nothing running; C8 pushed 4c81cef.
+
+
 ⚠️ INVALID: every folding verdict in this section (fold diversity, pairD, CLEAR- labels) is void because the positive control (mPE 12-mer) failed; see section 9.
 
 **Older foldscreen (main, foldscreen/FINDINGS.md 3962ab08):** basin hopping, GFN-FF + ALPB, 18 backbones, stage A in acetonitrile. No reproducible sequence signal: replicate Jaccard about 0.46 vs unrelated 0.42 at NBH = 60; at NBH = 150 0.54 vs 0.57; L = 8: same 0.43, different 0.45; L = 12: 0.48 vs 0.40; L = 20: 0.35 vs 0.34. CS2/ALPB was unphysical and dropped. H2S/SO2 stand-in numbers in section 2.3.
