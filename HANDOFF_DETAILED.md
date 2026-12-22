@@ -22,7 +22,7 @@ Leading designs per solvent (all computed, none experimental; confidence is low 
 
 | solvent | leading design | state |
 |---|---|---|
-| NH3 (240 K) | phosphoramidate / sulfamide / B-N links; Cu/Mg processive metal-ion reader; sulfonyl- or phosphoryl-imidazole currency | thermodynamics ok; link barriers (C6) partly done: sulfamide S-N shuttle 252 kJ/mol; others running |
+| NH3 (240 K) | phosphoramidate / sulfamide / B-N links; Cu/Mg processive metal-ion reader; sulfonyl- or phosphoryl-imidazole currency | thermodynamics ok; link barriers (C6) partly done: sulfamide S-N 252 and phosphoramidate P-N 200 kJ/mol, one path each and not proven lowest; others running |
 | cold liquids (N2 77, CH4 94/111, C2H6 94/184 K) | dative B-N / Al,Ga-N,O,S,P links (HSAB letters); apolar backbones | links in window only for N2 and CH4; C2H6 184 K has no strict hit; solubility of known backbones fails except A5 phosphazene in CH4 and A2/A3/A5 in warm C2H6 |
 | liquid sulfur (400-500 K) | phosphoramidate P1 (S8 letters) passes solubility (chi 0.30); P(III) and amines react with S8 thermodynamically | TS barriers pending |
 | chloroaluminate / K2S5 melts | no backbone bond broke in 5 ps GFN2 MD, but Lewis-acid attack on P=O at NaAl2Cl7 | screen only |
@@ -204,8 +204,9 @@ assumption_review_2.md (3962ab08): A1 an NH3 sea on ice dissolves 3-8 mol ice pe
 **Backbone survival / link thermodynamics** (main HANDOFF, 3962ab08; B3LYP-D3BJ/TZVP + PCM(NH3), 240 K; kJ/mol at 1 M / neat NH3): BN2 +15.2 / +8.1; PN1 (P=N-P) +58.7 / +51.6; PA1 (phosphoramidate P-N) +12.1 / +5.0; PA2 +38.1 / +31.0; SA1 (sulfamide) +13.2 / +6.1; BN0 -14.1 / -21; BN1 -15.2.
 
 **Barriers (C6, ws6-barriers; `nova/acn/ts_opt.py`; B3LYP-D3BJ/def2-SVP + PCM(NH3), 240 K, 1 M; target decay >= 103-118; B3LYP probably 10-20 low):**
-- amm_SA1_shuttle FINISHED (751290e8, 12-15 23:09): dG_act = 252.35 kJ/mol, 1 imaginary mode (-457 cm^-1), k(240 K, 1 M) = 5.98e-43 s^-1. Far above the NH3 target. Not in the coordinator summary.
-- amm_PA1, BN2, PN1 shuttle (and PA1_NH4, cyanamide_NH4): were mid-Hessian at the pause (PA1 final Hessian row 65/75; BN2 TS step 57; PN1 guess Hessian row 8/108). queue.sh was approved at 23:02Z and is running (HANDOFF a897ab2c, 12-15 23:48). This contradicts the coordinator's "launch awaiting approval".
+- amm_SA1_shuttle FINISHED (751290e8, 12-15 23:09): dG_act = 252.35 kJ/mol, 1 imaginary mode (-457 cm^-1), k(240 K, 1 M) = 5.98e-43 s^-1. Far above the NH3 target. ⚠️ UNRELIABLE as a lifetime (22 Dec, ws6 df28520): the search converged, but the moving H is not the relay's (3.78 A away), so this is not the intended relay TS. It is one path, not a proven lowest barrier.
+- **22 Dec update (ws6 df28520):** amm_PA1_shuttle converged at dG_act = 200 kJ/mol. P-N is still 1.87 A there, so it may be only the first of several steps; one Hessian row is being recomputed (dG_act does not use it). amm_BN2_shuttle has not converged after 2 x 80 steps. ⚠️ INVALID: NH3+cyanamide_NH4 (6 kJ/mol) never converged; withdrawn and requeued.
+- ⚠️ SUPERSEDED status, 15 Dec: amm_PA1, BN2, PN1 shuttle (and PA1_NH4, cyanamide_NH4): were mid-Hessian at the pause (PA1 final Hessian row 65/75; BN2 TS step 57; PN1 guess Hessian row 8/108). queue.sh was approved at 23:02Z and is running (HANDOFF a897ab2c, 12-15 23:48). This contradicts the coordinator's "launch awaiting approval".
 - Earlier GFN2/DFT work (acn/NOTES.md, 3962ab08): NH3+HCN 129; NH3+cyanamide 132; formamidine+HCN 139; formamidine+cyanamide 148; aminoacrylonitrile imine+NH3 151; amidine relay 137 (no autocatalysis); NH4+ relay 176 and cyanoacetylene 169 rejected as artefacts.
 
 **Letters and readout (C3 ws3-readout, M06-2X/def2-TZVP + PCM(NH3) on GFN2 geometries + RRHO; ws3 RESULTS 6580cd48, HANDOFF 638db633; dG for exchange of one NH3 for L, kJ/mol; * CN changed, o ion pair, i imaginary modes; unbound never reported):**
@@ -723,7 +724,7 @@ Weekly token budget nearly exhausted; resets Sun 20 Dec 12:00 UTC (coordinator r
 
 ## 5. Prioritised open questions and next steps
 
-1. C6: finish PA1, BN2, PN1 shuttle barriers and the NH4 extensions in NH3; compare with the 103-120 kJ/mol decay floor (SA1 252 already passes). Also add B3LYP correction 10-20 kJ/mol.
+1. C6: finish PA1, BN2, PN1 shuttle barriers and the NH4 extensions in NH3; compare with the 103-120 kJ/mol decay floor (SA1 252 and PA1 200 are single paths, so neither link has passed yet; the NH4+ routes and a path check on SA1 decide it). Also add B3LYP correction 10-20 kJ/mol.
 2. C9: finish the DFT TS stage in S8 (B1, B3-B9), lead MD with P1 letters, redo ionic-amine ion pair sampling with MD; decide if P(III) letters can coexist with S8.
 3. C2: resolve P-N HF shuttle (invalid 198 kJ/mol), finish H2SO4 SVP re-opt (8 of 10 species left) and rerun the protonation calibration; run ext.py (trace-water hydrolysis).
 4. C8: ctrl8 with FRAME_CHECK; if the control still fails, no folding verdict can be trusted; then L = 12 re-screen and L = 20.
@@ -1072,6 +1073,7 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 | ⚠️ INVALID bare-PCM NH4+ acid switch (-76, -48) and early +11/+25 | translation | PCM under-solvates NH4+ ~55 kJ/mol | cluster-continuum, +67/+96/+81 |
 | ⚠️ UNRELIABLE K2S5 melt on GFN1 | ws0 melt | GFN2 blew up in step 1; thiazyl_phos failed at 2 ps | contacts only |
 | ⚠️ INVALID HF_PA1 TS 198 kJ/mol | ws2 ts2 | optimiser fell into a minimum, 0 imaginary modes | PA1 v2 |
+| ⚠️ UNRELIABLE barriers from the old ts_opt.py | acn/ts_opt.py before ws6 df28520; copies in ws2 solv2/ts2, ws4 switch2/tsopt, ws7 | a TS search that hit 80 steps was accepted as converged, and a final Hessian could mix geometries after a restart. Older NH3 barriers were checked against their logs: all converged except cyanoacetylene (169, already rejected). HF barriers (P-O-C, B-N, P-N) and IM2/PP3 are not yet checked | fixed script; check each log for "Maximum iterations reached" |
 | ⚠️ INVALID old NH3 TS runs | ws6 before 7be06d71 | no checkpoints; PA1/SA1/BN2 lost at 60-80%; PN1 never started | ts_opt runs (SA1 done) |
 | ⚠️ INVALID NH3+HCN_NH4 176.0 and NH3+cyanoacetylene 168.7 | acn/ts | 4-centre artefact (3 imag. modes) / wrong mechanism | cancelled |
 | ⚠️ UNRELIABLE CO2 l12 = 0.16 on non-hydrocarbon backbones | cellmodels, ws5 | over-extension (hydrocarbon aromatics 0.037/-0.011/0.023) | measured/engineered l12 |

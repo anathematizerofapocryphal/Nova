@@ -67,7 +67,17 @@ def fd_hess(syms, Xa, d, h=1.0e-3):
     import numpy as np
     os.makedirs(d, exist_ok=True)
     x0 = (np.asarray(Xa) / 0.52917721092).ravel(); n = x0.size
-    np.save(os.path.join(d, "x0.npy"), x0)
+    # Saved gradients are only valid at the geometry they were made for. A row whose + and - gradients come from
+    # geometries 1e-3 bohr apart is wrong by ~100%, so a changed geometry means starting this Hessian again.
+    fx = os.path.join(d, "x0.npy")
+    if os.path.exists(fx):
+        old = np.load(fx)
+        if old.size == n and np.abs(old - x0).max() < 1e-5:
+            x0 = old
+        else:
+            os.rename(d, f"{d}.stale{int(time.time())}"); os.makedirs(d)
+            print(f"fd_hess {d}: geometry changed, old gradients set aside", flush=True)
+    np.save(fx, x0)
     H = np.zeros((n, n))
     for i in range(n):
         g = []
@@ -96,38 +106,53 @@ def n_imag(syms, Xa, H):
     return int((cm < -50).sum()), [round(float(v)) for v in sorted(cm)[:3]]
 
 
-def ts_dft(syms, X, wd):
+def ts_dft(syms, X, wd, rounds=4, maxsteps=80):
     """DFT TS search that checkpoints: saves the guess, every Hessian gradient and every optimisation step.
-    On restart it resumes from the last saved step, reusing the stored Hessian as the starting Hessian."""
+    A search that does not converge in maxsteps continues from where it stopped with a fresh Hessian (next round).
+    The final Hessian is only ever done at a converged geometry (ts_conv.xyz), which is reused on restart."""
     import numpy as np
-    from pyscf.geomopt.geometric_solver import optimize
-    guess, last = os.path.join(wd, "ts_guess.xyz"), os.path.join(wd, "ts_last.xyz")
-    if os.path.exists(guess):
-        syms, X, _ = B.read_xyz(guess)
-    else:
-        B.write_xyz(guess, syms, X); syms, X, _ = B.read_xyz(guess)   # same rounded coords on every restart
-    H0 = fd_hess(syms, X, os.path.join(wd, "fdh_guess"))
-    start = X
-    if os.path.exists(last):
-        syms, start, _ = B.read_xyz(last); print("resuming TS search from", last, flush=True)
-    log = os.path.join(wd, "geomeTRIC")
-    mf = _mf(syms, np.asarray(start) / 0.52917721092)
-    hd = log + ".tmp/hessian"; os.makedirs(hd, exist_ok=True)       # seed geomeTRIC's own Hessian cache
-    for f in os.listdir(hd):
-        if f.startswith(("hessian", "coords")):
-            os.remove(os.path.join(hd, f))
-    np.savetxt(os.path.join(hd, "hessian.txt"), H0)
-    Xa = mf.mol.atom_coords(unit="Angstrom")
-    open(os.path.join(hd, "coords.xyz"), "w").write(f"{len(syms)}\n\n" + "".join(
-        f"{s} {x:.10f} {y:.10f} {z:.10f}\n" for s, (x, y, z) in zip(syms, Xa)))
+    from pyscf.geomopt.geometric_solver import kernel
+    fin = os.path.join(wd, "ts_conv.xyz")
+    for r in range(rounds):
+        if os.path.exists(fin):
+            break
+        nxt = os.path.join(wd, f"ts_round{r + 1}.xyz")
+        if os.path.exists(nxt):
+            continue
+        tag = f"_r{r}" if r else ""
+        guess = os.path.join(wd, f"ts_round{r}.xyz" if r else "ts_guess.xyz")
+        last = os.path.join(wd, f"ts_last{tag}.xyz")
+        if not os.path.exists(guess):
+            B.write_xyz(guess, syms, X)
+        syms, X, _ = B.read_xyz(guess)   # same rounded coords on every restart
+        H0 = fd_hess(syms, X, os.path.join(wd, f"fdh_r{r}" if r else "fdh_guess"))
+        print(f"round {r}: Hessian at the start has", n_imag(syms, X, H0), flush=True)
+        start = X
+        if os.path.exists(last):
+            syms, start, _ = B.read_xyz(last); print("resuming TS search from", last, flush=True)
+        log = os.path.join(wd, "geomeTRIC")
+        mf = _mf(syms, np.asarray(start) / 0.52917721092)
+        hd = log + ".tmp/hessian"; os.makedirs(hd, exist_ok=True)       # seed geomeTRIC's own Hessian cache
+        for f in os.listdir(hd):
+            if f.startswith(("hessian", "coords")):
+                os.remove(os.path.join(hd, f))
+        np.savetxt(os.path.join(hd, "hessian.txt"), H0)
+        Xa = mf.mol.atom_coords(unit="Angstrom")
+        open(os.path.join(hd, "coords.xyz"), "w").write(f"{len(syms)}\n\n" + "".join(
+            f"{s} {x:.10f} {y:.10f} {z:.10f}\n" for s, (x, y, z) in zip(syms, Xa)))
 
-    def save_step(env):
-        m = env.get("mol")
-        if m is not None:
-            B.write_xyz(last + ".tmp", syms, m.atom_coords(unit="Angstrom")); os.replace(last + ".tmp", last)
-    mol_ts = optimize(mf, transition=True, hessian="first", maxsteps=80, prefix=log, callback=save_step)
-    Xt = mol_ts.atom_coords(unit="Angstrom")
-    syms_t = [mol_ts.atom_symbol(i) for i in range(mol_ts.natm)]
+        def save_step(env):
+            m = env.get("mol")
+            if m is not None:
+                B.write_xyz(last + ".tmp", syms, m.atom_coords(unit="Angstrom")); os.replace(last + ".tmp", last)
+        ok, mt = kernel(mf, transition=True, hessian="first", maxsteps=maxsteps, prefix=log, callback=save_step)
+        out = fin if ok else nxt
+        B.write_xyz(out + ".tmp", [mt.atom_symbol(i) for i in range(mt.natm)], mt.atom_coords(unit="Angstrom"))
+        os.replace(out + ".tmp", out)
+        print(f"round {r}: TS search", "CONVERGED" if ok else "NOT converged", flush=True)
+    if not os.path.exists(fin):
+        raise RuntimeError(f"TS search not converged after {rounds} rounds")
+    syms_t, Xt, _ = B.read_xyz(fin)
     ni, low = n_imag(syms_t, Xt, fd_hess(syms_t, Xt, os.path.join(wd, "fdh_final")))   # replaces geomeTRIC's uncached "last"
     txt = f"DFT final Hessian: {ni} imaginary modes; lowest {low}"
     print(txt, flush=True); open(os.path.join(wd, "dft_nimag.txt"), "w").write(txt)
