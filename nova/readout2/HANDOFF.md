@@ -1,15 +1,30 @@
-# WS3 handoff: how to resume on a fresh machine
-1. `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`
-2. Start the jobs (this skips finished results and resumes checkpoints): `bash nova/readout2/run_ws3.sh`.
-   It runs 3 DFT slots with PYSCF_MAX_MEMORY=3000:
-   - slots 1 and 2: inorganic/readout_all.py (the NH3 Fe/Cu(II) jobs, then the carrier letters), then readout2.py (other solvents);
-   - slot 3: cu2fix.py first, then the same queue.
-3. Keep-awake: run `bash nova/readout2/keep_ws3.sh 115` as a 2-hour background task, two of them staggered by about 1 h.
-   Relaunch each one when it ends. Every 30 min it restarts dead slots and pushes results plus checkpoints.
-4. Checkpoints live in the w_* work dirs, which are force-added to git: SCF *.chk, stage.json / sp_*.json (finished
-   SCFs), o.xtbopt.xyz and hess.out (xTB stages), and *_last.npy (geomeTRIC geometry, saved every step).
-5. Analysis: `python nova/readout2/analyze2.py > nova/readout2/analysis.txt`. Methods and caveats: RESULTS.md.
-Longest unsaved stretch: one SCF cycle, or one xTB Hessian (a few minutes each).
+# WS3 handoff (container 3, branch ws3-readout)
+**State at 22 Dec 14:50 UTC. This section is current; the dated ones below are history.**
+
+**Job:** the metal readout in NH3 at 240 K. Readout in other solvents (readout2.py) went to container 10 (ws10-readout-b).
+
+**Done:** all NH3 letters for the metals in readout_all.py except C:Fe:imidazole, all 42 carrier-letter jobs, and the DFT re-optimisation of Cu(II)-HS-. Numbers are in RESULTS.md and analysis.txt.
+
+**Running, 3 DFT slots:**
+- C:Fe:NH3: geometry converged, final single points running. It is the reference for the DFT Fe(II) numbers.
+- C:Cu2:MeS-: optimisation with Cu-S held at 2.30 A, step 89, almost converged. The free optimisation comes next.
+- C:Fe:HS-: optimisation with Fe-S held at 2.45 A, step 3 after the SCF fix below.
+
+**Queued:** C:Fe:imidazole, then 27 Ni(II)/Co(II)/Mn(II) jobs. V, Mo and W are left out because their oxidation state and spin are not settled.
+
+**Still to write:** Cu(II)-MeS- against its redox sink (-57 M06-2X / -93 TPSSh kJ/mol), the Fe(II)-HS- result, and a trace-metal table (analyze2.py has none yet).
+
+**Open item, nobody is blocked on it:** the reader model has no measured NH3/MeCN exchange rate to anchor it (Helm & Merbach 2005 is the place to look).
+
+**Resume after a container restart** (nothing finished is redone; checkpoints are picked up):
+1. On a fresh machine: `git clone https://github.com/anathematizerofapocryphal/Nova nova_repo && cd nova_repo && git checkout ws3-readout && bash setup.sh`. run_ws3.sh and super_ws3.sh have this container's scratch path (venv, logs) written in, so change it there first.
+2. Read ~/WAKE if it exists, then `touch /tmp/ws3_no_readout2; rm -f ~/WAKE`.
+3. `setsid nohup bash nova/readout2/super_ws3.sh > /dev/null 2>&1 < /dev/null &`
+   Every 30 min it restarts dead slots and pushes results and checkpoints. It writes ~/WAKE when it needs help.
+4. Keep one 2 h background task running so the container is not reclaimed.
+5. Analysis, from nova/readout2: `python analyze2.py > analysis.txt`.
+
+Limits: 3 DFT processes at most, PYSCF_MAX_MEMORY=3000.
 
 ## Keep-awake decision (15 Dec)
 No keep-awake tasks are relaunched after they hit the 2 h background limit: the system says not to restart a task that hit the maximum timeout, and the coordinator later cut the token budget. The 3-hourly keeper restarts dead slots, and every job resumes from its checkpoints, so a reclaimed container costs idle time, not work.

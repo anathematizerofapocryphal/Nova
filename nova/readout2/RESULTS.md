@@ -48,6 +48,14 @@ kJ/mol, 240 K. dG is for Cu(NH3)4(2+) + HS- -> Cu(NH3)3(SH)+ + NH3.
 - For MeS- the sink is much deeper (−57 / −93 from the free ions). The complex is still running; it must bind more
   strongly than that to survive.
 
+### Can a metal contact pay for a fold? (22 Dec; main HANDOFF_DETAILED.md section 9.1)
+Section 9.1 puts the chain-entropy bill for a 12-mer in NH3 at 240 K at 43-72 kJ/mol and suggests metal contacts could pay it. Our exchange energies back that for anionic letters only:
+- **Anionic letters pay.** On Cu(II): acetate -54, Cl- -51, HS- -40 (M06-2X) / -52 (TPSSh) kJ/mol. One contact covers somewhere between about half the bill and all of the lower end.
+- **Neutral letters pay almost nothing.** On Cu(II): imidazole +4, MeNH2 -7. On Cu(I): imidazole -1, MeNH2 -3. NH3 is itself a good ligand, so swapping it for another neutral donor gains little.
+- **A readable contact is capped.** The reader window needs a single contact between -50 and -21 kJ/mol, or it never lets go. So a fold held only by readable contacts needs about 1-3 of them.
+
+These are rough comparisons. The dG values are for free letters, not letters tied to a chain, and they come from separate molecules exchanging one NH3. Tethering, strain and charge repulsion between several anionic letters are not included.
+
 ## 2. Readout in other solvents (readout2.py)
 **Handed to container 10 on 15 Dec (branch ws10-readout-b).** The methods below describe the script; no results are kept here.
 - Solvents: H2S (eps 9.3, 200 K), SO2 (15, 240 K) and HF (84, 273 K). H2SO4 (100, 298 K) is dropped; see the review fixes. The solvent molecule is
