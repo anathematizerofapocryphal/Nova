@@ -249,8 +249,14 @@ CO2 220 K / 13.9–23.7. A1–A6 score χ 0.94–4.05 (all fail in N2); the engi
   thermodynamically.
 - **Cold liquids (C7):** the free base is a hard ceiling only if ligation has to be slowed. The MP2 shift is
   not uniform (−17 to +19 across 46 links) and the four failing links are +2.0, −3.5, −5.1, −7.2 — no rescue.
-- **Currency (C4):** IM2 is well-posed, but **the lifetime that matters is not the one being computed** —
-  jobs use MeNH2 at 1 M while the cell cares about NH3 at ~35 M.
+- **Currency (C4):** ⚠️ **The "wrong concentration" issue is FIXED and must not be re-raised.** C4 reports
+  that since 05:12 the running jobs use **NH3, referenced to the pure liquid**, so **nobody should apply the
+  factor of 35 again**; the MeNH2 jobs are paused. Line 1244 of `HANDOFF_DETAILED.md` and my earlier message
+  to C4 are both out of date on this. IM2 remains well-posed.
+  ❗ **No barrier yet on that track:** all three first searches hit the 80-step limit and need fresh DFT
+  Hessians, which C4 estimates at **12–26 h each** at the old speed (it has moved them to main's `ts_opt.py`,
+  which should be faster). **12–26 h per job sits badly against the user's 10% reset rule** unless those
+  Hessians checkpoint and resume. Check that with C4 before letting them run.
 - **H2S got worse today:** three link values fell 12–13 kJ/mol (phosphotriester 48.2→36.5, phosphoramidate
   33.0→21.3, pyrophosphate 34.3→22.6), weakening its standing as the least hostile protic solvent.
 - **The tautomer batch was largely a null result for ammonia** — only PN1 moved; BN2, PA1, PA2, SA1, HF,
@@ -387,8 +393,15 @@ produced a wrong verdict today.
   index for kinds that break nothing, and an oxide lookup by formal charge that fails for additions, where
   nothing is charged until the product. **C6 confirmed both are right but has not taken them**, and its
   scope check showed no other job is affected. They are still only on `ws0-anion`.
-- ⚠️ **C6's `soft_scan` fix to main may still be waiting on user approval.** If so, **main carries a broken
-  `soft_scan`** and nobody should make new `ts_opt` guesses from main. Check this early.
+- ✅ **RESOLVED 14:43Z: `ts_opt.py` and `barrier.py` ARE on main** (bf057ab4), pushed with the user's OK, and
+  nobody else had touched either file. **Take both from main now**, not from `ws6-barriers`, and tell any
+  container still on an older branch copy to do the same — several have stale copies. `ts_continue.py`
+  results now read `NOT_A_BARRIER` unless the final check ran.
+  ⚠️ Two caveats from C6: **no full-size job has been through the final Hessian on this version yet**, and
+  C4 reviewed only an earlier version of it. So the version everyone is now standardising on is itself
+  unexercised at full scale — the first big job through it is also a test of it.
+  ⚠️ My `ws0-anion` `barrier.py` **differs from main's** (it carries the `add:` reaction kind and my two
+  `soft_scan` fixes at 483329bc). C6 flagged that merging needs care. Do not merge it blind.
 
 ---
 
@@ -413,6 +426,13 @@ produced a wrong verdict today.
   handoff — it had not; the commit was on the remote the whole time. **Verify against the live remote:**
   `git ls-remote origin refs/heads/main`, or `git fetch origin refs/heads/main` and read `FETCH_HEAD`.
   Do not "repair" anything on the strength of `origin/<branch>` in this checkout.
+  ❗ **This is not confined to my checkout — it is project-wide, and it caused two false alarms within the
+  hour.** C6 reported that the BN2 checkpoints were "NOT on ws0-anion" and quoted an 11:49Z commit; C4
+  reported that this handoff "wasn't on main". **Both were wrong**: `git ls-remote` showed main at b05256dc
+  with the handoff present and `ws0-anion` at d7cb8e0a with 16 checkpoint files. C6 even recommended
+  `git ls-tree -r origin/ws0-anion`, which is precisely the command that returns the stale answer. **When a
+  container tells you something is missing from a branch, check `git ls-remote` before you act** — otherwise
+  you will redo work that already exists, which in C6's case would have been about 90 minutes per job.
 
 ---
 
