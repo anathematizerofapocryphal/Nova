@@ -31,7 +31,7 @@ delta(T) = delta(298) x g, g = (V298/VT)^1.25 with alpha 8e-4 /K above 180 K and
 
 ## Test 2: l12
 (a) Measured: alkanes from reference mixture equations of state (GERG-2008 family, CoolProp), inverted with the same chi expression.
-(b) dim2 DFT scans: 4 of 12 calibration pairs finished; until 6 are in, non-alkyl groups take the measured isobutane value (flag 'assumed').
+(b) dim2 DFT scans against (a): l12 = 0.005 + 0.092 l_raw, n = 6, r2 0.17, leave-one-out rms 0.050. Not predictive, so non-alkyl groups take the measured isobutane value of the same solvent.
 The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdrawn; see HANDOFF.md 22 Dec.
 
 | group | N2 77K | CH4 111K | C2H6 184K | CO2 250K |
