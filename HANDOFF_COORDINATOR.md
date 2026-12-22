@@ -193,6 +193,12 @@ geometry.**
 
 ## 5. The scientific state
 
+> ❗❗ **READ `HANDOFF_DETAILED.md` §9.6 FIRST (22 Dec 17:46Z).** The real PA chain **fails** at 64 kJ/mol (about 84
+> corrected) against a 103-118 target, because of the nitrogen next to the attacked carbon — a feature the O-CH3 model
+> omitted, and which the small SA1 model omits too, so **SA is not cleared either**. Every PA and SA number below was
+> measured on a model that leaves out the thing that breaks the link. The 113 ceiling in §5.3 is superseded.
+
+
 ### 5.1 The copy-cycle windows — the spine of the whole project
 From `nova/cellmodels/copycycle.py`, L = 3760, 1e5-yr climate, kJ/mol
 (`G_lig_max` / `G_dec_min` / `ddG_min` / `drive_min`):

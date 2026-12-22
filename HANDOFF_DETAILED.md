@@ -1654,3 +1654,45 @@ footings of the method correction (§5.3).
    point where they are equal. I presented a definition as independent agreement, having warned in the same paragraph
    against misreading two routes landing on one number.
 3. **The 10 mM crossover compared corrected with uncorrected numbers** (C6's error, caught by C6).
+
+---
+
+## 9.6 ❗❗ THE REAL PA CHAIN FAILS, AND THE SAME MODELLING FAULT THREATENS SA (C6, 22 Dec 17:46Z, early numbers)
+
+**This is the most important result of 22 Dec and it changes the headline state of the project. Read it before quoting
+any PA or SA number from sections 5.3, 8.8, 9.5 or the link tables.**
+
+### PA fails on its real chain
+
+The registry chain is **P-O-CH2-NH-P**. NH3 attacking the **O-CH2-N** carbon gives **64 kJ/mol**, against a 103-118
+target. **Even with the full +20 method correction that is about 84 — still a clear fail.** No NH4+ is needed, so a
+drier cell does not help, and the acidity analysis of §9.5 does not apply.
+
+❗ **This replaces the 113 from the O-CH3 model.** The model was 49 kJ/mol too protective. C6's search is not formally
+converged but its energy is flat, and a second check is running.
+
+### The cause generalises, and it hits SA too
+
+**The culprit is the nitrogen next to the attacked carbon.** ⚠️ **The registry sulfamide repeat also has a carbon
+between two nitrogens, which the small SA1 model leaves out.** So **SA1's ~140-170 does not clear the real SA chain
+either**; `amm_SAchain_SN2` is next.
+
+❗❗ **So both links that looked best were validated on models that omit the feature that kills them.** That is a
+systematic modelling fault, not two unlucky numbers, and it is the clearest demonstration yet of why §1.1a insists a
+pass only means "no failing route was found among those tested" — here the failing route was absent from the model.
+
+**C0's reading of the chemistry, offered as support rather than as C6's claim:** a carbon carrying **both an O and an N**
+is an N,O-acetal centre, and those are classically labile — the nitrogen lone pair stabilises the departure of the
+oxygen. P-O-CH2-NH-P contains exactly that motif. If that is the mechanism, it predicts a **design rule**: ⭐ **any
+backbone whose linking carbon bears both an oxygen and a nitrogen is expected to fail in ammonia**, whatever the
+phosphorus or sulfur centre is doing. That is a cheap thing to screen for before computing anything.
+
+**C6's proposed fix, not computed: put no nitrogen on the O-bearing carbon**, e.g. **P-O-CH2-CH2-NH-P**. This separates
+the O and the N onto different carbons and removes the N,O-acetal motif, which is consistent with the diagnosis above.
+⭐ **This is the most promising untested idea on the board** and should be costed early.
+
+### BN2, same message
+
+- **124.0 against NH3** (final, best shape) and **183 for self-splitting** — both passes.
+- ⚠️ **New risk: NH4+ removing an H from the middle boron as H2, downhill by 41 overall.** Barrier search running.
+- ❗ **Do not call BN2 cleared.** Its ring-closure route is also still untested (§9.4).
