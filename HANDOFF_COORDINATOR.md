@@ -119,7 +119,7 @@ Me3N-BMe3 and Me2O-BF3 (now also asked whether a link too weak to be a backbone 
 folding contact).
 
 ### ⚠️ The three BN2 jobs — dying with this container, checkpoints saved
-`amm_BN2_shuttle`, `amm_BN2_NH4`, `split_BN2`, at 17 / 16 / 47 DFT steps, **none converged**. Checkpoints
+`amm_BN2_shuttle`, `amm_BN2_NH4`, `split_BN2`, at 18 / 17 / 49 DFT steps, **none converged**. Checkpoints
 are pushed to `ws0-anion` at `nova/acn/ckpt/` with a `README_BN2.md`; `geomeTRIC_optim.xyz` holds every
 step, so the last frame restarts them. **C6 has been asked to take them back** — its container has no 2-hour
 ceiling, which is why they should have been its from the start. **No dG_act was ever quoted from any of the
@@ -407,6 +407,12 @@ produced a wrong verdict today.
 - **Checkpoint discipline:** a pusher script every 1500 s, rsyncing results into tracked paths. Mine was
   silently reaped along with the jobs once, losing ~90 minutes — **launch the pusher as a tracked background
   task too.**
+- ⚠️ **A git trap that will mislead you.** This clone has **no `remote.origin.fetch` refspec**, so
+  `git fetch` does not update remote-tracking refs and **`origin/main` is a stale local label**. I verified a
+  push with `git log origin/main` and concluded, wrongly, that another container had force-pushed over my
+  handoff — it had not; the commit was on the remote the whole time. **Verify against the live remote:**
+  `git ls-remote origin refs/heads/main`, or `git fetch origin refs/heads/main` and read `FETCH_HEAD`.
+  Do not "repair" anything on the strength of `origin/<branch>` in this checkout.
 
 ---
 
