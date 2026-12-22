@@ -73,6 +73,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | silane:TFP:L2 | 14 | 32 / 32 | 19.7 | 0.38 | med |
 | phosphazene:SiMe3:L4 | 30 | 0 / 35 | 11.3 | 0.45 | low |
 | phosphazene:TFE:L4 | 38 | 23 / 0 | 23.5 | 0.61 | low |
+| phosphazene:nPe:L4 | 31 | 0 / 0 | 12.8 | 0.49 | low |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
