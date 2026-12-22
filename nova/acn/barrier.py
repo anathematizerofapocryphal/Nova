@@ -83,6 +83,8 @@ REACTIONS = {
     # the same chain falling apart with no NH3 at all: the P=O oxygen takes the N-H proton while the C-O bond breaks (six-ring)
     "PAchain_self": (None, "CP(C)(=O)OCNP(C)(C)=O", "ret:[O:3]=P[O:2][CH2:1][NH:4]P", 0),
     "SAchain_self": (None, "CS(=O)(=O)NCNS(=O)(=O)C", "ret:[O:3]=S[NH:2][CH2:1][NH:4]S", 0),   # same idea, S=O takes the proton
+    # calibration: same six-ring split in the N-acyloxymethyl amide family, whose half-lives in water ARE measured (Bundgaard & Rasmussen 1991)
+    "cal_acyloxy_self": (None, "CC(=O)OCNC(C)=O", "ret:[O:3]=C(C)[O:2][CH2:1][NH:4]C", 0),
     # possible fix for PA: two carbons between O and N, so the attacked carbon has no N on it
     "amm_PAC2_SN2": ("N", "CP(C)(=O)OCCNP(C)(C)=O", "sn2:[CH2:1]([CH2])[O:2]P", 0),
     # the fix's own weak point: its N curls round and pushes the O off (three-ring), no NH3 needed
