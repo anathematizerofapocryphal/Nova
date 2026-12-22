@@ -3,8 +3,8 @@
 Stages (idempotent; files in ts/<rxn>/):
   scan    GFN2/ALPB(CS2) relaxed scan of the driving distance (xtb $scan)           -> scan.json, scan_frames.xyz
   dftscan B3LYP-D3BJ/def2-SVP + PCM(eps 3.5, liquid S) single points on every frame   -> dftscan.json (DFT path maximum)
-  tsopt   SVP+PCM TS search with geomeTRIC from the DFT path maximum; GFN2 Hessian as the start, 6-step rounds,
-          geometry saved every step (ts_cur.xyz)                                      -> ts_svp.xyz
+  tsopt   SVP+PCM TS search with geomeTRIC from the DFT path maximum; GFN2 Hessian as the start, 25-step rounds,
+          stops if the driving distance slides > 0.45 A off the guess, geometry saved every step (ts_cur.xyz)                                      -> ts_svp.xyz
   sp      def2-TZVP+PCM on the TS (or the path max if tsopt failed) and on SVP-optimised separated reactants;
           G_RRHO from GFN2 (TS imag mode dropped); 1 M standard state               -> result.json
   table   ts/RESULTS.md
@@ -135,13 +135,49 @@ def energy(sy, X, chg, uhf, basis, log=None):
 def dftscan(name):
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
     R = json.load(open(out)) if os.path.exists(out) else dict(E=[])
-    if R.get("done"): return
+    if R.get("done"): envelope(name); return
     F = frames(os.path.join(wd, "scan_frames.xyz"))
     for k in range(len(R["E"]), len(F)):          # checkpoint after every frame
         R["E"].append(energy(F[k][1], F[k][2], I["chrg"], I["uhf"], "def2-svp")); jdump(R, out)
     E = np.array(R["E"]); k = int(np.argmax(E)); R.update(dE_kJ=list((E - E[0]) * HART), imax=k, done=True,
         flag="no_barrier" if k == 0 else ("max_at_end" if k == len(E) - 1 else "ok"))
-    wxyz(os.path.join(wd, "guess.xyz"), F[k][1], F[k][2], f"{name} DFT path max frame {k}"); jdump(R, out)
+    wxyz(os.path.join(wd, "guess.xyz"), F[k][1], F[k][2], f"{name} DFT path max frame {k}"); jdump(R, out); envelope(name)
+
+def envelope(name):
+    """Extra GFN2 scans back outward from the product end and from the frame after every sudden drop (> 20 kJ/mol), DFT on
+    their frames that beat the forward scan, then the lowest branch at each r. A one-way scan can hold a strained conformer
+    until it snaps (B7: 75 kJ/mol drop when S8 flips); its maximum is then no saddle guess."""
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
+    R = json.load(open(out))
+    if R.get("env"): return R
+    F = frames(os.path.join(wd, "scan_frames.xyz")); n = len(F); d0, d1 = I["drive"][2], I["drive"][3]
+    st = sorted({n - 1} | {k + 1 for k in range(n - 2) if (F[k + 1][0] - F[k][0]) * HART < -20})
+    st = [k for k in st if k > 0]; best = {k: ("f", F[k]) for k in range(n)}
+    for k0 in st:
+        bd = os.path.join(wd, f"back{k0}"); bf = os.path.join(bd, "frames.xyz"); os.makedirs(bd, exist_ok=True)
+        if not os.path.exists(bf):
+            r0 = d0 + (d1 - d0) * k0 / (n - 1); wxyz(os.path.join(bd, "start.xyz"), F[k0][1], F[k0][2], name)
+            open(os.path.join(bd, "scan.inp"), "w").write(
+                f"$constrain\n force constant=1.0\n distance: {I['i1'] + 1}, {I['i2'] + 1}, {r0:.4f}\n$scan\n 1: {r0:.4f},{d0},{k0 + 1}\n$end\n")
+            sh(f"{XTB} start.xyz --gfn 2 --alpb cs2 --opt --input scan.inp --chrg {I['chrg']} --uhf {I['uhf']} > scan.out 2>&1", bd)
+            if len(frames(os.path.join(bd, "xtbscan.log"))) < k0 + 1: raise RuntimeError(f"back scan from {k0} incomplete")
+            os.replace(os.path.join(bd, "xtbscan.log"), bf)
+        for k, f in enumerate(frames(bf)[::-1]):          # reversed: same driving distance as F[k]
+            if (f[0] - best[k][1][0]) * HART < -2: best[k] = (f"b{k0}", f)
+    EB = R.setdefault("E_back", {}); E = []; br = []
+    for k in range(n):
+        b, f = best[k]; e = R["E"][k]
+        if b != "f":
+            if str(k) not in EB: EB[str(k)] = energy(f[1], f[2], I["chrg"], I["uhf"], "def2-svp"); jdump(R, out)
+            if EB[str(k)] < e: e = EB[str(k)]
+            else: b, f = "f", F[k]
+        E.append(e); br.append(b); best[k] = (b, f)
+    E = np.array(E); k = int(np.argmax(E))
+    R.update(env=list((E - E[0]) * HART), branch=br, imax=k, env_max=float((E[k] - E[:k + 1].min()) * HART),
+             flag="no_barrier" if k == 0 else ("max_at_end" if k == n - 1 else "ok"))
+    wxyz(os.path.join(wd, "guess.xyz"), best[k][1][1], best[k][1][2], f"{name} envelope max frame {k} {br[k]}"); jdump(R, out); return R
+
+class Drift(Exception): pass
 
 def xtb_hess(sy, X, chg, uhf, T, wd, tag, opt=False):
     d = os.path.join(wd, f"x_{tag}_{T}"); os.makedirs(d, exist_ok=True); wxyz(os.path.join(d, "in.xyz"), sy, X)
@@ -155,23 +191,26 @@ def tsopt(name):
     from pyscf.geomopt import geometric_solver
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); os.chdir(wd)
     if os.path.exists("ts_svp.xyz") or os.path.exists("tsopt_skip.json"): return
-    R = json.load(open("dftscan.json"))
+    R = envelope(name)
     if R["flag"] != "ok":
         jdump(dict(reason=R["flag"]), "tsopt_skip.json"); return
+    i1, i2 = I["i1"], I["i2"]; dist = lambda X: float(np.linalg.norm(X[i1] - X[i2])); r0 = dist(rxyz("guess.xyz")[1])
     cur = "ts_cur.xyz" if os.path.exists("ts_cur.xyz") else "guess.xyz"
-    for rnd in range(10):
+    for rnd in range(3):       # 25-step rounds: the BFGS Hessian needs room to improve on GFN2
         sy, X = rxyz(cur); d, _ = xtb_hess(sy, X, I["chrg"], I["uhf"], 400, wd, "tsh")
         h = np.array([float(v) for v in open(os.path.join(d, "hessian")).read().split()[1:]]); n3 = 3 * len(sy)
-        H = h.reshape(n3, n3); np.savetxt("hess_au.txt", H)
         mf = mkmf(sy, X, I["chrg"], I["uhf"], "def2-svp")
         def cb(env):
-            try: wxyz("ts_cur.xyz", sy, env["mol"].atom_coords(unit="Angstrom"), "ts in progress")
-            except Exception: pass
-        conv, m2 = geometric_solver.kernel(mf, transition=True, hess_data=H.tolist(), maxsteps=6, callback=cb, prefix="geo")
+            Y = env["mol"].atom_coords(unit="Angstrom")
+            if abs(dist(Y) - r0) > 0.45: raise Drift(f"driving distance {r0:.2f} -> {dist(Y):.2f} A")
+            wxyz("ts_cur.xyz", sy, Y, "ts in progress")
+        try: conv, m2 = geometric_solver.kernel(mf, transition=True, hess_data=h.reshape(n3, n3).tolist(), maxsteps=25, callback=cb, prefix="geo")
+        except Drift as e:     # slid off the saddle: keep the path maximum instead
+            jdump(dict(reason=f"slid off the saddle: {e}"), "tsopt_skip.json"); return
         X = m2.atom_coords(unit="Angstrom"); wxyz("ts_cur.xyz", sy, X, f"round {rnd}"); cur = "ts_cur.xyz"
         if conv:
             wxyz("ts_svp.xyz", sy, X, name); return
-    raise RuntimeError("TS search not converged after 60 steps")
+    jdump(dict(reason="not converged after 75 steps"), "tsopt_skip.json")
 
 def fragref(f):
     fd = os.path.join(TSD, "frag", safe(f["smi"])); os.makedirs(fd, exist_ok=True); out = os.path.join(fd, "res.json")
@@ -189,15 +228,15 @@ def fragref(f):
 
 def sp(name):
     wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json")))
-    kind = "ts_svp" if os.path.exists(os.path.join(wd, "ts_svp.xyz")) else "path_max"
+    D = envelope(name); kind = "ts_svp" if os.path.exists(os.path.join(wd, "ts_svp.xyz")) else "path_max"
     sy, X = rxyz(os.path.join(wd, "ts_svp.xyz" if kind == "ts_svp" else "guess.xyz"))
     c = os.path.join(wd, f"sp_{kind}.json")
     if not os.path.exists(c):
         jdump(dict(E_tz=energy(sy, X, I["chrg"], I["uhf"], "def2-tzvp", log=os.path.join(wd, "sp_tz.log"))), c)
     Ets = json.load(open(c))["E_tz"]; G = {T: xtb_hess(sy, X, I["chrg"], I["uhf"], T, wd, "ts")[1] for T in (400, 500)}
     FR = [fragref(f) for f in I["frags"]]; nf = len(FR); dE = (Ets - sum(f["E_tz"] for f in FR)) * HART
-    res = dict(name=name, ts_kind=kind, flag=json.load(open(os.path.join(wd, "dftscan.json")))["flag"], dE_tz_kJ=dE,
-               dE_svp_path_kJ=max(json.load(open(os.path.join(wd, "dftscan.json")))["dE_kJ"]),
+    res = dict(name=name, ts_kind=kind, flag=D["flag"], dE_tz_kJ=dE,
+               dE_svp_path_kJ=D["env_max"],
                dE_gfn2_path_kJ=max(json.load(open(os.path.join(wd, "scan.json")))["dE_kJ"]))
     for T in (400, 500):
         res[f"dG{T}_kJ"] = dE + (G[T] - sum(f[f"G{T}"] for f in FR)) * HART + (1 - nf) * RG * T * np.log(0.0820574 * T)
@@ -214,7 +253,7 @@ def table():
             L.append(f"| {n} | {r['ts_kind']} | {r['flag']} | {r['dE_tz_kJ']:.1f} | {r['dG400_kJ']:.1f} | {r['dG500_kJ']:.1f} | "
                      f"{r['dE_svp_path_kJ']:.1f} | {r['dE_gfn2_path_kJ']:.1f} |")
         else: L.append(f"| {n} | not done | | | | | | |")
-    L += ["", "path_max = TZ energy at the DFT maximum along the GFN2 scan (upper-bound-like estimate, TS search failed or skipped).",
+    L += ["", "path_max = TZ energy at the DFT maximum of the lower envelope of the forward and backward GFN2 scans (upper-bound-like estimate, TS search failed or skipped).",
           "max_at_end: energy still rising at the end of the scan (the product is uphill; dE# is a lower bound).",
           "Pseudo-first-order in neat S8 (~7 M): subtract RT ln 7 (6.5 kJ/mol at 400 K) for the S8 reactions."]
     open(os.path.join(TSD, "RESULTS.md"), "w").write("\n".join(L) + "\n")
@@ -229,7 +268,7 @@ if __name__ == "__main__":
 System: uname_result(system='Linux', node='vm', release='6.18.44-fc-v4990', version='#1 SMP PREEMPT_DYNAMIC @0', machine='x86_64')  Threads 4
 Python 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
 numpy 2.5.5  scipy 1.18.1  h5py 3.16.0
-Date: Tue Dec 22 14:19:05 2026
+Date: Tue Dec 22 16:10:28 2026
 PySCF version 2.15.1
 PySCF path  /tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf
 
@@ -242,42 +281,42 @@ PySCF path  /tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-pac
 [INPUT] symmetry False subgroup None
 [INPUT] Mole.unit = Angstrom
 [INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
-[INPUT]  1 C      1.144291000000   1.027008000000   0.200295000000 AA    2.162396596805   1.940763847737   0.378502694120 Bohr   0.0
-[INPUT]  2 N     -0.056634000000   1.781229000000   0.563927000000 AA   -0.107022749339   3.366034975133   1.065667584248 Bohr   0.0
-[INPUT]  3 H     -0.219650000000   2.456235000000  -0.203822000000 AA   -0.415078343261   4.641611447571  -0.385167758161 Bohr   0.0
-[INPUT]  4 C     -1.185545000000   0.864393000000   0.657782000000 AA   -2.240355358347   1.633466033991   1.243027829669 Bohr   0.0
-[INPUT]  5 S     -1.150151000000   3.139701000000   2.370593000000 AA   -2.173470391895   5.933175003023   4.479771522811 Bohr   0.0
-[INPUT]  6 S      0.841247000000   3.090699000000   2.144615000000 AA    1.589726433112   5.840574643467   4.052734992634 Bohr   0.0
-[INPUT]  7 S      1.556458000000   4.218625000000   3.796094000000 AA    2.941279344388   7.972045872243   7.173578003105 Bohr   0.0
-[INPUT]  8 S      1.722671000000   6.221685000000   3.367374000000 AA    3.255376392731  11.757280683315   6.363414618981 Bohr   0.0
-[INPUT]  9 S     -0.028981000000   7.077862000000   3.969390000000 AA   -0.054766152816  13.375220727466   7.501059981587 Bohr   0.0
-[INPUT] 10 S     -1.109532000000   7.547332000000   2.205197000000 AA   -2.096711606441  14.262390451166   4.167218380713 Bohr   0.0
-[INPUT] 11 S     -0.697983000000   6.081947000000   0.864632000000 AA   -1.318996709602  11.493214134120   1.633917678535 Bohr   0.0
-[INPUT] 12 S     -1.948072000000   4.462665000000   0.945898000000 AA   -3.681322550934   8.433214635682   1.787488161774 Bohr   0.0
-[INPUT] 13 C     -0.991306000000   3.023499000000  -2.825757000000 AA   -1.873296845638   5.713585047896  -5.339906824573 Bohr   0.0
-[INPUT] 14 N     -0.150069000000   3.538360000000  -1.757968000000 AA   -0.283589309787   6.686531330116  -3.322078055749 Bohr   0.0
-[INPUT] 15 C      1.204408000000   3.824304000000  -2.201482000000 AA    2.276001262235   7.226887177079  -4.160198048160 Bohr   0.0
-[INPUT] 16 H      1.376376000000   0.324581000000   1.001076000000 AA    2.600973684424   0.613369195237   1.891759469875 Bohr   0.0
-[INPUT] 17 H      1.978137000000   1.716237000000   0.091016000000 AA    3.738137166869   3.243217894845   0.171995312953 Bohr   0.0
-[INPUT] 18 H      1.020899000000   0.467077000000  -0.730520000000 AA    1.929219510842   0.882647609083  -1.380482728517 Bohr   0.0
-[INPUT] 19 H     -1.206031000000   0.184315000000  -0.197945000000 AA   -2.279068287735   0.348304870649  -0.374061837727 Bohr   0.0
-[INPUT] 20 H     -1.093075000000   0.272806000000   1.569749000000 AA   -2.065612383609   0.515528625138   2.966395694310 Bohr   0.0
-[INPUT] 21 H     -2.127307000000   1.406660000000   0.685379000000 AA   -4.020027612870   2.658202150381   1.295178601528 Bohr   0.0
-[INPUT] 22 H     -0.586299000000   2.068455000000  -3.162605000000 AA   -1.107944537106   3.908813450987  -5.976457290180 Bohr   0.0
-[INPUT] 23 H     -1.996958000000   2.864961000000  -2.439913000000 AA   -3.773703702259   5.413991647560  -4.610767337766 Bohr   0.0
-[INPUT] 24 H     -1.048250000000   3.696362000000  -3.692118000000 AA   -1.980905410075   6.985111837250  -6.977091839577 Bohr   0.0
-[INPUT] 25 H     -0.562291000000   4.397677000000  -1.401771000000 AA   -1.062575992308   8.310405114299  -2.648963279358 Bohr   0.0
-[INPUT] 26 H      1.242166000000   4.541764000000  -3.032398000000 AA    2.347353541246   8.582690082409  -5.730401720679 Bohr   0.0
-[INPUT] 27 H      1.772882000000   4.229034000000  -1.366122000000 AA    3.350261431171   7.991716031474  -2.581596432743 Bohr   0.0
-[INPUT] 28 H      1.671299000000   2.895489000000  -2.529993000000 AA    3.158297382259   5.471681206691  -4.780993867067 Bohr   0.0
+[INPUT]  1 C      1.232980000000   0.979839000000   0.242040000000 AA    2.329994517066   1.851627356168   0.457389311190 Bohr   0.0
+[INPUT]  2 N      0.022865000000   1.743895000000   0.518380000000 AA    0.043208587838   3.295483939998   0.979596228452 Bohr   0.0
+[INPUT]  3 H     -0.120198000000   2.406761000000  -0.267848000000 AA   -0.227141300720   4.548119137284  -0.506159363013 Bohr   0.0
+[INPUT]  4 C     -1.123556000000   0.858870000000   0.642516000000 AA   -2.123213125612   1.623029076605   1.214179270651 Bohr   0.0
+[INPUT]  5 S     -1.201587000000   3.177150000000   2.459662000000 AA   -2.270670344838   6.003943356662   4.648087539000 Bohr   0.0
+[INPUT]  6 S      0.766182000000   3.090963000000   2.091701000000 AA    1.447874141572   5.841073531164   3.952742024479 Bohr   0.0
+[INPUT]  7 S      1.548907000000   4.290989000000   3.713068000000 AA    2.927010022422   8.108794013521   7.016681601887 Bohr   0.0
+[INPUT]  8 S      1.646980000000   6.279731000000   3.245909000000 AA    3.112341132636  11.866971725941   6.133879035261 Bohr   0.0
+[INPUT]  9 S     -0.108792000000   7.108905000000   3.890231000000 AA   -0.205587084544  13.433883495551   7.351471151293 Bohr   0.0
+[INPUT] 10 S     -1.238078000000   7.545467000000   2.150260000000 AA   -2.339628340849  14.258866111944   4.063402496607 Bohr   0.0
+[INPUT] 11 S     -0.849907000000   6.061430000000   0.824898000000 AA   -1.606091461351  11.454442623222   1.558831300701 Bohr   0.0
+[INPUT] 12 S     -2.070537000000   4.426956000000   1.005905000000 AA   -3.912747860779   8.365734405500   1.900884957331 Bohr   0.0
+[INPUT] 13 C     -1.003833000000   3.043001000000  -2.800279000000 AA   -1.896969444801   5.750438486778  -5.291760382371 Bohr   0.0
+[INPUT] 14 N     -0.141731000000   3.522208000000  -1.731929000000 AA   -0.267832773361   6.656008473752  -3.272871477192 Bohr   0.0
+[INPUT] 15 C      1.199402000000   3.839165000000  -2.196146000000 AA    2.266541293256   7.254970397016  -4.150114469559 Bohr   0.0
+[INPUT] 16 H      1.424471000000   0.302221000000   1.074281000000 AA    2.691860062385   0.571114919092   2.030096870824 Bohr   0.0
+[INPUT] 17 H      2.073079000000   1.664553000000   0.152447000000 AA    3.917551544587   3.145549289823   0.288083078512 Bohr   0.0
+[INPUT] 18 H      1.149033000000   0.393860000000  -0.676682000000 AA    2.171357678087   0.744287531421  -1.278743653423 Bohr   0.0
+[INPUT] 19 H     -1.159963000000   0.153152000000  -0.192054000000 AA   -2.192012384629   0.289415335429  -0.362929461127 Bohr   0.0
+[INPUT] 20 H     -1.047016000000   0.293876000000   1.572549000000 AA   -1.978573488038   0.555345154583   2.971686927459 Bohr   0.0
+[INPUT] 21 H     -2.050116000000   1.427033000000   0.650889000000 AA   -3.874157763589   2.696701540716   1.230001947492 Bohr   0.0
+[INPUT] 22 H     -0.602332000000   2.102388000000  -3.179509000000 AA   -1.138242516062   3.972937527572  -6.008401220590 Bohr   0.0
+[INPUT] 23 H     -2.001010000000   2.866791000000  -2.400902000000 AA   -3.781360872516   5.417449846368  -4.537047231921 Bohr   0.0
+[INPUT] 24 H     -1.080148000000   3.747039000000  -3.639554000000 AA   -2.041183893997   7.080877488064  -6.877760275565 Bohr   0.0
+[INPUT] 25 H     -0.552829000000   4.361188000000  -1.328426000000 AA   -1.044695403717   8.241450897740  -2.510361316751 Bohr   0.0
+[INPUT] 26 H      1.209756000000   4.589512000000  -2.997833000000 AA    2.286107517549   8.672920725405  -5.665083337183 Bohr   0.0
+[INPUT] 27 H      1.784805000000   4.215159000000  -1.359202000000 AA    3.372792635754   7.965496081496  -2.568519527961 Bohr   0.0
+[INPUT] 28 H      1.665872000000   2.928858000000  -2.573772000000 AA    3.148041838581   5.534739477741  -4.863724187074 Bohr   0.0
 
-nuclear repulsion = 2219.92752590096
+nuclear repulsion = 2217.16627974402
 number of shells = 226
 number of NR pGTOs = 892
 number of NR cGTOs = 566
 basis = def2-tzvp
 ecp = {}
-CPU time:         1.00
+CPU time:         1.17
 
 
 ******** <class 'pyscf.solvent._attach_solvent.PCMDFRKS'> ********
@@ -293,8 +332,8 @@ SCF conv_tol = 1e-08
 SCF conv_tol_grad = None
 SCF max_cycles = 150
 direct_scf = False
-chkfile to save SCF result = /tmp/tmpd8qiiur5
-max_memory 9000 MB (current use 112 MB)
+chkfile to save SCF result = /tmp/tmplzrgo8vz
+max_memory 9000 MB (current use 113 MB)
 XC library pyscf.dft.libxc version 7.1.2
     S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
 XC functionals = b3lyp
@@ -303,10 +342,10 @@ radial grids:
 Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
 
 becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
-pruning grids: <function nwchem_prune at 0x148f175bc2c0>
+pruning grids: <function nwchem_prune at 0x14c5333b8180>
 grids dens level: 3
 symmetrized grids: False
-atomic radii adjust function: <function treutler_atomic_radii_adjust at 0x148f175bc220>
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0x14c5333b80e0>
 small_rho_cutoff = 0
 ******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
 
@@ -323,53 +362,53 @@ tot grids = 372632
 ******** <class 'pyscf.df.df.DF'> ********
 auxbasis = None
 max_memory = 9000
-PCM E_diel = -0.000513963111116179
-Solvent Energy = -0.000513963111116179
+PCM E_diel = -0.000516696294749241
+Solvent Energy = -0.000516696294749241
 Calc dispersion correction with DFTD3.
 Parameters: xc=b3lyp, version=d3bj, atm=False
-init E= -3457.9184798381
-  HOMO = -0.222560407357667  LUMO = -0.115094839719593  gap/eV = 2.92429
-PCM E_diel = -0.00841923594504513
-Solvent Energy = -0.00841923594504513
-cycle= 1 E= -3456.25981208293  delta_E= 1.66  |g|= 0.509  |ddm|= 4.46
-  HOMO = -0.172116870360651  LUMO = -0.0764947950088167  gap/eV = 2.60201
-PCM E_diel = -0.0120199287213954
-Solvent Energy = -0.0120199287213954
-cycle= 2 E= -3456.23153943707  delta_E= 0.0283  |g|= 0.592  |ddm|= 1.01
-  HOMO = -0.213395885318876  LUMO = -0.0698960632944319  gap/eV = 3.90483
-PCM E_diel = -0.00623010564334467
-Solvent Energy = -0.00623010564334467
-cycle= 3 E= -3456.3141681394  delta_E= -0.0826  |g|= 0.152  |ddm|= 0.687
-  HOMO = -0.208022757523559  LUMO = -0.0731359217467394  gap/eV = 3.67046
-PCM E_diel = -0.00767841175645779
-Solvent Energy = -0.00767841175645779
-cycle= 4 E= -3456.31835180759  delta_E= -0.00418  |g|= 0.0775  |ddm|= 0.194
-  HOMO = -0.212203726868155  LUMO = -0.0736486565863213  gap/eV = 3.77028
-PCM E_diel = -0.00704905191604115
-Solvent Energy = -0.00704905191604115
-cycle= 5 E= -3456.31971506715  delta_E= -0.00136  |g|= 0.0157  |ddm|= 0.0778
-  HOMO = -0.211559146216917  LUMO = -0.0732370131813682  gap/eV = 3.76394
-PCM E_diel = -0.00713895363701584
-Solvent Energy = -0.00713895363701584
-cycle= 6 E= -3456.3197652555  delta_E= -5.02e-05  |g|= 0.00633  |ddm|= 0.0178
-  HOMO = -0.21158578394459  LUMO = -0.073222883993744  gap/eV = 3.76505
-PCM E_diel = -0.00710309567111634
-Solvent Energy = -0.00710309567111634
-cycle= 7 E= -3456.31977413253  delta_E= -8.88e-06  |g|= 0.000985  |ddm|= 0.00521
-  HOMO = -0.2116380053524  LUMO = -0.0732449308574044  gap/eV = 3.76587
-PCM E_diel = -0.00711151965960959
-Solvent Energy = -0.00711151965960959
-cycle= 8 E= -3456.3197743152  delta_E= -1.83e-07  |g|= 0.000424  |ddm|= 0.00125
-  HOMO = -0.211615652995659  LUMO = -0.0732355372457935  gap/eV = 3.76551
-PCM E_diel = -0.00710997254366101
-Solvent Energy = -0.00710997254366101
-cycle= 9 E= -3456.31977436319  delta_E= -4.8e-08  |g|= 0.000129  |ddm|= 0.000542
-  HOMO = -0.211616419258556  LUMO = -0.0732335983679014  gap/eV = 3.76559
-PCM E_diel = -0.00711044954425669
-Solvent Energy = -0.00711044954425669
-cycle= 10 E= -3456.31977436724  delta_E= -4.04e-09  |g|= 4.68e-05  |ddm|= 0.000172
-  HOMO = -0.211618763498741  LUMO = -0.0732375310224718  gap/eV = 3.76555
-PCM E_diel = -0.00711015424343472
-Solvent Energy = -0.00711015424343472
-Extra cycle  E= -3456.31977436621  delta_E= 1.03e-09  |g|= 7.61e-05  |ddm|= 0.000116
-converged SCF energy = -3456.31977436621
+init E= -3457.89173359668
+  HOMO = -0.225189948765632  LUMO = -0.114171895568093  gap/eV = 3.02096
+PCM E_diel = -0.00966571997335878
+Solvent Energy = -0.00966571997335878
+cycle= 1 E= -3456.27687016436  delta_E= 1.61  |g|= 0.498  |ddm|= 4.45
+  HOMO = -0.179785813372198  LUMO = -0.0760179736919766  gap/eV = 2.82367
+PCM E_diel = -0.0108279072400093
+Solvent Energy = -0.0108279072400093
+cycle= 2 E= -3456.25919008603  delta_E= 0.0177  |g|= 0.547  |ddm|= 0.935
+  HOMO = -0.214619459415853  LUMO = -0.0681228265899142  gap/eV = 3.98638
+PCM E_diel = -0.00705273654481515
+Solvent Energy = -0.00705273654481515
+cycle= 3 E= -3456.33085871727  delta_E= -0.0717  |g|= 0.121  |ddm|= 0.592
+  HOMO = -0.217040194947233  LUMO = -0.0722101360173972  gap/eV = 3.94103
+PCM E_diel = -0.00835410180407382
+Solvent Energy = -0.00835410180407382
+cycle= 4 E= -3456.3332973591  delta_E= -0.00244  |g|= 0.0686  |ddm|= 0.155
+  HOMO = -0.218086996048275  LUMO = -0.0721647572943135  gap/eV = 3.97075
+PCM E_diel = -0.00764343232704791
+Solvent Energy = -0.00764343232704791
+cycle= 5 E= -3456.33433965664  delta_E= -0.00104  |g|= 0.0157  |ddm|= 0.069
+  HOMO = -0.217797107923227  LUMO = -0.0717707447326662  gap/eV = 3.97358
+PCM E_diel = -0.00779955178431847
+Solvent Energy = -0.00779955178431847
+cycle= 6 E= -3456.33439120472  delta_E= -5.15e-05  |g|= 0.00637  |ddm|= 0.0192
+  HOMO = -0.217811733062123  LUMO = -0.0717688333319089  gap/eV = 3.97403
+PCM E_diel = -0.00774362775647115
+Solvent Energy = -0.00774362775647115
+cycle= 7 E= -3456.3344007581  delta_E= -9.55e-06  |g|= 0.00102  |ddm|= 0.00574
+  HOMO = -0.217838785299839  LUMO = -0.0717898387301385  gap/eV = 3.97419
+PCM E_diel = -0.0077519302115712
+Solvent Energy = -0.0077519302115712
+cycle= 8 E= -3456.33440094839  delta_E= -1.9e-07  |g|= 0.000468  |ddm|= 0.0013
+  HOMO = -0.217834943932792  LUMO = -0.0717819806749991  gap/eV = 3.97430
+PCM E_diel = -0.00775086444920276
+Solvent Energy = -0.00775086444920276
+cycle= 9 E= -3456.33440100793  delta_E= -5.95e-08  |g|= 0.000123  |ddm|= 0.00057
+  HOMO = -0.21783348799859  LUMO = -0.0717793255916022  gap/eV = 3.97434
+PCM E_diel = -0.00775138311556224
+Solvent Energy = -0.00775138311556224
+cycle= 10 E= -3456.33440101148  delta_E= -3.55e-09  |g|= 4.87e-05  |ddm|= 0.000158
+  HOMO = -0.217835595818955  LUMO = -0.0717830473908473  gap/eV = 3.97429
+PCM E_diel = -0.00775073081988353
+Solvent Energy = -0.00775073081988353
+Extra cycle  E= -3456.33440101029  delta_E= 1.2e-09  |g|= 8.04e-05  |ddm|= 0.000129
+converged SCF energy = -3456.33440101029

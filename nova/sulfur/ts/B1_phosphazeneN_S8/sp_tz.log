@@ -1,0 +1,416 @@
+#INFO: **** input file is /home/user/nova/nova/sulfur/ts.py ****
+"""Barrier estimates for amine / phosphazene / phosphoramidate attack by S8, thiyl radicals and polysulfide anions.
+Stages (idempotent; files in ts/<rxn>/):
+  scan    GFN2/ALPB(CS2) relaxed scan of the driving distance (xtb $scan)           -> scan.json, scan_frames.xyz
+  dftscan B3LYP-D3BJ/def2-SVP + PCM(eps 3.5, liquid S) single points on every frame   -> dftscan.json (DFT path maximum)
+  tsopt   SVP+PCM TS search with geomeTRIC from the DFT path maximum; GFN2 Hessian as the start, 25-step rounds,
+          stops if the driving distance slides > 0.45 A off the guess, geometry saved every step (ts_cur.xyz)                                      -> ts_svp.xyz
+  sp      def2-TZVP+PCM on the TS (or the path max if tsopt failed) and on SVP-optimised separated reactants;
+          G_RRHO from GFN2 (TS imag mode dropped); 1 M standard state               -> result.json
+  table   ts/RESULTS.md
+Usage: python ts.py STAGE RXN NTHREADS   |   python ts.py table
+Caveats: B3LYP low on barriers by ~10-20 kJ/mol; PCM eps 3.5 is a proxy for the S8 melt; GFN2 thermo at DFT geometries."""
+import os, sys, re, json, glob, subprocess
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); TSD = os.path.join(HERE, "ts")
+XTB = "/tmp/claude-0/s/494505667444/scratchpad/tools/xtb-dist/bin/xtb"
+HART = 2625.4996; RG = 8.314462618e-3; EPS = 3.5
+RXNS = {   # value order: ionic amine route, phosphazene, phosphoramidate, PMe3 reference
+ "B6_Me2NH_S8":                dict(smi="C[NH:1]C.[S:2]1SSSSSSS1", drive=(1, 2, 3.4, 1.70)),
+ "B7_Me2NH_S8_2amine":         dict(smi="C[N:1]([H:3])C.[S:2]1SSSSSSS1.C[NH:4]C", drive=(1, 2, 3.4, 1.70), extra=[(3, 4, 1.95)]),
+ "B1_phosphazeneN_S8":         dict(smi="CP(C)(C)=[N:1]C.[S:2]1SSSSSSS1", drive=(1, 2, 3.4, 1.70)),
+ "B5_MeSSrad_phosphazeneN":    dict(smi="CP(C)(C)=[N:1]C.CS[S:2]", drive=(1, 2, 3.3, 1.75)),
+ "B9_MeSSanion_phosphazeneP":  dict(smi="C[P:1](C)(C)=NC.CS[S-:2]", drive=(1, 2, 3.8, 2.15)),
+ "B3_phosphoramidateN_S8":     dict(smi="COP(=O)(OC)[NH:1]C.[S:2]1SSSSSSS1", drive=(1, 2, 3.4, 1.70)),
+ "B4_MeSSrad_abstracts_HN":    dict(smi="COP(=O)(OC)N([H:1])C.CS[S:2]", drive=(1, 2, 3.0, 1.35)),
+ "B8_MeSSanion_phosphoramidateP": dict(smi="CO[P:1](=O)(OC)NC.CS[S-:2]", drive=(1, 2, 3.8, 2.20)),
+ "B2_PMe3_S8_ref":             dict(smi="C[P:1](C)C.[S:2]1SSSSSSS1", drive=(1, 2, 3.6, 2.05)),
+}
+def safe(n): return re.sub(r"[^A-Za-z0-9_.=()-]", "_", n)
+def rxyz(p):
+    L = open(p).read().split("\n"); n = int(L[0])
+    return [l.split()[0] for l in L[2:2 + n]], np.array([[float(v) for v in l.split()[1:4]] for l in L[2:2 + n]])
+def wxyz(p, sy, X, c=""):
+    open(p + ".tmp", "w").write(f"{len(sy)}\n{c}\n" + "".join(f"{s} {x:.6f} {y:.6f} {z:.6f}\n" for s, (x, y, z) in zip(sy, X)))
+    os.replace(p + ".tmp", p)
+def jdump(o, p): json.dump(o, open(p + ".tmp", "w"), indent=1); os.replace(p + ".tmp", p)
+def sh(cmd, cwd):
+    return subprocess.run("ulimit -s unlimited; " + cmd, shell=True, cwd=cwd,
+                          env=dict(os.environ, OMP_NUM_THREADS=os.environ.get("OMP_NUM_THREADS", "1"), OMP_STACKSIZE="1G")).returncode
+def molinfo(smi):
+    from rdkit import Chem
+    p = Chem.SmilesParserParams(); p.removeHs = False
+    m = Chem.AddHs(Chem.MolFromSmiles(smi, p))
+    return m, Chem.GetFormalCharge(m), sum(a.GetNumRadicalElectrons() for a in m.GetAtoms())
+def embed(fm, seed):
+    from rdkit.Chem import AllChem
+    ps = AllChem.ETKDGv3(); ps.randomSeed = seed
+    if AllChem.EmbedMolecule(fm, ps) != 0:
+        ps.useRandomCoords = True
+        if AllChem.EmbedMolecule(fm, ps) != 0: raise RuntimeError("embed failed")
+    try:
+        if AllChem.MMFFHasAllMoleculeParams(fm): AllChem.MMFFOptimizeMolecule(fm, maxIters=500)
+        else: AllChem.UFFOptimizeMolecule(fm, maxIters=500)
+    except Exception: pass
+    return fm.GetConformer().GetPositions()
+def skew(u): return np.array([[0, -u[2], u[1]], [u[2], 0, -u[0]], [-u[1], u[0], 0]])
+def rot_to(a, b):
+    v = np.cross(a, b); c = float(np.dot(a, b))
+    if np.linalg.norm(v) < 1e-8:
+        if c > 0: return np.eye(3)
+        p = np.cross(a, [1, 0, 0]); p = p if np.linalg.norm(p) > 1e-3 else np.cross(a, [0, 1, 0]); p /= np.linalg.norm(p)
+        return 2 * np.outer(p, p) - np.eye(3)
+    K = skew(v); return np.eye(3) + K + K @ K / (1 + c)
+def rot_axis(u, t): K = skew(u); return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
+def unmapped(fm):
+    from rdkit import Chem
+    f = Chem.Mol(fm)
+    for a in f.GetAtoms(): a.SetAtomMapNum(0)
+    return Chem.MolToSmiles(Chem.RemoveHs(f))
+
+def build(name, wd):
+    from rdkit import Chem
+    rx = RXNS[name]; m, chg, uhf = molinfo(rx["smi"])
+    idx = {a.GetAtomMapNum(): a.GetIdx() for a in m.GetAtoms() if a.GetAtomMapNum()}
+    mp = []; fms = Chem.GetMolFrags(m, asMols=True, fragsMolAtomMapping=mp)
+    X = np.zeros((m.GetNumAtoms(), 3)); fragof = {}
+    for k, (fm, mm) in enumerate(zip(fms, mp)):
+        P = embed(fm, 11 + k)
+        for j, i in enumerate(mm): X[i] = P[j]; fragof[i] = k
+    i1, i2 = idx[rx["drive"][0]], idx[rx["drive"][1]]
+    anchors = [(i1, i2, rx["drive"][2])] + [(idx[a], idx[b], d) for a, b, d in rx.get("extra", [])]
+    placed = set(mp[fragof[i1]])
+    for ia, ib, d in anchors:
+        A = sorted(placed); B = list(mp[fragof[ib]]); ca = X[list(mp[fragof[ia]])].mean(0)
+        u = X[ia] - ca; u = u / np.linalg.norm(u) if np.linalg.norm(u) > 0.3 else np.array([0, 0, 1.0])
+        Y = X[B] - X[ib]; v = Y.mean(0); v = v / np.linalg.norm(v) if np.linalg.norm(v) > 0.3 else np.array([1.0, 0, 0])
+        Y = Y @ rot_to(v, u).T; p = X[ia] + u * d; best = None
+        for t in np.linspace(0, 2 * np.pi, 36, endpoint=False):
+            Z = Y @ rot_axis(u, t).T + p; dm = np.linalg.norm(Z[:, None] - X[A][None], axis=2)
+            dm[B.index(ib), A.index(ia)] = 99; s = dm.min()
+            if best is None or s > best[0]: best = (s, Z)
+        X[B] = best[1]; placed |= set(B)
+    sy = [a.GetSymbol() for a in m.GetAtoms()]; wxyz(os.path.join(wd, "start.xyz"), sy, X, name)
+    frags = []
+    for fm in fms:
+        u_ = unmapped(fm); _, c, s = molinfo(u_); frags.append(dict(smi=u_, chrg=c, uhf=s))
+    jdump(dict(name=name, chrg=chg, uhf=uhf, i1=i1, i2=i2, drive=rx["drive"], frags=frags), os.path.join(wd, "info.json"))
+
+def frames(p):
+    L = open(p).read().split("\n"); out = []; i = 0
+    while i < len(L) and L[i].strip():
+        n = int(L[i]); e = re.search(r"energy:\s*(-?\d+\.\d+)", L[i + 1])
+        out.append((float(e.group(1)) if e else None, [l.split()[0] for l in L[i + 2:i + 2 + n]],
+                    np.array([[float(v) for v in l.split()[1:4]] for l in L[i + 2:i + 2 + n]]))); i += n + 2
+    return out
+
+def scan(name):
+    wd = os.path.join(TSD, name); os.makedirs(wd, exist_ok=True)
+    if os.path.exists(os.path.join(wd, "scan.json")): return
+    build(name, wd); I = json.load(open(os.path.join(wd, "info.json")))
+    d0, d1 = I["drive"][2], I["drive"][3]; n = int(round(abs(d0 - d1) / 0.1)) + 1
+    open(os.path.join(wd, "scan.inp"), "w").write(
+        f"$constrain\n force constant=1.0\n distance: {I['i1'] + 1}, {I['i2'] + 1}, {d0}\n$scan\n 1: {d0},{d1},{n}\n$end\n")
+    sh(f"{XTB} start.xyz --gfn 2 --alpb cs2 --opt --input scan.inp --chrg {I['chrg']} --uhf {I['uhf']} > scan.out 2>&1", wd)
+    F = frames(os.path.join(wd, "xtbscan.log"))
+    if len(F) < n: raise RuntimeError(f"scan has {len(F)}/{n} frames")
+    os.replace(os.path.join(wd, "xtbscan.log"), os.path.join(wd, "scan_frames.xyz"))
+    E = np.array([f[0] for f in F]); d = [float(np.linalg.norm(f[2][I["i1"]] - f[2][I["i2"]])) for f in F]
+    jdump(dict(r=d, dE_kJ=list((E - E[0]) * HART), imax=int(np.argmax(E))), os.path.join(wd, "scan.json"))
+
+def mkmf(sy, X, chg, uhf, basis, log=None):
+    from pyscf import gto, dft
+    mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(sy, X)], basis=basis, charge=chg, spin=uhf, unit="Angstrom",
+                verbose=4 if log else 0, output=log, max_memory=9000)
+    mf = (dft.UKS(mol) if uhf else dft.RKS(mol)).density_fit(); mf.xc = "b3lyp"; mf.disp = "d3bj"
+    mf.conv_tol = 1e-8; mf.max_cycle = 150; mf = mf.PCM(); mf.with_solvent.eps = EPS
+    return mf
+def energy(sy, X, chg, uhf, basis, log=None):
+    mf = mkmf(sy, X, chg, uhf, basis, log); e = mf.kernel()
+    if not mf.converged:
+        mf2 = mf.newton(); e = mf2.kernel(mf.make_rdm1())
+        if not mf2.converged: raise RuntimeError("SCF not converged")
+    return float(e)
+
+def dftscan(name):
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
+    R = json.load(open(out)) if os.path.exists(out) else dict(E=[])
+    if R.get("done"): envelope(name); return
+    F = frames(os.path.join(wd, "scan_frames.xyz"))
+    for k in range(len(R["E"]), len(F)):          # checkpoint after every frame
+        R["E"].append(energy(F[k][1], F[k][2], I["chrg"], I["uhf"], "def2-svp")); jdump(R, out)
+    E = np.array(R["E"]); k = int(np.argmax(E)); R.update(dE_kJ=list((E - E[0]) * HART), imax=k, done=True,
+        flag="no_barrier" if k == 0 else ("max_at_end" if k == len(E) - 1 else "ok"))
+    wxyz(os.path.join(wd, "guess.xyz"), F[k][1], F[k][2], f"{name} DFT path max frame {k}"); jdump(R, out); envelope(name)
+
+def envelope(name):
+    """Extra GFN2 scans back outward from the product end and from the frame after every sudden drop (> 20 kJ/mol), DFT on
+    their frames that beat the forward scan, then the lowest branch at each r. A one-way scan can hold a strained conformer
+    until it snaps (B7: 75 kJ/mol drop when S8 flips); its maximum is then no saddle guess."""
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); out = os.path.join(wd, "dftscan.json")
+    R = json.load(open(out))
+    if R.get("env"): return R
+    F = frames(os.path.join(wd, "scan_frames.xyz")); n = len(F); d0, d1 = I["drive"][2], I["drive"][3]
+    st = sorted({n - 1} | {k + 1 for k in range(n - 2) if (F[k + 1][0] - F[k][0]) * HART < -20})
+    st = [k for k in st if k > 0]; best = {k: ("f", F[k]) for k in range(n)}
+    for k0 in st:
+        bd = os.path.join(wd, f"back{k0}"); bf = os.path.join(bd, "frames.xyz"); os.makedirs(bd, exist_ok=True)
+        if not os.path.exists(bf):
+            r0 = d0 + (d1 - d0) * k0 / (n - 1); wxyz(os.path.join(bd, "start.xyz"), F[k0][1], F[k0][2], name)
+            open(os.path.join(bd, "scan.inp"), "w").write(
+                f"$constrain\n force constant=1.0\n distance: {I['i1'] + 1}, {I['i2'] + 1}, {r0:.4f}\n$scan\n 1: {r0:.4f},{d0},{k0 + 1}\n$end\n")
+            sh(f"{XTB} start.xyz --gfn 2 --alpb cs2 --opt --input scan.inp --chrg {I['chrg']} --uhf {I['uhf']} > scan.out 2>&1", bd)
+            if len(frames(os.path.join(bd, "xtbscan.log"))) < k0 + 1: raise RuntimeError(f"back scan from {k0} incomplete")
+            os.replace(os.path.join(bd, "xtbscan.log"), bf)
+        for k, f in enumerate(frames(bf)[::-1]):          # reversed: same driving distance as F[k]
+            if (f[0] - best[k][1][0]) * HART < -2: best[k] = (f"b{k0}", f)
+    EB = R.setdefault("E_back", {}); E = []; br = []
+    for k in range(n):
+        b, f = best[k]; e = R["E"][k]
+        if b != "f":
+            if str(k) not in EB: EB[str(k)] = energy(f[1], f[2], I["chrg"], I["uhf"], "def2-svp"); jdump(R, out)
+            if EB[str(k)] < e: e = EB[str(k)]
+            else: b, f = "f", F[k]
+        E.append(e); br.append(b); best[k] = (b, f)
+    E = np.array(E); k = int(np.argmax(E))
+    R.update(env=list((E - E[0]) * HART), branch=br, imax=k, env_max=float((E[k] - E[:k + 1].min()) * HART),
+             flag="no_barrier" if k == 0 else ("max_at_end" if k == n - 1 else "ok"))
+    wxyz(os.path.join(wd, "guess.xyz"), best[k][1][1], best[k][1][2], f"{name} envelope max frame {k} {br[k]}"); jdump(R, out); return R
+
+class Drift(Exception): pass
+
+def xtb_hess(sy, X, chg, uhf, T, wd, tag, opt=False):
+    d = os.path.join(wd, f"x_{tag}_{T}"); os.makedirs(d, exist_ok=True); wxyz(os.path.join(d, "in.xyz"), sy, X)
+    open(os.path.join(d, "t.inp"), "w").write(f"$thermo\n temp={T}\n$end\n")
+    sh(f"{XTB} in.xyz --gfn 2 --alpb cs2 {'--ohess vtight' if opt else '--hess'} --input t.inp --chrg {chg} --uhf {uhf} > xtb.out 2>&1", d)
+    t = open(os.path.join(d, "xtb.out")).read()
+    g = float(re.findall(r"G\(RRHO\) contrib\.\s+(-?\d+\.\d+)", t)[-1])
+    return d, g
+
+def tsopt(name):
+    from pyscf.geomopt import geometric_solver
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json"))); os.chdir(wd)
+    if os.path.exists("ts_svp.xyz") or os.path.exists("tsopt_skip.json"): return
+    R = envelope(name)
+    if R["flag"] != "ok":
+        jdump(dict(reason=R["flag"]), "tsopt_skip.json"); return
+    i1, i2 = I["i1"], I["i2"]; dist = lambda X: float(np.linalg.norm(X[i1] - X[i2])); r0 = dist(rxyz("guess.xyz")[1])
+    cur = "ts_cur.xyz" if os.path.exists("ts_cur.xyz") else "guess.xyz"
+    for rnd in range(3):       # 25-step rounds: the BFGS Hessian needs room to improve on GFN2
+        sy, X = rxyz(cur); d, _ = xtb_hess(sy, X, I["chrg"], I["uhf"], 400, wd, "tsh")
+        h = np.array([float(v) for v in open(os.path.join(d, "hessian")).read().split()[1:]]); n3 = 3 * len(sy)
+        mf = mkmf(sy, X, I["chrg"], I["uhf"], "def2-svp")
+        def cb(env):
+            Y = env["mol"].atom_coords(unit="Angstrom")
+            if abs(dist(Y) - r0) > 0.45: raise Drift(f"driving distance {r0:.2f} -> {dist(Y):.2f} A")
+            wxyz("ts_cur.xyz", sy, Y, "ts in progress")
+        try: conv, m2 = geometric_solver.kernel(mf, transition=True, hess_data=h.reshape(n3, n3).tolist(), maxsteps=25, callback=cb, prefix="geo")
+        except Drift as e:     # slid off the saddle: keep the path maximum instead
+            jdump(dict(reason=f"slid off the saddle: {e}"), "tsopt_skip.json"); return
+        X = m2.atom_coords(unit="Angstrom"); wxyz("ts_cur.xyz", sy, X, f"round {rnd}"); cur = "ts_cur.xyz"
+        if conv:
+            wxyz("ts_svp.xyz", sy, X, name); return
+    jdump(dict(reason="not converged after 75 steps"), "tsopt_skip.json")
+
+def fragref(f):
+    fd = os.path.join(TSD, "frag", safe(f["smi"])); os.makedirs(fd, exist_ok=True); out = os.path.join(fd, "res.json")
+    if os.path.exists(out): return json.load(open(out))
+    from rdkit import Chem
+    m = Chem.AddHs(Chem.MolFromSmiles(f["smi"])); X = embed(m, 5); sy = [a.GetSymbol() for a in m.GetAtoms()]
+    d, g4 = xtb_hess(sy, X, f["chrg"], f["uhf"], 400, fd, "fr", opt=True); sy, X = rxyz(os.path.join(d, "xtbopt.xyz"))
+    _, g5 = xtb_hess(sy, X, f["chrg"], f["uhf"], 500, fd, "fr")
+    from pyscf.geomopt import geometric_solver
+    here = os.getcwd(); os.chdir(fd)
+    conv, m2 = geometric_solver.kernel(mkmf(sy, X, f["chrg"], f["uhf"], "def2-svp"), maxsteps=80, prefix="geo"); os.chdir(here)
+    X = m2.atom_coords(unit="Angstrom"); wxyz(os.path.join(fd, "svp.xyz"), sy, X, f["smi"])
+    r = dict(smi=f["smi"], E_tz=energy(sy, X, f["chrg"], f["uhf"], "def2-tzvp"), G400=g4, G500=g5, svp_conv=bool(conv))
+    jdump(r, out); return r
+
+def sp(name):
+    wd = os.path.join(TSD, name); I = json.load(open(os.path.join(wd, "info.json")))
+    D = envelope(name); kind = "ts_svp" if os.path.exists(os.path.join(wd, "ts_svp.xyz")) else "path_max"
+    sy, X = rxyz(os.path.join(wd, "ts_svp.xyz" if kind == "ts_svp" else "guess.xyz"))
+    c = os.path.join(wd, f"sp_{kind}.json")
+    if not os.path.exists(c):
+        jdump(dict(E_tz=energy(sy, X, I["chrg"], I["uhf"], "def2-tzvp", log=os.path.join(wd, "sp_tz.log"))), c)
+    Ets = json.load(open(c))["E_tz"]; G = {T: xtb_hess(sy, X, I["chrg"], I["uhf"], T, wd, "ts")[1] for T in (400, 500)}
+    FR = [fragref(f) for f in I["frags"]]; nf = len(FR); dE = (Ets - sum(f["E_tz"] for f in FR)) * HART
+    res = dict(name=name, ts_kind=kind, flag=D["flag"], dE_tz_kJ=dE,
+               dE_svp_path_kJ=D["env_max"],
+               dE_gfn2_path_kJ=max(json.load(open(os.path.join(wd, "scan.json")))["dE_kJ"]))
+    for T in (400, 500):
+        res[f"dG{T}_kJ"] = dE + (G[T] - sum(f[f"G{T}"] for f in FR)) * HART + (1 - nf) * RG * T * np.log(0.0820574 * T)
+    jdump(res, os.path.join(wd, "result.json"))
+
+def table():
+    L = ["# S8 / thiyl / polysulfide barriers (B3LYP-D3BJ/def2-TZVP+PCM(3.5)//SVP+PCM, GFN2 RRHO, 1 M), kJ/mol", "",
+         "Compare with the copy-cycle window: unwanted chemistry needs dG# >= G_dec (202 at 400 K, 253 at 500 K).", "",
+         "| reaction | TS geometry | flag | dE# TZ | dG# 400 K | dG# 500 K | SVP path max | GFN2 path max |", "|---|---|---|---|---|---|---|---|"]
+    for n in RXNS:
+        p = os.path.join(TSD, n, "result.json")
+        if os.path.exists(p):
+            r = json.load(open(p))
+            L.append(f"| {n} | {r['ts_kind']} | {r['flag']} | {r['dE_tz_kJ']:.1f} | {r['dG400_kJ']:.1f} | {r['dG500_kJ']:.1f} | "
+                     f"{r['dE_svp_path_kJ']:.1f} | {r['dE_gfn2_path_kJ']:.1f} |")
+        else: L.append(f"| {n} | not done | | | | | | |")
+    L += ["", "path_max = TZ energy at the DFT maximum of the lower envelope of the forward and backward GFN2 scans (upper-bound-like estimate, TS search failed or skipped).",
+          "max_at_end: energy still rising at the end of the scan (the product is uphill; dE# is a lower bound).",
+          "Pseudo-first-order in neat S8 (~7 M): subtract RT ln 7 (6.5 kJ/mol at 400 K) for the S8 reactions."]
+    open(os.path.join(TSD, "RESULTS.md"), "w").write("\n".join(L) + "\n")
+
+if __name__ == "__main__":
+    st = sys.argv[1]
+    if st == "table": table()
+    else: dict(scan=scan, dftscan=dftscan, tsopt=tsopt, sp=sp)[st](sys.argv[2])
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='vm', release='6.18.44-fc-v4990', version='#1 SMP PREEMPT_DYNAMIC @0', machine='x86_64')  Threads 4
+Python 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+numpy 2.5.5  scipy 1.18.1  h5py 3.16.0
+Date: Tue Dec 22 16:19:48 2026
+PySCF version 2.15.1
+PySCF path  /tmp/claude-0/s/494505667444/scratchpad/venv/lib/python3.13/site-packages/pyscf
+
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 26
+[INPUT] num. electrons = 186
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = Angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 C      0.414089000000   0.769859000000  -1.071834000000 AA    0.782514801195   1.454822664532  -2.025472710997 Bohr   0.0
+[INPUT]  2 P      0.247096000000  -0.097584000000   0.508368000000 AA    0.466943766476  -0.184407034140   0.960676290493 Bohr   0.0
+[INPUT]  3 C     -1.243096000000  -1.139115000000   0.479151000000 AA   -2.349110986542  -2.152615374384   0.905464162311 Bohr   0.0
+[INPUT]  4 C      0.076129000000   1.109445000000   1.836393000000 AA    0.143862960137   2.096547200268   3.470279827068 Bohr   0.0
+[INPUT]  5 N      1.615052000000  -0.974795000000   0.813253000000 AA    3.052005956931  -1.842095577595   1.536825439981 Bohr   0.0
+[INPUT]  6 C      2.361943000000  -1.665255000000  -0.231208000000 AA    4.463425391834  -3.146875877563  -0.436919797808 Bohr   0.0
+[INPUT]  7 S      1.733193000000  -1.565041000000   2.413069000000 AA    3.275260091013  -2.957498863715   4.560039529678 Bohr   0.0
+[INPUT]  8 S      3.105251000000  -0.196377000000   3.084310000000 AA    5.868073938032  -0.371098747164   5.828501183257 Bohr   0.0
+[INPUT]  9 S      4.937627000000  -0.791334000000   2.340819000000 AA    9.330762735258  -1.495404533057   4.423506817178 Bohr   0.0
+[INPUT] 10 S      6.097664000000  -1.724898000000   3.752976000000 AA   11.522914959620  -3.259584812810   7.092096792066 Bohr   0.0
+[INPUT] 11 S      5.501330000000  -3.679066000000   3.820733000000 AA   10.396007020854  -6.952427134199   7.220138965088 Bohr   0.0
+[INPUT] 12 S      4.444464000000  -3.870110000000   5.640328000000 AA    8.398819730489  -7.313447971940  10.658675172716 Bohr   0.0
+[INPUT] 13 S      3.120956000000  -2.306094000000   5.788687000000 AA    5.897752086818  -4.357886077503  10.939033050830 Bohr   0.0
+[INPUT] 14 S      1.422963000000  -2.618581000000   4.792602000000 AA    2.689010355389  -4.948400924990   9.056705204043 Bohr   0.0
+[INPUT] 15 H      1.359591000000   1.311411000000  -1.081877000000 AA    2.569254631424   2.478207626742  -2.044451230466 Bohr   0.0
+[INPUT] 16 H     -0.411313000000   1.474613000000  -1.159646000000 AA   -0.777268921473   2.786614709723  -2.191413341447 Bohr   0.0
+[INPUT] 17 H      0.374757000000   0.067714000000  -1.902682000000 AA    0.708188093264   0.127960914799  -3.595547882140 Bohr   0.0
+[INPUT] 18 H     -2.132687000000  -0.524344000000   0.360063000000 AA   -4.030194339420  -0.990866555059   0.680420457589 Bohr   0.0
+[INPUT] 19 H     -1.290815000000  -1.679492000000   1.425913000000 AA   -2.439286827480  -3.173779908398   2.694585047457 Bohr   0.0
+[INPUT] 20 H     -1.176923000000  -1.854977000000  -0.339601000000 AA   -2.224062139701  -3.505398497367  -0.641752881628 Bohr   0.0
+[INPUT] 21 H     -0.789552000000   1.738313000000   1.634253000000 AA   -1.492037041103   3.284935488771   3.088290588249 Bohr   0.0
+[INPUT] 22 H     -0.060240000000   0.589401000000   2.784230000000 AA   -0.113837101744   1.113806467545   5.261432167798 Bohr   0.0
+[INPUT] 23 H      0.979643000000   1.715997000000   1.891315000000 AA    1.851256969847   3.242764360575   3.574067365282 Bohr   0.0
+[INPUT] 24 H      2.358473000000  -1.086927000000  -1.152591000000 AA    4.456868042181  -2.053994347395  -2.178081323639 Bohr   0.0
+[INPUT] 25 H      1.961899000000  -2.663605000000  -0.420352000000 AA    3.707451794058  -5.033483954022  -0.794350155913 Bohr   0.0
+[INPUT] 26 H      3.391350000000  -1.765287000000   0.112022000000 AA    6.408722692544  -3.335908961255   0.211690899926 Bohr   0.0
+
+nuclear repulsion = 2313.38199784035
+number of shells = 220
+number of NR pGTOs = 893
+number of NR cGTOs = 560
+basis = def2-tzvp
+ecp = {}
+CPU time:         0.99
+
+
+******** <class 'pyscf.solvent._attach_solvent.PCMDFRKS'> ********
+method = PCMDFRKS
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-08
+SCF conv_tol_grad = None
+SCF max_cycles = 150
+direct_scf = False
+chkfile to save SCF result = /tmp/tmp1w0p0qfa
+max_memory 9000 MB (current use 113 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0x14e379198180>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0x14e3791980e0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 3.5
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 0.0001
+Initial guess from minao.
+tot grids = 358296
+******** <class 'pyscf.df.df.DF'> ********
+auxbasis = None
+max_memory = 9000
+PCM E_diel = -0.000539489134994496
+Solvent Energy = -0.000539489134994496
+Calc dispersion correction with DFTD3.
+Parameters: xc=b3lyp, version=d3bj, atm=False
+init E= -3743.62810620178
+  HOMO = -0.219658983255306  LUMO = -0.111693708655687  gap/eV = 2.93788
+PCM E_diel = -0.054429765419049
+Solvent Energy = -0.054429765419049
+cycle= 1 E= -3741.66833707002  delta_E= 1.96  |g|= 0.648  |ddm|=  4.5
+  HOMO = -0.113395877060549  LUMO = -0.061690033837536  gap/eV = 1.40699
+PCM E_diel = -0.0328232611832617
+Solvent Energy = -0.0328232611832617
+cycle= 2 E= -3741.61045910884  delta_E= 0.0579  |g|= 0.772  |ddm|= 1.68
+  HOMO = -0.175271661328228  LUMO = -0.0554339924935623  gap/eV = 3.26095
+PCM E_diel = -0.0402234939948402
+Solvent Energy = -0.0402234939948402
+cycle= 3 E= -3741.76314467587  delta_E= -0.153  |g|= 0.165  |ddm|= 1.13
+  HOMO = -0.168464643139271  LUMO = -0.0592997342123253  gap/eV = 2.97053
+PCM E_diel = -0.0375460448063946
+Solvent Energy = -0.0375460448063946
+cycle= 4 E= -3741.76955389032  delta_E= -0.00641  |g|= 0.0774  |ddm|= 0.271
+  HOMO = -0.171732910438504  LUMO = -0.0610740663356129  gap/eV = 3.01118
+PCM E_diel = -0.0381749249276748
+Solvent Energy = -0.0381749249276748
+cycle= 5 E= -3741.77107435192  delta_E= -0.00152  |g|= 0.0197  |ddm|= 0.0926
+  HOMO = -0.171861841948478  LUMO = -0.0600873928634241  gap/eV = 3.04154
+PCM E_diel = -0.0379944801502386
+Solvent Energy = -0.0379944801502386
+cycle= 6 E= -3741.77115426842  delta_E= -7.99e-05  |g|= 0.00798  |ddm|= 0.0221
+  HOMO = -0.171549284648928  LUMO = -0.0600340485355637  gap/eV = 3.03448
+PCM E_diel = -0.0380624913310646
+Solvent Energy = -0.0380624913310646
+cycle= 7 E= -3741.77116874159  delta_E= -1.45e-05  |g|= 0.00222  |ddm|= 0.00902
+  HOMO = -0.171567922035424  LUMO = -0.0601288061809392  gap/eV = 3.03241
+PCM E_diel = -0.038003985191986
+Solvent Energy = -0.038003985191986
+cycle= 8 E= -3741.77116998809  delta_E= -1.25e-06  |g|= 0.000705  |ddm|= 0.00327
+  HOMO = -0.171591285445737  LUMO = -0.0601143526269426  gap/eV = 3.03344
+PCM E_diel = -0.0380194094654868
+Solvent Energy = -0.0380194094654868
+cycle= 9 E= -3741.77117012783  delta_E= -1.4e-07  |g|= 0.000157  |ddm|= 0.000966
+  HOMO = -0.171590091126526  LUMO = -0.0601138011189381  gap/eV = 3.03342
+PCM E_diel = -0.0380204784992214
+Solvent Energy = -0.0380204784992214
+cycle= 10 E= -3741.7711701329  delta_E= -5.07e-09  |g|= 0.000106  |ddm|= 0.00034
+  HOMO = -0.171586182441245  LUMO = -0.0601132994536352  gap/eV = 3.03333
+PCM E_diel = -0.0380188443474019
+Solvent Energy = -0.0380188443474019
+cycle= 11 E= -3741.77117013588  delta_E= -2.98e-09  |g|= 2.07e-05  |ddm|= 0.000115
+  HOMO = -0.17158536863817  LUMO = -0.0601130278495846  gap/eV = 3.03332
+PCM E_diel = -0.0380186089334877
+Solvent Energy = -0.0380186089334877
+Extra cycle  E= -3741.77117013574  delta_E= 1.37e-10  |g|= 3.38e-05  |ddm|= 6.79e-05
+converged SCF energy = -3741.77117013574
