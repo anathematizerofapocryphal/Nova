@@ -78,6 +78,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 | phosphinoborane:nPe:L4 | 29 | 0 / 0 | 13.9 | 0.47 | low |
 | phosphinoborane:SiMe3:L2 | 10 | 0 / 46 | 12.0 | 0.33 BURIED | med |
 | phosphinoborane:TFP:L2 | 13 | 29 / 0 | 19.2 | 0.42 | med |
+| phosphoramidate:SiMe3:L4 | 25 | 0 / 30 | 14.8 | 0.47 | low |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 11.6 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 12.0 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 12.4 | - | low |
@@ -137,7 +138,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 16.0 | 0.012 (analog+assumed+measured) | 1.00 (to 1.65) | 0.77 / 0.61 / 0.50 | -0.50 | fails | low, 0.0 | exposed |
 | 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.019 (analog+assumed+measured) | 1.10 (to 1.62) | 0.77 / 0.61 / 0.50 | -0.60 | fails | low, 0.0 | exposed |
-| 3 | phosphinoborane:TFP:L3.5 | 28 | 18.3 -> 21.1 | 0.031 (analog+assumed+measured) | 1.71 (to 3.35) | 0.79 / 0.62 / 0.50 | -1.21 | fails | low, 0.0 | interp |
+| 3 | phosphoramidate:SiMe3:L4 | 25 | 14.8 -> 17.1 | 0.028 (analog+assumed+measured) | 1.34 (to 1.73) | 0.74 / 0.60 / 0.50 | -0.84 | fails | low, 0.0 | exposed |
 
 ### C2H6 184K (delta 15.5)
 | rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
@@ -158,7 +159,7 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | carbosilane:nPe:L4 | 29 | 14.4 -> 15.1 | 0.069 (assumed+measured) | 0.69 (to 0.75) | 0.75 / 0.61 / 0.50 | -0.19 | fails | low, 0.0 | exposed |
 | 2 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 14.5 | 0.069 (assumed+measured) | 0.69 (to 0.75) | 0.75 / 0.61 / 0.50 | -0.19 | fails | low, 0.0 | exposed |
-| 3 | carbosilane:SiMe3:L4 | 27 | 12.8 -> 13.4 | 0.069 (assumed+measured) | 0.73 (to 0.86) | 0.74 / 0.60 / 0.50 | -0.23 | fails | low, 0.0 | exposed |
+| 3 | phosphoramidate:SiMe3:L4 | 25 | 14.8 -> 15.5 | 0.069 (assumed+measured) | 0.70 (to 0.79) | 0.73 / 0.60 / 0.50 | -0.20 | fails | low, 0.0 | exposed |
 
 ### CO2 280K (delta 11.7)
 | rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
@@ -179,11 +180,11 @@ The earlier dim table (GFN2 distances, 8 starts, 4 calibration pairs) is withdra
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 16.0 | 0.015 (analog+assumed+measured) | 0.42 (to 0.67) | 0.75 / 0.61 / 0.50 | +0.08 | marginal | low, 0.0 | exposed |
 | 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.021 (analog+assumed+measured) | 0.60 (to 1.05) | 0.75 / 0.60 / 0.50 | -0.10 | fails | low, 0.0 | exposed |
-| 3 | phosphinoborane:SiMe3:L4 | 28 | 12.6 -> 14.6 | 0.030 (analog+assumed+measured) | 0.97 (to 1.33) | 0.74 / 0.60 / 0.50 | -0.47 | fails | low, 0.0 | exposed |
+| 3 | phosphoramidate:SiMe3:L4 | 25 | 14.8 -> 17.1 | 0.029 (analog+assumed+measured) | 0.87 (to 1.52) | 0.73 / 0.60 / 0.50 | -0.37 | fails | low, 0.0 | exposed |
 
 ### Titan C2H6-rich 94K (delta 18.2)
 | rank | design | letter vol% | delta 298 -> T | l12 (source) | chi (worst case) | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | phosphinoborane:nPe:L4 | 29 | 13.9 -> 16.0 | 0.013 (analog+assumed+measured) | 0.70 (to 1.16) | 0.76 / 0.61 / 0.50 | -0.20 | fails | low, 0.0 | exposed |
 | 2 | carbosilane:nPe:L4 | 29 | 14.4 -> 16.6 | 0.020 (analog+assumed+measured) | 0.83 (to 1.17) | 0.76 / 0.61 / 0.50 | -0.33 | fails | low, 0.0 | exposed |
-| 3 | phosphinoborane:SiMe3:L4 | 28 | 12.6 -> 14.6 | 0.030 (analog+assumed+measured) | 1.66 (to 2.32) | 0.75 / 0.61 / 0.50 | -1.16 | fails | low, 0.0 | exposed |
+| 3 | phosphoramidate:SiMe3:L4 | 25 | 14.8 -> 17.1 | 0.028 (analog+assumed+measured) | 1.08 (to 1.31) | 0.74 / 0.60 / 0.50 | -0.58 | fails | low, 0.0 | exposed |
