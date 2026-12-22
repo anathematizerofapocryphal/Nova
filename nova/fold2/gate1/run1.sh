@@ -17,11 +17,12 @@ import subprocess as sp,os,sys,glob
 g,H=sys.argv[1:]; R="/home/user/nova"; e=dict(os.environ,GIT_INDEX_FILE=g+"/idx"); 
 if os.path.exists(g+"/idx"): os.remove(g+"/idx")
 run=lambda *a,**k:sp.run(["git","-C",R,*a],env=e,capture_output=True,text=True,**k)
-for f in sorted(glob.glob(g+"/*_[12]/md.*")):
-    if f.rsplit(".",1)[1] in("cpt","tpr","xtc","edr","gro") and os.path.getsize(f)<40e6:
+F=[f for f in glob.glob(g+"/*_[12]/md.*") if f.rsplit(".",1)[1] in("cpt","tpr","xtc","edr","gro","log")]+glob.glob(g+"/*/em.gro")+glob.glob(g+"/*/sys.top")+glob.glob(g+"/mpe.gro")
+for f in sorted(F):
+    if os.path.getsize(f)<90e6:
         b=run("hash-object","-w",f).stdout.strip(); run("update-index","--add","--cacheinfo",f"100644,{b},g1/{os.path.relpath(f,g)}")
 t=run("write-tree").stdout.strip(); c=run("commit-tree",t,"-m","container 8: latest gate-1 checkpoint (single commit, overwritten)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_019c1vskK2KeD2Rb5SoLKNrv").stdout.strip()
-p=run("push","-q","--force","origin",f"{c}:refs/heads/ws8-ckpt"); print("ckpt",c[:7],"push",p.returncode,p.stderr.strip()[-150:] if p.returncode else "")
+assert not run("ls-tree","-r","--name-only",c).stdout=="" ; p=run("push","-q","--force","origin",f"{c}:refs/heads/ws8-ckpt"); print("ckpt",c[:7],"push",p.returncode,p.stderr.strip()[-150:] if p.returncode else "")
 E
 }
 for sol in acn chcl3; do
