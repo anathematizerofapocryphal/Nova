@@ -286,9 +286,9 @@ Reading of the NH3 column: ammonolysis is thermodynamically favoured for ester (
 
 | TS | dG_act vs separated | pre-complex binding | intrinsic barrier | note |
 |---|---|---|---|---|
-| HF_PAO_shuttle (P-O-C) | -7.6 | -15.3 | +7.7 | -505 cm^-1; FAILS in HF |
-| HF_BN_shuttle (B-N) | -4.0 | -89.6 | +85.7 | soft -64 cm^-1 TS, tentative; fails |
-| ⚠️ INVALID: HF_PA1_shuttle (P-N) | 198 printed | - | - | INVALID: 0 imaginary modes; v2 pending |
+| ⚠️ INVALID: HF_PAO_shuttle (P-O-C) | -7.6 | -15.3 | +7.7 | INVALID (22 Dec, C2): search hit "Maximum iterations reached (80)"; closest of the three (grad rms 3e-5, one mode -505 cm^-1) but not converged. The "FAILS in HF" verdict is WITHDRAWN. Rerunning |
+| ⚠️ INVALID: HF_BN_shuttle (B-N) | -4.0 | -89.6 | +85.7 | INVALID (22 Dec, C2): hit the 80-step limit and is not a stationary point (grad rms 9e-4). The "fails" verdict is WITHDRAWN. Rerunning |
+| ⚠️ INVALID: HF_PA1_shuttle (P-N) | 198 printed | - | - | INVALID: 0 imaginary modes, and (22 Dec) hit the 80-step limit; not a stationary point (grad rms 5e-4). Rerunning |
 
 This supersedes the coordinator's "pre-complex barrier still needed".
 
@@ -296,7 +296,7 @@ This supersedes the coordinator's "pre-complex barrier still needed".
 
 **Verdict.** Ruled out for N-linked and P-O-C backbones (thermodynamic hydrolysis plus barrier too low). Only sulfamide S-N and amide-like links are marginal thermodynamically, with no barrier data. Confidence medium-high for "ruled out" on current link set.
 
-**Open questions.** P-N shuttle v2; whether non-protic-leaving-group links (B-O, Si-O, P-C) survive; fluoride buffering.
+**Open questions.** No valid HF kinetic barrier exists as of 22 Dec: all three are rerunning with convergence checks, so HF is hostile thermodynamically (solvolysis, unaffected) but UNDECIDED kinetically. P-N shuttle v2; whether non-protic-leaving-group links (B-O, Si-O, P-C) survive; fluoride buffering.
 
 **Sources.** ws2 b61832b4 (RESULTS.md, HANDOFF.md), f02e901b; ws4 df3f5777.
 
@@ -1073,7 +1073,7 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 | ⚠️ INVALID bare-PCM NH4+ acid switch (-76, -48) and early +11/+25 | translation | PCM under-solvates NH4+ ~55 kJ/mol | cluster-continuum, +67/+96/+81 |
 | ⚠️ UNRELIABLE K2S5 melt on GFN1 | ws0 melt | GFN2 blew up in step 1; thiazyl_phos failed at 2 ps | contacts only |
 | ⚠️ INVALID HF_PA1 TS 198 kJ/mol | ws2 ts2 | optimiser fell into a minimum, 0 imaginary modes | PA1 v2 |
-| ⚠️ UNRELIABLE barriers from the old ts_opt.py | acn/ts_opt.py before ws6 df28520; copies in ws2 solv2/ts2, ws4 switch2/tsopt, ws7 | a TS search that hit 80 steps was accepted as converged, and a final Hessian could mix geometries after a restart. Older NH3 barriers were checked against their logs: all converged except cyanoacetylene (169, already rejected). HF barriers (P-O-C, B-N, P-N) and IM2/PP3 are not yet checked | fixed script; check each log for "Maximum iterations reached" |
+| ⚠️ UNRELIABLE barriers from the old ts_opt.py | acn/ts_opt.py before ws6 df28520; copies in ws2 solv2/ts2, ws4 switch2/tsopt, ws7 | a TS search that hit 80 steps was accepted as converged, and a final Hessian could mix geometries after a restart. Older NH3 barriers were checked against their logs: all converged except cyanoacetylene (169, already rejected). all three HF barriers were checked on 22 Dec and ALL hit the 80-step limit, so the P-O-C and B-N "fails in HF" verdicts are withdrawn (their Hessians were each made at one geometry, so only bug 2 is implicated); IM2/PP3 not yet checked | fixed script; check each log for "Maximum iterations reached" |
 | ⚠️ INVALID old NH3 TS runs | ws6 before 7be06d71 | no checkpoints; PA1/SA1/BN2 lost at 60-80%; PN1 never started | ts_opt runs (SA1 done) |
 | ⚠️ INVALID NH3+HCN_NH4 176.0 and NH3+cyanoacetylene 168.7 | acn/ts | 4-centre artefact (3 imag. modes) / wrong mechanism | cancelled |
 | ⚠️ UNRELIABLE CO2 l12 = 0.16 on non-hydrocarbon backbones | cellmodels, ws5 | over-extension (hydrocarbon aromatics 0.037/-0.011/0.023) | measured/engineered l12 |
