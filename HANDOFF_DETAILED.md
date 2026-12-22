@@ -1112,6 +1112,16 @@ Columns as requested. Formulas are computed with RDKit from the SMILES shown; po
 
 ---
 
+## 8.8 FIRST CARBON-ATTACK BARRIER (C6, 22 Dec) - PRELIMINARY, DO NOT QUOTE AS FINAL
+
+**amm_PA_SN2 = 119.8 kJ/mol** (240 K, 1 M, liquid NH3), for NH3 attacking the O-methyl carbon of the phosphonamidate model CP(=O)(OC)NC. The search converged, NH3 sits behind the carbon, and one xTB mode joins reactants to product. ⚠️ **The final DFT mode check is still running: this is PRELIMINARY.**
+
+**Read against the window:** the NH3 decay target is 103-118 kJ/mol, so 119.8 sits just above it, and B3LYP tends to read low here, which would push a corrected value further above. **On this one test the plain O-CH3 link passes.** That is the first carbon-attack result that does not fail.
+
+⚠️ **But it is NOT a pass for PA, and C6 says so explicitly.** The real registry chain carries an N on the attacked carbon, which the plain O-CH3 model omits, and the rough xTB scan for the true chain peaked about 25 kJ/mol LOWER. If that carries into DFT it lands near 95, below the target. **So amm_PAchain_SN2 is what decides PA**, and C6 has moved it to the front of the queue, ahead of the PN1 acid run. To free a slot, C6 will stop PA1_NH4 once it converges and skip its final Hessian, since it is only a partway point and not a barrier.
+
+✅ **Independent cross-check available.** The coordinator's sn2C_triester_neutral - NH3 attacking the methyl carbon of the neutral triester (MeO)3PO - is a different molecule undergoing the same reaction, run on the same code by a different container, and C6 expects it in the same region. **If the two land far apart, one of them is wrong**, which is a genuine check rather than a repeat. This was not designed as a cross-check; it falls out of the anion comparison having a neutral arm.
+
 ## 8.9 AUDIT OF EVERY STORED dG_act (C6 audited, C0 ruled, 22 Dec)
 
 C6 went through every stored dG_act in `nova/acn/ts`. **PN1_NH4 never wrote one**, so nothing had to be retracted there. C6 relabelled one of its own withdrawn files, NH3+cyanamide_NH4.unconverged1 (6), as NOT_A_BARRIER. **Two are checked and valid: PA1_shuttle (200) and SA1_ownH (252)** - both still upper bounds, and SA1_ownH is the internal-H route rather than the relay.
