@@ -21,6 +21,7 @@ CREST = os.environ.get("CREST", "/tmp/claude-0/s/896897913777/scratchpad/crest/c
 WORK = os.environ.get("F2WORK", "/tmp/claude-0/s/896897913777/scratchpad/f2work2")
 CK = os.path.join(HERE, "ck"); RES = os.path.join(HERE, "res2")
 HART = 2625.4996; NREP = 2; NSEQ = int(os.environ.get("F2NSEQ", "4"))
+NATCAP = 200   # 22 Dec: kpush stops growing with Nat above 200 atoms (mPE control, 302 atoms: bias detached atoms)
 BIAS = [(1.5, 1.3), (0.75, 1.3), (0.375, 1.3), (1.5, 0.78), (0.75, 0.78), (0.375, 0.78)]  # kpush = f*1e-3*Nat Eh, alpha bohr^-2 (halved 15 Dec 03:10: MD overheated)
 PIECE_PS = {12: 50.0, 20: 25.0, 30: 15.0}       # keeps one piece under ~12 min on one core
 GAS_FALLBACK = False                               # ctrl.py sets True
@@ -38,6 +39,12 @@ def tasks():   # F2FAMS = comma list restricts families (optional)
 def sh(cmd, wd, log):
     with open(os.path.join(wd, log), "w") as f:
         return subprocess.call(cmd, cwd=wd, stdout=f, stderr=subprocess.STDOUT, env=ENV)
+
+BONDS = {}
+def intact(x):   # every reference bond < 1.9 A, or < 2.2 A if it involves Si or heavier
+    B, n = BONDS["b"], BONDS["n"]
+    X = np.array([[float(v) for v in l.split()[1:4]] for l in x[2:2 + n]])
+    return bool(np.all(np.linalg.norm(X[B[:, 0]] - X[B[:, 1]], axis=1) < 1.9 + 0.3 * BONDS["heavy"]))
 
 def frames(fn):
     L = open(fn).read().split("\n"); out = []; i = 0
@@ -62,6 +69,8 @@ def run(t):
     st = json.load(open(st_fn)) if os.path.exists(st_fn) else {"md": 0, "opt": 0}
     save = lambda: json.dump(st, open(st_fn + ".tmp", "w")) or os.replace(st_fn + ".tmp", st_fn)
     m, bb, smi = fs.build(fam, q); nat = m.GetNumAtoms()
+    BONDS["b"] = np.array([(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in m.GetBonds()]); BONDS["n"] = nat
+    BONDS["heavy"] = np.array([max(b.GetBeginAtom().GetAtomicNum(), b.GetEndAtom().GetAtomicNum()) >= 14 for b in m.GetBonds()])
     # ---- init
     if not os.path.exists(os.path.join(ck, "cur.xyz")):
         k0 = st.get("init_skip", 0)
@@ -100,11 +109,15 @@ def run(t):
                 open(os.path.join(md, "md.inp"), "w").write(
                     f"$md\n time={pps}\n temp=300.0\n step=1.0\n shake=0\n hmass=4\n dump=250.0\n"
                     f" restart={'true' if rst else 'false'}\n"
-                    f"$metadyn\n save=10\n kpush={f * 1e-3 * nat:.4f}\n alp={a}\n$end\n")
+                    f"$metadyn\n save=10\n kpush={f * 1e-3 * min(nat, NATCAP):.4f}\n alp={a}\n$end\n")
                 sh([XTB, "cur.xyz", "--gfnff", "--alpb", solv, "--input", "md.inp", "--metadyn"], md, "md.log")
                 shutil.copy(os.path.join(md, "md.log"), os.path.join(wd, f"md_{k}.log"))
                 src = os.path.join(md, "xtb.trj")
                 fr = frames(src) if os.path.exists(src) else []
+                ib = next((i for i, x in enumerate(fr) if not intact(x)), None)   # 22 Dec: all-atom integrity
+                if ib is not None:     # a bond broke: keep only frames well before it, never the restart file
+                    fr = fr[:max(0, ib - 4)]
+                    if os.path.exists(os.path.join(md, "mdrestart")): os.remove(os.path.join(md, "mdrestart"))
                 if len(fr) >= 0.95 * pps / 0.25 and os.path.exists(os.path.join(md, "mdrestart")): ok = True; break
                 if len(fr) >= 24:     # "MD is unstable" abort after >= 6 ps: keep the trajectory minus its last 1 ps
                     fr = fr[:-4]; ok = "partial"; break
