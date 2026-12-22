@@ -70,6 +70,7 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | silane:TFP:L4 | 36 | 21 / 32 | 18.8 | 0.52 | low |
 | silane:nPe:L4 | 31 | 0 / 28 | 11.3 | 0.50 | low |
 | silane:SiMe3:L2 | 11 | 0 / 65 | 10.3 | 0.32 BURIED | med |
+| silane:TFP:L2 | 14 | 32 / 32 | 19.7 | 0.38 | med |
 | siloxane:SiMe3:L2.5 | 15 | 0 / 63 | 10.7 | - | med |
 | siloxane:SiMe3:L3.0 | 20 | 0 / 61 | 10.9 | - | low |
 | siloxane:SiMe3:L3.5 | 24 | 0 / 58 | 11.2 | - | low |
@@ -85,6 +86,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 | silane:SiMe3:L2.5 | 16 | 0 / 63 | 10.5 | - | med |
 | silane:SiMe3:L3.0 | 20 | 0 / 60 | 10.7 | - | low |
 | silane:SiMe3:L3.5 | 25 | 0 / 58 | 10.9 | - | low |
+| silane:TFP:L2.5 | 20 | 29 / 32 | 19.5 | - | med |
+| silane:TFP:L3.0 | 25 | 27 / 32 | 19.2 | - | low |
+| silane:TFP:L3.5 | 31 | 24 / 32 | 19.0 | - | low |
 
 ## Ranked: best 3 per liquid. chi = V1[(d1-d2)^2 + 2 l12 d1 d2]/RT; chi_crit = 0.5(1+1/sqrt(r))^2 for N = 4 (compact oligomer), 20 and infinite chain; margin = chi_crit(inf) - chi. Robust needs margin > 0.45 (delta +-1.5). Letter fraction must be 10-30 vol%. log10 x_ideal: Walden dSfus 56.5 J/mol/K with Tm 250 K for med risk (crude).
 
@@ -112,9 +116,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### C2H6 94K (delta 19.1)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.94 | 0.78 / 0.62 / 0.50 | -0.44 | fails | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.96 | 0.79 / 0.62 / 0.50 | -0.46 | fails | low, 0.0 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.97 | 0.79 / 0.62 / 0.50 | -0.47 | fails | low, 0.0 | interp |
+| 1 | silane:TFP:L3.0 | 25 | 19.2 | 0.020 (default 0.02 (missing TMS)) | 0.88 | 0.80 / 0.63 / 0.50 | -0.38 | fails | low, 0.0 | interp |
+| 2 | silane:TFP:L2.5 | 20 | 19.5 | 0.020 (default 0.02 (missing TMS)) | 0.89 | 0.80 / 0.63 / 0.50 | -0.39 | fails | med, -4.9 | interp |
+| 3 | silane:TFP:L2 | 14 | 19.7 | 0.020 (default 0.02 (missing TMS)) | 0.92 | 0.80 / 0.63 / 0.50 | -0.42 | fails | med, -4.9 | exposed |
 
 ### C2H6 184K (delta 15.5)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
@@ -126,9 +130,9 @@ rms 1.77 over 6 refs. Class corrections applied (scaled by the volume fraction o
 ### CO2 220K (delta 18.8)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.75 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
-| 2 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
-| 3 | siloxane:TFP:L3.0 | 24 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
+| 1 | silane:TFP:L3.0 | 25 | 19.2 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.77 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
+| 2 | carbosilane:TFP:L3.5 | 27 | 17.6 | 0.020 (default 0.02 (missing TMS)) | 0.30 | 0.75 / 0.61 / 0.50 | +0.20 | marginal | low, 0.0 | interp |
+| 3 | siloxane:TFP:L3.5 | 29 | 17.4 | 0.020 (default 0.02 (missing HMDSO)) | 0.31 | 0.76 / 0.61 / 0.50 | +0.19 | marginal | low, 0.0 | interp |
 
 ### CO2 250K (delta 15.9)
 | rank | design | letter vol% | delta | l12 (source) | chi | chi_crit N4 / N20 / inf | margin | verdict | cryst risk, log10 x_ideal | letters |
