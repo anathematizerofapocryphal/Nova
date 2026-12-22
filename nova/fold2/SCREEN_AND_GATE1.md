@@ -20,8 +20,10 @@ Hildebrand is poor for polar and H-bonding liquids; side-chain entropy and count
 - It ranks the control's solvents correctly (MeCN 0.51, chloroform 0.03), but it does not show that mPE folds in MeCN. So a
   burial-only budget can't kill a chain that has strong specific contacts (stacking, metal, dative) at ratios near 0.5.
 - A chain with NO such contacts needs a ratio of about 2 or more at full burial (half buried, bill just covered).
-- **thiazyl_phos: DROP.** Worst or near-worst ratio in MeCN and NH3, no NH in the backbone to make its own bonds,
-  4 rotors per unit. It was first in line for gate 3 (easiest to parametrise). That was the wrong reason to pick it.
+- **thiazyl_phos: moved from first to LAST, not ruled out.** (First version said DROP; softened 15:02.) Worst or near-worst ratio in MeCN
+  and NH3, no NH in the backbone to make its own bonds, 4 rotors per unit. In NH3 even full burial (63) only just covers the low
+  end of its bill (52-105). But the screen is rough and mPE folds at 0.51, so this is a priority call, not proof.
+  It had been first because it was the easiest to parametrise, which was the wrong reason.
 - phosphoramidate, mixPA_BN_one: below 2 in NH3. Not first choice; kept in reserve.
 - **aminoborane: the only non-peptide candidate that passes in NH3 (2.3)**. Prefer isobutyl-rich sequences (pay 42-102 across the 8
   sequences). Costs more to set up: every boron parameter must be derived.
@@ -52,3 +54,8 @@ Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 
 - HOLDS is only a licence for gate 2 (fold from scratch), never proof of folding. Gate 3 needs gates 1 and 2.
 - Interruptions: GROMACS checkpoint every 5 min, all runs resumable (-cpi). Checkpoints copied off this machine every <= 30 min to a
   separate branch, ws8-ckpt, that holds only the latest copy.
+
+## 5. Update 15:02
+- The coordinator withdrew two of its rule-outs (burial at 240 K; aggregation always wins). This screen never used them: it takes each
+  group's own volume and each solvent's own mismatch, and section 3 already argued against both. The ranking is unchanged.
+- No candidate is ruled out by this screen. It only sets the order: aminoborane, then mixPA_BN_one / phosphoramidate, then thiazyl_phos.

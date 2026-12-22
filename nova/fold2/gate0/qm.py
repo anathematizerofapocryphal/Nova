@@ -46,12 +46,12 @@ def run(it):
             for i in range(len(X)): c.SetAtomPosition(i,X[i].tolist())
         X=c.GetPositions(); X=opt(geo(s,X),"%d %d %d %d %.1f %.1f"%(*[i+1 for i in q],deg-.2,deg+.2)); psi4.core.clean_options(); psi4.set_options({"scf_type":"df"})
         r.update(s=s,X=X.tolist(),q=[int(i) for i in q],E=psi4.energy("b3lyp-d3bj/def2-tzvp",molecule=P(geo(s,X))))
-    elif k in("dim","sapt"):
+    elif k in("dim","sapt","wb"):
         z=float(a[1]); d=D["mono"]; s=d["s"]; X=np.array(d["X"]); m,_,_=mol("mb"); ring=list(m.GetSubstructMatch(Chem.MolFromSmarts("c1ccccc1"))); X-=X[ring].mean(0)
         nrm=np.linalg.svd(X[ring])[2][2]; ip=[i for i in ring if m.GetAtomWithIdx(i).GetDegree()==3 and any(b.GetSymbol()=="C" and not b.GetIsAromatic() for b in m.GetAtomWithIdx(i).GetNeighbors())][0]; x=X[ip]/np.linalg.norm(X[ip]); x-=nrm*(x@nrm); x/=np.linalg.norm(x); X=X@np.c_[x,np.cross(nrm,x),nrm]
         Y=X*[-1,-1,1] if a[0]=="ap" else X.copy(); Y=Y+[0,1.6,z]
         M=P(geo(s,X)+"\n--\n0 1\n"+geo(s,Y)); psi4.set_options({"scf_type":"df"})
-        e=psi4.energy("sapt0/jun-cc-pvdz",molecule=M) if k=="sapt" else psi4.energy("b3lyp-d3bj/def2-tzvp",bsse_type="cp",molecule=M)
+        e=psi4.energy("sapt0/jun-cc-pvdz",molecule=M) if k=="sapt" else psi4.energy(("wb97m-v" if k=="wb" else "b3lyp-d3bj")+"/def2-tzvp",bsse_type="cp",molecule=M)
         r.update(s=s,XA=X.tolist(),XB=Y.tolist(),Eint_kJ=e*2625.4996)
     r["min"]=round((time.time()-t)/60,1); save(r); print(time.strftime("%H:%M"),it,r["min"],"min",r.get("Eint_kJ",""),flush=True)
 if __name__=="__main__":

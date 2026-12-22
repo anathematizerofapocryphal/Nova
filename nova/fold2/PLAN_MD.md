@@ -69,3 +69,9 @@ charges (HF/6-31G*) fitted on a capped repeat unit.
   distance within 0.2 A, for both.
 - One repair attempt per item. The final set must pass (a), (b) and (c) together. If an item still fails: stop, report, no gate 1.
 - Not covered by gate 0: whether the balance of solvent and stacking is right. That is what gate 1 tests.
+- Added 22 Dec 15:02, before any dimer data (coordinator's question): what if the stacking references disagree, or agree and are both off?
+  wB97M-V/def2-TZVP (counterpoise-corrected) is run at the best distance of BOTH orientations regardless: 2 points, slow but possible.
+  If its well depth differs from B3LYP-D3(BJ) by more than 20%, wB97M-V is the depth reference; otherwise B3LYP-D3(BJ) stays.
+  SAPT0 is reported but never decides. Distances always come from the B3LYP-D3(BJ) scan. If the wB97M-V points can't be
+  finished and SAPT0 and B3LYP-D3(BJ) differ by more than 20%, item (c) is unresolved, which counts as not passed. wB97M-V is still an
+  approximation, not a coupled-cluster benchmark.
