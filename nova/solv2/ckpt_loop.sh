@@ -12,7 +12,7 @@ while true; do
   find nova/solv2 -type f -size +50M -exec git reset -q -- {} + 2>/dev/null
   git commit -qm "ws2: checkpoint push $(date -u +%H:%M)
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019c1vsmyjGExqEQdVXDeCU7" >/dev/null 2>&1
   for t in 1 2 3 4; do git push -q origin ws2-solvents 2>/dev/null && break; sleep $((t*10)); done
   echo "$(date -u +%H:%M) pushed $(git rev-parse --short HEAD)"
