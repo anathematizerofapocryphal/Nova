@@ -59,6 +59,10 @@ REACTIONS = {
     # 22 Dec: NH3 attacks the O-alkyl CARBON from behind (ion-pair product, no proton moved); a chain splitting with no NH3
     "amm_PA_SN2": ("N", "CP(=O)(OC)NC", "sn2:[CH3:1][O:2]P", 0),
     "amm_PAchain_SN2": ("N", "CP(C)(=O)OCNP(C)(C)=O", "sn2:[CH2:1]([N])[O:2]P", 0),
+    # charged backbone (runs on ws0-anion): neutral triester, bare diester anion, diester with NH4+ beside it as a spectator
+    "sn2C_triester_neutral": ("N", "COP(=O)(OC)OC", "sn2:[CH3:1][O:2]P", 0),
+    "sn2C_diester_anion": ("N", "COP(=O)([O-])OC", "sn2:[CH3:1][O:2]P", 0),
+    "sn2C_diester_NH4pair": ("N", "COP(=O)([O-])OC", "sn2:[CH3:1][O:2]P", 2),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
 }
 

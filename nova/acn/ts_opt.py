@@ -73,12 +73,16 @@ def soft_scan(name, wd, tries=6):
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
     keep, allowed = bond_sets(rmol, pmol, form, brk)
     nuH = []
-    if sh in (2, 3, 4):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
+    if sh in (2, 3, 4) and not kind.startswith("sn2:"):   # cationic acid: it only DONATES its proton (it cannot take one first); the attacking N keeps its H
         nuH = [brk[0]]; form = [form[0]] + form[2:]; brk = brk[1:]
     frags = Chem.GetMolFrags(rmol); one = len(frags) == 1
     pre = [] if one else [(a, b, 2.9)] + [(i, j, 1.95) for i, j, _ in form[1:]]
     # SN2 must come from behind: hold Nu...L near the sum of the two bonds along the scan (otherwise xTB drifts to a frontside path)
     line = [(a, brk[0][1], 4.33, 4.10)] if kind.startswith("sn2:") else []; pre = pre + [(i, j, d0) for i, j, d0, _ in line]
+    if line and sh:   # counterion: a spectator, started with one N-H on the anion's O(-); nothing holds it there later
+        o = [x.GetIdx() for x in rmol.GetAtoms() if x.GetFormalCharge() < 0][0]; q = [x for x in rmol.GetAtoms() if x.GetFormalCharge() > 0][-1]
+        pair = [(next(x.GetIdx() for x in q.GetNeighbors() if x.GetSymbol() == "H"), o, 1.75)]
+    else: pair = []
     syms, X = B.embed(rmol, 3)
     for k, f in enumerate(frags): X[list(f)] += np.array([20.0 * k, 0, 0]) - X[list(f)].mean(0)
     B.write_xyz(os.path.join(wd, "f0.xyz"), syms, X)                        # fragments far apart: their own geometries
@@ -98,7 +102,7 @@ def soft_scan(name, wd, tries=6):
         sy, Y, _ = B.read_xyz(os.path.join(wd, f)); h, y = bond_errors(sy, Y, keep, allowed); return h + y
     why = []
     for t in range(tries):
-        X0 = B.embed(rmol, 3 + t)[1] if one else place(syms, Xf, frags, pre, 3 + t)[0]; B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
+        X0 = B.embed(rmol, 3 + t)[1] if one else place(syms, Xf, frags, pre + pair, 3 + t)[0]; B.write_xyz(os.path.join(wd, "r0.xyz"), syms, X0)
         own = [(i, j, float(np.linalg.norm(Xf[i] - Xf[j]))) for i, j in brk]  # bonds that break later are still whole here
         con("c.inp", pre + own, 0.5)
         opt("r0.xyz", "c.inp", "r")
@@ -305,6 +309,12 @@ def cat_G(smi):
     return G
 
 
+def total_charge(name):
+    """Nucleophile + electrophile + relay (it used to be the relay alone, which was wrong for charged links)."""
+    nu, el, _, sh = B.REACTIONS[name]
+    return sum(Chem.GetFormalCharge(Chem.MolFromSmiles(x)) for x in (nu, el, B.SHUTTLE[sh] if sh else None) if x)
+
+
 def separated_G(name):
     """G of the separated reactants (kJ/mol, 1 M, NH3 at 240 K). Raises if any stored energy is missing."""
     import analyze
@@ -360,7 +370,7 @@ def run(name):
     if os.path.exists(out):
         return name + " cached"
     t0 = time.time()
-    B.CHARGE = Chem.GetFormalCharge(Chem.MolFromSmiles(B.SHUTTLE[B.REACTIONS[name][3]])) if B.REACTIONS[name][3] else 0
+    B.CHARGE = total_charge(name)
     wd = os.path.join(B.HERE, "work_tsopt", name); os.makedirs(wd, exist_ok=True)
     ion = B.REACTIONS[name][2].startswith("sn2:")   # gas-phase xTB cannot hold the ion pair: use its polar ALPB solvent for the search
     B.SOLV = " --alpb acetonitrile" if ion else ""
