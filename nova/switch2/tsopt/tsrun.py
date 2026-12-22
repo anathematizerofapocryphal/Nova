@@ -28,7 +28,7 @@ SOLV = {"C1_MeNH2_CO2_amine": "CO2"}
 def setup(name):
     """Liquid-CO2 jobs: PCM eps 1.6 for the TS; separated reactants from the carbamate.py cache (1 M; CO2 = pure liquid)."""
     import analyze, ts_opt
-    def gsolv(sv):             # analyze.G_solvent reads a gas-energy folder that is absent here (-> None): same formula from edata
+    def gsolv(sv):             # analyze.G_solvent looks in RUN.DATA/gas, which the redirect above hides (-> None): same formula from edata
         hz, T, _, pv, _ = RUN.SOLVENTS[sv]; d = RUN.load(hz); g = d["G_rrho"]; k = min(g, key=lambda k: abs(float(k) - T))
         return (d["E_gas"] + d["E_d3"] + g[k]) * B.H2KJ + B.R * T * math.log(pv)
     analyze.G_solvent = gsolv

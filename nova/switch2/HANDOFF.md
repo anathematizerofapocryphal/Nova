@@ -75,7 +75,10 @@ barrier.py copy has 3 small extensions: thiol nucleophile, S-S distance 2.05, ki
   - tsopt/ts_opt.py = C6's version (origin/ws6-barriers f3825777; not on main yet). xTB test on 7 of my reactions: 7/7 pass on the first try, incl. IM2,
     where 0 of 8 seeds passed with the old scan. My own bond check/seed loop in tsrun.py is removed.
   - Queue order: IM2+NH3, PP3+NH3, then both with two NH3, then the MeNH2 jobs (paused, checkpoints kept), SS1, C1 in CO2, IM4, PP4, C1 in NH3, IM2 direct.
-  - Fixed: analyze.G_solvent("NH3") returned None here (its gas-energy folder is missing), so every job with NH3 would have crashed at the final step.
+  - Fixed: analyze.G_solvent("NH3") returned None here (my own RUN.DATA redirect to edata hid it; the files ARE in git, other containers are fine), so every job with NH3 would have crashed at the final step.
     tsrun.py now computes it from edata; `cd tsopt; python gsepcheck.py` checks all queued jobs (12/12 ok).
   - Two-NH3 relay: Gsep = 2 x G_solvent(NH3).
   - Still by hand after convergence: exactly one imaginary mode, and relaxing along it both ways gives reactant and product. ts_opt records the mode count but does not enforce it.
+- **22 Dec 05:25:** tsopt/ts_opt.py updated to C6's 5f98b02 (agreed shared version, C6 owns it): GFN2 Hessian to start round 0 (seconds instead of hours),
+  reference energies checked before any DFT, and a verdict in the result json (one imaginary mode + downhill run back to the reactant).
+  NH3 jobs restarted with it; the few DFT guess gradients are in work_tsopt/*/unused_fdh_guess. "valid" does not require the product on the other side: read the verdict.
