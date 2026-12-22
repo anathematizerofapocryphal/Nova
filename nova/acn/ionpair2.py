@@ -1,5 +1,5 @@
 """More ion-pair placements for ionpair.py: DFT reversed the GFN2 order of its first two, so take every distinct GFN2 minimum
-within 4 kJ/mol (distinct = energy or N...O / N...P distances differ). Same composite. Adds to ts/ionpair.json."""
+within 9 kJ/mol (distinct = energy or N...O / N...P distances differ). Same composite. Adds to ts/ionpair.json."""
 import sys, os, re, json, math, glob
 sys.path.insert(0, "/home/user/nova/acn")
 import numpy as np, ts_opt as T, barrier as B
@@ -12,7 +12,7 @@ for f in glob.glob(W + "/[ia]*.xtbopt.xyz"):
     S.append((float(re.search(r"energy:\s*(-?\d+\.\d+)", c).group(1)) * B.H2KJ, n, sy, X, fp))
 S.sort(key=lambda x: x[0]); pick = []
 for x in S:
-    if x[0] - S[0][0] < 4 and all(abs(x[0] - p[0]) > 0.3 or np.abs(x[4] - p[4]).max() > 0.15 for p in pick): pick.append(x)
+    if x[0] - S[0][0] < 9 and all(abs(x[0] - p[0]) > 0.3 or np.abs(x[4] - p[4]).max() > 0.15 for p in pick): pick.append(x)
 done = {v["start"] for v in res["forms"]["ion pair"]}; print("distinct minima", [(p[1], round(p[0] - S[0][0], 1)) for p in pick], "done", done, flush=True)
 for e, n, sy, X, _ in pick:
     if n in done: continue
