@@ -246,4 +246,4 @@ principle" for the backbone, not a prediction for a nova solvent.
   item list), dens.sh (solvent densities), mm.py (force field vs reference). Criteria in PLAN_MD.md. Tools live in scratch 238311045798/scratchpad/mm.
 - 22 Dec 15:00: coordinator asked for a paper screen first. Done: nova/fold2/SCREEN_AND_GATE1.md (budget table + pre-set gate-1 rules).
   thiazyl_phos moved to last (not ruled out); aminoborane in explicit NH3 is the first nova candidate. Gate 0 (mPE force field) keeps running: it is needed either way.
-- 22 Dec 15:02: HOLD on gate 3: wait for C6's split_BN2 barrier before any aminoborane work (SCREEN_AND_GATE1.md section 6).
+- 22 Dec 15:02: HOLD on gate 3: wait for C6's RING-CLOSURE barrier (chain to cyclic trimer; split_BN2 passed at 183 but tests something else) before any aminoborane work (SCREEN_AND_GATE1.md section 6).

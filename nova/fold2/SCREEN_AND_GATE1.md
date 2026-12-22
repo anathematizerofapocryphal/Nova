@@ -66,6 +66,15 @@ Runs: helix8_s5 start, explicit solvent, 298 K, 1 bar; 2 x 50 ns acetonitrile + 
 - So: NO boron parameters and no explicit-ammonia setup until C6's split_BN2 result is in. A stable fold is moot if the chain isn't stable.
 - If BN2 fails: mixPA_BN_one is 7 of 8 units the same backbone, so it is in doubt too. Next would be phosphoramidate, then thiazyl_phos.
 - Gates 0-2 use mPE only and are not affected.
-- 22 Dec 16:20, literature from the coordinator (HANDOFF_DETAILED 9.4, main; not checked by me): polyaminoborane chains are cut by strong Lewis bases
+- (Partly SUPERSEDED, see section 7: the 'also slowly during synthesis' claim is withdrawn.) 22 Dec 16:20, literature from the coordinator (HANDOFF_DETAILED 9.4, main; not checked by me): polyaminoborane chains are cut by strong Lewis bases
   and revert to the cyclic trimer, also slowly during synthesis. No rate for ammonia. The hold stands. Note: mixPA_BN_one is 7 of 8 units B-N
   (pattern BBBABBBB in foldscreen.py), so it is exposed almost as much as aminoborane. The real B-N-free reserve is phosphoramidate, then thiazyl_phos.
+
+## 7. Aminoborane hold re-based (coordinator, 22 Dec 16:25; replaces the reason in section 6)
+- split_BN2 is in: 183.3 kJ/mol, a pass. NH3 attacking boron from behind: about 123, also a pass (C6's numbers, not checked by me).
+- Neither tests the chain curling into the cyclic trimer, which is the route the literature shows. C6 is setting that calculation up.
+  The HOLD now waits for that ring-closure barrier, not split_BN2. It costs nothing meanwhile: gate 3 needs gates 1 and 2 first.
+- Withdrawn: "falls apart unprompted during its synthesis". Every documented case has an added reagent (carbene, silylamide, titanium
+  catalyst). Aminoborane is untested on this one route, not shown to be fragile.
+- phosphoramidate (PA1): acid-assisted route about 104 +- 15 against a target of 103-118. Not a failure, but no longer a safe fallback.
+- Order unchanged: aminoborane, then mixPA_BN_one (mostly B-N) / phosphoramidate, then thiazyl_phos. Decide again when both barriers are final.
