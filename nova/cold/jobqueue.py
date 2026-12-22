@@ -10,8 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 LOG = "/tmp/claude-0/s/460430090452/scratchpad/logs"; os.makedirs(LOG, exist_ok=True)
 WAKE = os.path.expanduser("~/WAKE"); STATE = os.path.join(HERE, "queue_state.json")
 PY = "/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python"
-CORES, MEM = 4, 13.5
-EXTERNAL = {668: 'exb_py-BEt3@CH4_111', 802: 'exb_PMe3-BEt3@CH4_111', 805: 'cmp_OEt2-AlMe3', 1044: 'exc_task4', 1092: 'mp2_OEt2-BF3'}   # pid -> job adopted from the previous scheduler; rerun (a no-op if its output exists) once the pid is gone
+CORES, MEM = 4, 13.6
+EXTERNAL = {}                            # pid -> job; filled at start by adopt() with jobs a previous scheduler left running
 
 J = []                                    # (name, argv, cores, memGB, deps)
 def job(name, argv, mem=4.0, deps=()):
@@ -26,13 +26,13 @@ XWIN = [("PEt3-BMe3", "CH4_94"), ("py-BMe3", "CH4_94"), ("PMe3-BF3", "CH4_94"), 
         ("SMe2-AlMe3", "N2_77"), ("py-BEt3", "CH4_111"), ("PMe3-BEt3", "CH4_111"), ("PEt3-GaMe3", "CH4_111"),
         ("MeCN-GaMe3", "N2_77"), ("OMe2-GaMe3", "N2_77")]
 NEWM = set(NEWMONO)
-job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 4.0)   # resumes from its .part file
-job("exc_task4", [PY, "exchange.py"], 4.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
+job("exb_NEt3_x_NEt3-GaMe3", [PY, "exchange_bulky.py", "NEt3_x_NEt3-GaMe3"], 3.6)   # resumes from its .part file
+job("exc_task4", [PY, "exchange.py"], 2.0)                                          # NMe3/BMe3 TS (resumes), AlMe3, PMe3 pairs
 for m in NEWMONO:
-    job("cmp_" + m, [PY, "dative_bulky.py", m], 3.8)
+    job("cmp_" + m, [PY, "dative_bulky.py", m], 4.4)
 def adduct_jobs(k):
     b, a = k.split("-", 1)
-    job("cmp_" + k, [PY, "dative_bulky.py", k], 3.8, ["cmp_" + x for x in (a, b) if x in NEWM])
+    job("cmp_" + k, [PY, "dative_bulky.py", k], 4.4, ["cmp_" + x for x in (a, b) if x in NEWM])
     job("mp2_" + k, [PY, "mp2_corr.py", k], 5.5, ["cmp_" + k])
 xw = iter(XWIN)
 for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exchange scan on an in-window link
@@ -40,9 +40,9 @@ for i, k in enumerate(A184 + A111):     # interleave: two adducts, then one exch
     if i % 2 == 1:
         x = next(xw, None)
         if x:
-            job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 4.0)
+            job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
 for x in xw:
-    job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 4.0)
+    job("exb_%s@%s" % x, [PY, "exchange_bulky.py", "--pair", x[0], x[1]], 3.6)
 
 
 def wake(msg):
@@ -87,7 +87,28 @@ def has_output(n):
     return d is None or os.path.exists(os.path.join(HERE, d, n[4:] + ".json"))
 
 
+def adopt():
+    """Jobs still running from an earlier scheduler, matched by their command line."""
+    byargv = {tuple(j["argv"]): j["name"] for j in J}
+    for p in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            a = tuple(open(f"/proc/{p}/cmdline").read().split("\0")[:-1])
+        except OSError:
+            continue
+        if a in byargv:
+            EXTERNAL[int(p)] = byargv[a]
+    print("adopted", EXTERNAL, flush=True)
+
+
+def clear_claim(n):
+    """A killed job leaves its claim dir behind and every later try would skip; the scheduler is the only launcher."""
+    d = {"cmp_": "dative_bulky", "mp2_": "mp2corr"}.get(n[:4])
+    if d and os.path.isdir(os.path.join(HERE, d, "claim_" + n[4:])):
+        os.rmdir(os.path.join(HERE, d, "claim_" + n[4:]))
+
+
 def main():
+    adopt(); MEMOF = {j["name"]: j["mem"] for j in J}
     st = json.load(open(STATE)) if os.path.exists(STATE) else dict(done=[], failed=[])
     run, tries, streak, last_ck = {}, {}, 0, 0
     env = dict(os.environ, OMP_NUM_THREADS="1")
@@ -112,7 +133,7 @@ def main():
             wake(f"queue: disk {100 * du.used / du.total:.0f}% full")
         fin = set(st["done"]) | set(st["failed"])
         J[:] = [j for j in J if j["name"] not in fin]
-        cores = CORES - len(ext) - len(run); mem = MEM - sum(max(1.2 * rss_gb(p), 1.0) for p in ext) - sum(j["mem"] for _, j, _ in run.values())
+        cores = CORES - len(ext) - len(run); mem = MEM - sum(max(rss_gb(p), MEMOF.get(EXTERNAL[p], 4.4)) for p in ext) - sum(j["mem"] for _, j, _ in run.values())
         for j in list(J):
             if cores < 1:
                 break
@@ -121,6 +142,7 @@ def main():
             m = j["mem"] * (2 if tries.get(j["name"], 1) == 2 and j["name"].startswith("mp2_") else 1)
             if m > mem and (run or ext or m > MEM):
                 continue                                # wait for memory (unless the box is idle)
+            clear_claim(j["name"])
             e = dict(env, MP2MEM=str(int(m * 1000 * 0.75)))
             fh = open(os.path.join(LOG, f"q_{j['name']}.log"), "a")
             run[j["name"]] = (subprocess.Popen(j["argv"], cwd=HERE, env=e, stdout=fh, stderr=subprocess.STDOUT), j, fh)

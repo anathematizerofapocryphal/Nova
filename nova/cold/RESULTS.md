@@ -81,7 +81,7 @@ Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan o
 | quin, quin-BMe3 | CH4 111 K | 63.1 | 60.3 | interchange at 2.8 Å | 3e9 / 3e9 / 1e8 |
 | PEt3, Et3P-BMe3 | CH4 94 K | 50.7 | 65.8 | interchange, but above dG_diss: dissociation wins | 2e8 at any base level |
 | PMe3, Me3P-BF3 | CH4 94 K | 51.4 | 58.0 | as above | 4e8 at any base level |
-| py, py-BMe3 | CH4 94 K | 47.5 | ~99 | blocked: the ring clashes and the old bond never stretches | 3e6 at any base level |
+| py, py-BMe3 | CH4 94 K | 47.5 | ~99 | not resolved: the old bond only snaps at 2.3-2.4 Å, so the hump is far too high | 3e6 at any base level |
 | NEt3, Et3N-GaMe3 | CH4 111 K | 57.5 | ~6 | associative, essentially no barrier (5-coordinate Ga) | 7e6 / ~260 ns / ~0.3 ns |
 | SMe2, Me2S-GaMe3 | N2 77 K | 43.5 | none | associative: the whole path lies below L + A-L, a stable 5-coordinate adduct | 4e9 / ~70 ns / ~0.1 ns |
 | SMe2, Me2S-AlMe3 | N2 77 K | 43.0 | none | as above; Al(SMe2)2 is ~15 kJ/mol below the 1:1 complex (SVP, electronic) | 2e9 / ~70 ns / ~0.1 ns |
@@ -90,13 +90,16 @@ Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan o
 Half-life = ln2/(k_diss + k_ex[L]), capped at diffusion (1e10 /M/s). The "no free base" column is the pure dissociation half-life from section 2.
 
 What this says:
-- **Boron with amines or phosphines is the only link class whose lifetime doesn't collapse when free base is around.** Four-coordinate boron has no room for a fifth donor, so exchange has to wait for the old bond to stretch. With bulk (quinuclidine, PEt3, pyridine) or a weaker donor, the interchange barrier ends up at or above the dissociation barrier. Then free base doesn't matter at all. Small amines (Me3N-BMe3) still exchange 20 kJ/mol below dissociation, so for them free base matters: the half-life drops from 1e18 yr to 2e9 yr at 1 mM.
+- **Boron with amines or phosphines is the only link class here that shows a real exchange barrier.** Four-coordinate boron has no room for a fifth donor, so exchange has to wait for the old bond to stretch. Me3N-BMe3 exchanges below its dissociation barrier, so free base matters there: the half-life drops from 1e18 yr to 2e9 yr at 1 mM.
+- **Not shown: that free base is harmless for the bulkier boron links** (quinuclidine, PEt3, pyridine on BMe3; PMe3 on BF3). An earlier version of this section said so. Their scan barriers come out near or above dG_diss, but in these driven scans the old bond hangs on and then snaps, so the hump is an upper bound. An upper bound above dG_diss can't rule out a faster exchange path. The half-lives with free base in those four rows are therefore upper limits.
 - **Al and Ga links, and BF3 with ethers, swap partners almost instantly if any free base is present.** Bulk on the base (NEt3) does not stop it at Ga. In a cell with these links the free donor concentration would have to be extremely low (about 2e-18 M for a 1-year half-life at the diffusion cap), so copying fidelity would be set by exchange, not by bond strength. That rules out Al/Ga and BF3·ether as permanent "backbone" links. They could only work as fast, reversible reading contacts.
 - My earlier statement in this section that bulk raises the B interchange barrier by ~14 kJ/mol stands. Scan estimates: NMe3 38.6 at 77 K, quinuclidine 60.3 at 111 K. Part of that gap is the temperature difference in the thermal term.
-- Caveats: SVP scan estimates, about ±10-15 kJ/mol (my judgement, not benchmarked). At 77-111 K that is a factor of roughly 1e5 to 1e10 in rate, so the lifetimes with free base are order-of-magnitude guides at best; the Me3N-BMe3 values (2e9 / 2e6 yr) are the most exposed. The scan for py-BMe3 looks badly behaved (high hump with an unstretched old bond), so read it as "blocked", not as 99. The two SMe2 scans were first labelled "dissociative" by the code; they're actually barrierless, and the label has been fixed in exchange_bulky.py and lifetimes.py.
+- Caveats: SVP scan estimates, about ±10-15 kJ/mol (my judgement, not benchmarked). At 77-111 K that is a factor of roughly 1e5 to 1e10 in rate, so the lifetimes with free base are order-of-magnitude guides at best; the Me3N-BMe3 values (2e9 / 2e6 yr) are the most exposed. The scan for py-BMe3 looks badly behaved (high hump with an unstretched old bond), so read it as "unknown", not as 99. The two SMe2 scans were first labelled "dissociative" by the code; they're actually barrierless, and the label has been fixed in exchange_bulky.py and lifetimes.py.
 
 ## 4b. AlMe3 dimerisation (Al2Me6, same composite, no MP2 correction)
 
 - Gas dH298 for Al2Me6 → 2 AlMe3 is 76.8 kJ/mol. The experimental value I remember is about 81-85, which I haven't checked. If that's right, B3LYP-D3 is a little low here, as it is for the dative links.
 - dG_dim (1 M standard state): 63.8 at 77 K, 60.2 at 94 K, 57.4 at 111 K, 45.9 at 184 K.
 - Effect on Al links: if the freed AlMe3 dimerises, dissociation A-L → ½ Al2Me6 + L is downhill by an extra ½dG_dim. Every Al link is effectively ~29-32 kJ/mol weaker at 77-111 K and ~23 at 184 K. That's somewhat less than my earlier ~40 guess. It doesn't change the rate of bond breaking, only where the equilibrium lies.
+
+Bonding check (22 Dec): scan_conncheck.py compared every frame of the 12 finished GFN2 exchange scans with its start complex. No bond other than the two that are meant to change was made or broken (summary_conncheck.txt).
