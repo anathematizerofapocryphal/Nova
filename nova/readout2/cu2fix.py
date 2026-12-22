@@ -13,12 +13,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "cu2
 INO = "/home/user/nova/inorganic/readout"
 
 
-def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None):
+def scf(syms, X, q, upe, xc, basis, pcm, dm0=None, chk=None, shift=0.0):
     from pyscf import gto, dft, lib
     lib.num_threads(1)
     mol = gto.M(atom=[(s, x) for s, x in zip(syms, X)], basis=basis, charge=q, spin=upe, verbose=0, max_memory=3000)
     mf = (dft.UKS(mol) if upe else dft.RKS(mol)).density_fit(); mf.xc = xc; mf.conv_tol = 1e-8
-    mf.grids.level = 4; mf.max_cycle = 200
+    mf.grids.level = 4; mf.max_cycle = 200; mf.level_shift = shift   # shift damps d-shell oscillation; converged E is unchanged
     if pcm:
         mf = mf.PCM(); mf.with_solvent.method = "IEF-PCM"; mf.with_solvent.eps = R.EPS
     if chk:                                                   # SCF checkpoint every cycle (15 Dec)
@@ -84,11 +84,17 @@ def dftopt(syms, X, q, upe, cons, wd, tag):
     last = os.path.join(wd, f"{tag}_last.npy")               # geometry saved every step; restart continues from it
     if os.path.exists(last): X = np.load(last)
     chk = os.path.join(wd, f"{tag}_opt.chk")
-    mf, _ = scf(syms, X, q, upe, "m062x", "def2-svp", True, chk=chk)
+    sh = 0.15 if upe and syms[0] in ("Fe", "Co") else 0.0    # 22 Dec: C:Fe:HS- SCF sat oscillating at 1e-6 Eh for > 1 h
     kw = dict(maxsteps=150, callback=lambda env: np.save(last, env["mol"].atom_coords(unit="Angstrom")) if "mol" in env else None)
     if cons:
         cf = os.path.join(wd, f"{tag}.cons"); open(cf, "w").write(cons); kw["constraints"] = cf
-    mol = optimize(mf, **kw)
+    for k in range(4):                                       # pyscf raises if one step's SCF fails: go on from the last geometry
+        if k: X = np.load(last) if os.path.exists(last) else X; sh = 0.15 * (k + 1)
+        mf, _ = scf(syms, X, q, upe, "m062x", "def2-svp", True, chk=chk, shift=sh)
+        try: mol = optimize(mf, **kw); break
+        except RuntimeError as ex:
+            print(f"{tag} opt retry {k+1}: {ex}", flush=True)
+            if k == 3: raise
     return mol.atom_coords(unit="Angstrom")
 
 
