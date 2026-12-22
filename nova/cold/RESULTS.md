@@ -73,6 +73,8 @@ The rule: each reader acid must prefer its own letter base over every other lett
 
 ## 4. Exchange barriers and link lifetimes with free base (22 Dec; table in cold/summary_lifetimes.txt)
 
+> **Under correction (22 Dec ~15:45). Don't use the verdicts for the Al, Ga and BF3-ether links in sections 4 and 4c yet.** All barriers here use a small basis set (def2-SVP), which makes crowded exchange geometries look too stable. At Me2O-BF3 the bigger basis raises dG_ex from ~2 to 18, and MP2 puts it at 19-25, above the 14.3 limit it was said to fail. The same correction is running for the other scans (hump_tz.py, exchange/tz_*.txt).
+
 Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan of the new A-L distance, B3LYP-D3/def2-SVP/PCM energies on the scan frames, and GFN2 RRHO free energy at the highest frame. The result is an estimate, not a true TS: a scan maximum overestimates the electronic barrier, and there is no MP2 correction (B3LYP underbinds these links by 0-20 kJ/mol). The full TS optimisation for Me3N/BMe3 is still running.
 
 | free base, link | solvent | dG_diss | dG_exchange (1 M) | mechanism | half-life: no free base / 1 mM / 1 M (yr) |
@@ -85,7 +87,7 @@ Identity exchange L + A-L → A-L + L, back-side approach. Method: a GFN2 scan o
 | NEt3, Et3N-GaMe3 | CH4 111 K | 57.5 | ~6 | associative, essentially no barrier (5-coordinate Ga) | 7e6 / ~260 ns / ~0.3 ns |
 | SMe2, Me2S-GaMe3 | N2 77 K | 43.5 | none | associative: the whole path lies below L + A-L, a stable 5-coordinate adduct | 4e9 / ~70 ns / ~0.1 ns |
 | SMe2, Me2S-AlMe3 | N2 77 K | 43.0 | none | as above; Al(SMe2)2 is ~15 kJ/mol below the 1:1 complex (SVP, electronic) | 2e9 / ~70 ns / ~0.1 ns |
-| OMe2, Me2O-BF3 | N2 77 K | 41.5 | ~2 (~8 with MP2, see 4c) | associative, almost no barrier | 2e8 / ~70 ns / ~0.1 ns (at ~2) |
+| OMe2, Me2O-BF3 | N2 77 K | 41.5 | ~2 in SVP; 18-25 corrected, see 4c | associative, almost no barrier | 2e8 / ~70 ns / ~0.1 ns (at ~2) |
 | OMe2, Me2O-GaMe3 | N2 77 K | 39.1 | none | associative, 5-coordinate Ga | 4e6 / ~70 ns / ~0.1 ns |
 | MeCN, MeCN-GaMe3 | N2 77 K | 38.8 | ~19 | associative; highest at the symmetric 5-coordinate point | 3e6 / ~1 h / ~5 s |
 | PMe3, Me3P-BEt3 | CH4 111 K | 56.8 | 60.4 | interchange, above dG_diss | 4e6 at any base level |
@@ -132,13 +134,13 @@ Not covered: exposed letter bases on single strands are free bases too, at high 
 
 **Is the MP2 shift the same for every link? No.** Across the 46 pairs done, the correction to the bond strength runs from -17 to +19 kJ/mol. The +19 is specific to trialkylamines on trialkylboranes (Me3N, Et3N and quinuclidine on BMe3, Me3N on BEt3: all +19). Pyridines on boron get +8 to +11, phosphines on BMe3/BEt3 +2 to +5, and most BF3, Al and S/P-Ga links go down. For the four links that fail the barrierless test it is small and mostly negative: Et3N-GaMe3 +2.0, Me2O-BF3 -3.5, Me2S-GaMe3 -5.1, Me2S-AlMe3 -7.2. These are shifts in the bond, not the barrier, so they don't settle it, but they give no reason to expect a rescue of 13-15 kJ/mol. A direct CP-MP2 check at the hump is the only real test:
 
-| exchange | MP2 shift in the bond | MP2 shift in the barrier | dG_ex before / after | limit | verdict |
-|---|---|---|---|---|---|
-| Me2O at Me2O-BF3, 77 K | -3.5 | **+6.4** | 1.6 / ~8.0 | 14.3 | still fails, now by ~6 instead of ~13: inside the error |
-| Me3N at Me3N-BMe3, 77 K | +19.1 | running | 38.6 / ? | 14.3 fast, 34.8 slow | |
-| MeCN at MeCN-GaMe3, 77 K | +3.6 | queued | 19.2 / ? | 14.3 | passes by 5 before MP2: undecided |
+| exchange | MP2 shift in the bond | MP2 shift in the barrier (without counterpoise) | dG_ex: SVP / TZVP / TZVP + MP2 | limit |
+|---|---|---|---|---|
+| Me2O at Me2O-BF3, 77 K | -3.5 | +6.4 (+1.1) | 1.6 / 18.3 / 19-25 | 14.3 |
+| Me3N at Me3N-BMe3, 77 K | +19.1 | +9.0 (-0.2) | 38.6 / running / ? | 14.3 fast, 34.8 slow |
+| MeCN at MeCN-GaMe3, 77 K | +3.6 | -1.5 (-16.9) | 19.2 / running / ? | 14.3 |
 
-**So the barrier shift does not follow the bond shift** (opposite sign in the first case), and the bond numbers above can't be used to guess it. Part of the +6.4 may be counterpoise over-correction: the correction is 5.3 kJ/mol bigger at the hump than in the adduct, so without it the shift would be about +1.
+**So the barrier shift does not follow the bond shift**, and the bond numbers above can't be used to guess it. The basis-set correction matters more than MP2 does.
 
 **What the barrierless case assumes.** The concentration only cancels if the same free base end does both jobs: a monomer's base end joins the strand's bare acid end, and that same kind of end attacks existing links.
 - Tying up base ends (protonation, coordination to stray acids or AlMe3) slows joining and exchange by the same factor, so the ratio survives. Joining only becomes too slow if almost every end is tied up.
@@ -179,6 +181,6 @@ None of these is strong enough for the strict link window in any of the three so
 - BF3 and BCl3 can't be attached to a chain; a real unit would be R-BF2 or R-BCl2, which isn't computed and is probably a weaker acid. **The same applies to the BF3 links in sections 2-4.** Only the BMe3 rows are fair stand-ins for a side group (R-BMe2).
 - Free monomers and other chains can make the same contacts. If they do, the chains clump instead of folding. Nothing here tests that.
 
-**The harder problem: contacts must ignore the links.** A link needs a stronger base or acid than a contact does, and a strong base is strong towards nearly every acid. So free monomer ends tend to cap the contact groups. Of the links in the strict windows at 77-111 K, one set stays sorted with a wide margin (the next best, Ga links with Me2S-BMe3, have 18 or less, and there a loose Ga end takes the sulfide by 25): **Me2O-BF3 as the link with Me2S-BMe3 as the contact at 77 K** (39 kJ/mol against swapping partners). It works because BF3 prefers oxygen and BMe3 prefers sulfur. But Me2O-BF3 fails the free-base test in 4c, loose BF3 ends would compete evenly for the sulfur, and BF3 can't sit in a chain. Boron-amine and boron-phosphine links, the ones that survive 4c, have no such partner among the pairs computed: their free base ends would take the contact acid by 41 kJ/mol or more.
+**The harder problem: contacts must ignore the links.** A link needs a stronger base or acid than a contact does, and a strong base is strong towards nearly every acid. So free monomer ends tend to cap the contact groups. Of the links in the strict windows at 77-111 K, one set stays sorted with a wide margin (the next best, Ga links with Me2S-BMe3, have 18 or less, and there a loose Ga end takes the sulfide by 25): **Me2O-BF3 as the link with Me2S-BMe3 as the contact at 77 K** (39 kJ/mol against swapping partners). It works because BF3 prefers oxygen and BMe3 prefers sulfur. Me2O-BF3 looked like it failed the free-base test in 4c; with a better basis set it now narrowly passes. Even so, loose BF3 ends would compete evenly for the sulfur, and BF3 can't sit in a chain. Boron-amine and boron-phosphine links, the ones that survive 4c, have no such partner among the pairs computed: their free base ends would take the contact acid by 41 kJ/mol or more.
 
 **What I'd do with this.** The clean version is a backbone that isn't dative at all (container 5's apolar chains), with R-BMe2 and sulfide or hindered-pyridine side groups as the contacts. That removes the clash. It still needs a covalent joining step that runs in the cold, and a check of folding against clumping.
