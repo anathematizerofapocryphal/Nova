@@ -1154,7 +1154,17 @@ C6 asked for a starting guess for the FIRST step of PA1's acid route - NH3 addin
 
 - **About 20 of the 25 gap is real chemistry that C6's rough scans missed.** PA's leaving group holds its CH3 about 36 kJ/mol more tightly in the gas phase, and roughly 60 per cent of a bond-energy difference shows up in a barrier, so a gap of that size was expected rather than anomalous.
 - **The remaining ~7 is C6's own TS not being in its best shape.** Rotating the leaving group finds a conformer 7.0 kJ/mol lower at DFT. ❗ **amm_PA_SN2 = 119.8 is SUPERSEDED. The rerun from the better shape gives 113.2 kJ/mol** (C6, 22 Dec, preliminary - no DFT Hessian yet), which matches the ~113 predicted above.
-- ❗ **Consequence: PA's carbon-attack "pass" becomes borderline, not a pass.** 113 sits INSIDE the 103-118 decay target rather than above it, so the first non-failing carbon-attack result no longer clears the window. Section 8.8's reading must be read with this correction.
+- ❗ **Consequence for PA's carbon attack, stated on both footings (C6, 22 Dec: the earlier "borderline" label here was inconsistent, because it judged PA on its raw number while the triester below was judged on its corrected one).** Against the 103-118 kJ/mol decay target:
+
+| | raw | with the usual +10 to +20 B3LYP correction |
+|---|---|---|
+| PA (amm_PA_SN2, O-CH3 model) | **113** - inside the window | **123-133** - above it |
+| neutral triester (sn2C_triester_neutral) | **93** - below the window | **103-113** - inside it |
+
+  So on raw numbers PA is borderline and the triester fails; on corrected numbers PA passes and the triester
+  is borderline. **Quote both for both.** PA is NOT settled either way and stays open until the real-chain
+  model (amm_PAchain_SN2) is in, because the chain's attacked carbon also bears a nitrogen that this model
+  omits. Section 8.8's reading must be read with this correction.
 
 ⚠️ **The coordinator's three numbers are UPPER BOUNDS pending a conformer check.** A better TS conformer can only lower a barrier. For the neutral, the one alternative shape finished so far is 5.0 kJ/mol WORSE at DFT and others are running, so "below target" holds there. ❗ **C6's correction, and it is the important one: "pairing cancels nothing" rests on ONE counterion position.** C6 has extended tsconf.py to move the NH4+ as well: **of 46 arrangements the best is only 1.5 kJ/mol lower in xTB, so the finding looks solid**, and DFT on the best four, plus the anion, is running on C6's container. The coordinator's own tsconf run was stopped as redundant. **Until that DFT returns, +45.4 stays provisional**, since it survives only if the charged cases have no more room to improve than the neutral.
 
