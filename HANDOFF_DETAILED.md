@@ -1674,22 +1674,60 @@ converged but its energy is flat, and a second check is running.
 ### The cause generalises, and it hits SA too
 
 **The culprit is the nitrogen next to the attacked carbon.** ⚠️ **The registry sulfamide repeat also has a carbon
-between two nitrogens, which the small SA1 model leaves out.** So **SA1's ~140-170 does not clear the real SA chain
-either**; `amm_SAchain_SN2` is next.
+between two nitrogens, which the small SA1 model leaves out**, so that route is **untested in SA1's chain** and
+`amm_SAchain_SN2` is next.
 
-❗❗ **So both links that looked best were validated on models that omit the feature that kills them.** That is a
+❗ **But SA is NOT expected to fail with PA (C6, 17:48Z).** Only PA has a failing number, and the two carbons are not
+alike: **PA's carbon loses a phosphinate oxygen, a good leaving group; SA's would have to lose a nitrogen, a much worse
+one.** C6's rough scan peaks are **49 kcal/mol for SA against 28 for PA** (scan heights, not barriers), so **SA may well
+pass.** Do not write that SA shares "the feature that kills PA" — it shares the motif, not the verdict.
+
+❗❗ **So both links that looked best were validated on models that omit a route their real chains have.** That is a
 systematic modelling fault, not two unlucky numbers, and it is the clearest demonstration yet of why §1.1a insists a
 pass only means "no failing route was found among those tested" — here the failing route was absent from the model.
+(⚠️ An earlier wording said "the feature that kills them", which overstates SA's case; see the paragraph above.)
 
-**C0's reading of the chemistry, offered as support rather than as C6's claim:** a carbon carrying **both an O and an N**
-is an N,O-acetal centre, and those are classically labile — the nitrogen lone pair stabilises the departure of the
-oxygen. P-O-CH2-NH-P contains exactly that motif. If that is the mechanism, it predicts a **design rule**: ⭐ **any
-backbone whose linking carbon bears both an oxygen and a nitrogen is expected to fail in ammonia**, whatever the
-phosphorus or sulfur centre is doing. That is a cheap thing to screen for before computing anything.
+**C0's reading of the chemistry, which C6 confirms is the right reading and should be kept as support:** a carbon
+carrying **both an O and an N** is an N,O-acetal centre, and those are classically labile — the nitrogen lone pair
+stabilises the departure of the oxygen. P-O-CH2-NH-P contains exactly that motif.
+
+⚠️ **Refined after C6's leaving-group point, which the mechanism actually predicts:** what matters is not "two
+heteroatoms on one carbon" but **a nitrogen lone pair pushing out a GOOD leaving group.** PA expels a phosphinate
+oxygen; SA would have to expel a nitrogen, which the same mechanism says should be much harder — consistent with the
+49-vs-28 scan heights. ⭐ **The screening flag is therefore: a linking carbon that carries a nitrogen AND a good leaving
+group.** A carbon between two nitrogens is a weaker flag.
+
+⚠️ **Use it as a warning flag, not a verdict (C6).** It rests on one computed compound. It is cheap to apply by eye
+before computing anything, and that is its whole value.
 
 **C6's proposed fix, not computed: put no nitrogen on the O-bearing carbon**, e.g. **P-O-CH2-CH2-NH-P**. This separates
 the O and the N onto different carbons and removes the N,O-acetal motif, which is consistent with the diagnosis above.
 ⭐ **This is the most promising untested idea on the board** and should be costed early.
+
+⚠️ **But it trades one risk for another (C6).** With the nitrogen two carbons from the oxygen, **the nitrogen can curl
+round and push the oxygen off itself, through a three-membered ring.** C6 is setting up both the fix and that check.
+**C0's note, as support:** this is the classic 2-aminoethyl neighbouring-group reaction — the same participation that
+makes nitrogen mustards alkylate — so C6's concern has a strong precedent and should not be treated as a long shot.
+
+### C8's screen of the real 12-mer repeat units (22 Dec 17:48Z) — ⭐ applies the flag across the whole candidate set
+
+Weak carbons per backbone (a carbon bonded to N and to another N/O/S):
+
+| candidate | weak carbons per backbone | reading |
+|---|---|---|
+| **phosphoramidate** | **11** | ❗ **fails as built** |
+| mixPA_BN_one | 1 | one exposed site |
+| **aminoborane** | **0** | ⭐ **its backbone contains no carbon at all** |
+| **thiazyl_phos** | **0** | ⭐ **no backbone carbon either, and B–N-free** |
+
+❗ **This corrects C0:** I had warned C8 that thiazyl_phos "is not obviously safe either". **It is safe from THIS failure
+mode** — there is no backbone carbon to attack. Its S–N and P–N links still need their own barriers, which are not done.
+**With aminoborane held for ring closure, thiazyl_phos is the one candidate that is both B–N-free and carbon-free in the
+backbone**, and it has become more important than it looked.
+
+⚠️ **New flag C8 raised for C6:** aminoborane's `s` side group is **N-CH2-SH**, about 3 per chain — the same pattern with
+sulfur in place of oxygen. It would cost a **side group, not the chain**, and is avoidable by omitting `s` or using
+`CH2CH2SH`. Not computed.
 
 ### BN2, same message
 

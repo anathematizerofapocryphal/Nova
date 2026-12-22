@@ -195,8 +195,10 @@ geometry.**
 
 > ❗❗ **READ `HANDOFF_DETAILED.md` §9.6 FIRST (22 Dec 17:46Z).** The real PA chain **fails** at 64 kJ/mol (about 84
 > corrected) against a 103-118 target, because of the nitrogen next to the attacked carbon — a feature the O-CH3 model
-> omitted, and which the small SA1 model omits too, so **SA is not cleared either**. Every PA and SA number below was
-> measured on a model that leaves out the thing that breaks the link. The 113 ceiling in §5.3 is superseded.
+> omitted. Every PA number below was measured on a model that leaves out that route, and the 113 ceiling in §5.3 is
+> superseded. ⚠️ **SA shares the motif but not the verdict** — its carbon would have to expel a nitrogen rather than a
+> phosphinate oxygen, so it may well pass; it is **untested**, not failing. ⭐ **C8's screen of the real repeat units
+> clears aminoborane and thiazyl_phos of this failure entirely — neither backbone contains carbon.**
 
 
 ### 5.1 The copy-cycle windows — the spine of the whole project
