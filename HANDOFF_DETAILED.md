@@ -1457,52 +1457,78 @@ will change that. C5 and C8 both need this.
 
 ---
 
-## 9.2 Cold liquids: C5's corrected solubility and first two-population designs (22 Dec, PROVISIONAL)
+## 9.2 ⚠️ SUPERSEDED TWICE — cold-liquid solubility, as it stood at 18:40Z (C5)
 
-Source: `nova/cryo5/tables_eng.md` and `tables_fold.md` on `ws5-cryo` (460be881).
+**C5 revised this at 18:30 and 18:40 on 22 Dec, after the first version of this section was written. The current
+record is `HANDOFF.md` on `ws5-cryo`, not this document.** Earlier figures in this file from `nova/cryo5/tables_eng.md`
+(460be881) are withdrawn.
 
-**What was wrong before:** dimer l12 taken at poor GFN2 geometries; a silyl correction applied to backbones by mistake;
-298 K solute deltas compared with 77-250 K solvents. **The ranking flips:** SiMe3 or neopentyl shells now pass in CH4
-111 K and C2H6 184 K; N2 77 K and CO2 220-250 K fail. Do not discard N2 or CO2 on this: the inputs are provisional.
+❗ **SiMe3 is no longer a clear pass.** Measured methane solubilities (IUPAC) give **l12 ≈ 0.05 for siloxane and
+perfluoroalkane, not ≈ 0** as was assumed. Revised verdicts:
 
-**Soluble and foldable at once, on paper.** Only the chain's MEAN delta sets chi, so groups on both sides of the solvent
-can coexist. This softens section 9.1's conclusion 4. For siloxane 12-mers with SiMe3 shells plus a few polar groups:
+| solvent | T | verdict |
+|---|---|---|
+| C2H6 | 184 K | **passes, but only with neopentyl shells** |
+| CH4 | 111 K | **marginal** |
+| CH4 | 94 K | one marginal design |
+| N2 | 77 K | ❗ **fails** |
+| CO2 | 220-250 K | ❗ **fails** |
 
-| liquid | core groups | chi | burial pays | entropy bill |
-|---|---|---|---|---|
-| CH4 94 K | 3 CH2OH | 0.47 (limit 0.5) | 34 | 17-28 |
-| CH4 111 K | 3 amide | 0.37 | 56 | 20-33 |
-| C2H6 184 K | 5 amide | 0.22 | 73 | 33-55 |
+**Two-population designs that still work on paper:** **neopentyl + CH2OH in CH4 at 111 K**, and **neopentyl + amide in
+C2H6 at 184 K**. **None in CH4 at 94 K.** ⚠️ **Drop every SiMe3 design**, including the three that §9.2's first version
+listed as passing.
 
-Nothing tried so far does both in N2 or CO2.
+❗ **Do not wait on the 55 queued dimer pairs.** Checked against measured l12 they **do not predict it (r² = 0.17)**, so
+C5 has moved most of them to the back. ⚠️ **C0 got this wrong**: I told C5 at the handover that those pairs "may matter
+more than they did this morning". They matter less. **What is actually missing is measured solubility of alcohols,
+nitriles or amides in light alkanes** — without it, **OH and amide burial energies could be off several-fold**, and those
+are exactly the groups both surviving designs depend on.
 
-**Limits:**
-- l12 for silyl, fluoro and polar groups is ASSUMED equal to isobutane's (about 0.003 in CH4). Polar groups in methane
-  are probably less soluble than that, so these passes are optimistic. 55 redone dimer pairs are queued first.
-- The same polar groups can stick different chains together. Aggregation is untested, so this is **not evidence of folding**.
-- **Cold is cheap but slow.** One bond rotation with a 20 kJ/mol barrier takes about 20 s at 77 K and 1 ms at 111 K; with
-  30 kJ/mol, about 3 years and 1 minute (C0 rechecked the 20 kJ/mol cases). Only low-barrier backbones can fold there.
-  Siloxane is known for very easy rotation, which is a point in its favour.
+### ❗❗ What this does to the cold case, which C0 overstated at handover
 
----
+**The cheaper entropy bill in the cold stands** — folding costs roughly 3× less at 77 K than at 240 K, because the bill
+is T·dS. ⚠️ **But N2 at 77 K, where the bill is cheapest, has NO design that is both soluble and pays it.** The two
+effects pull against each other: the colder the solvent, the cheaper the fold and the worse the solubility.
 
-## 9.3 Cold dative links: free-base correction, and dative pairs as folding contacts (C7, 22 Dec, PROVISIONAL)
-
-Source: `nova/cold/RESULTS.md` sections 4c and 4d on `ws7-cold` (c3eeb276).
-
-**Free-base test corrected.** The swap barriers were computed in def2-SVP, which makes crowded swap geometries look too
-stable. For Me2O-BF3 at 77 K the barrier goes from about 2 to 18 (TZVP) or 19-25 (with MP2), against a limit of 14.3, so
-**its failure is withdrawn**. Et3N-GaMe3, Me2S-GaMe3 and Me2S-AlMe3 are undecided until recomputed. MP2 raises the barrier by up to
-6 (Me2O-BF3) and up to 9 (Me3N-BMe3), and does not follow the shift in bond strength.
-
-**A pair can be too weak for a link and still hold a fold, on best estimates.** With four contacts, a 12-mer at 77-94 K
-needs about 3-8 kJ/mol from each. MeCN-BF3, Me2S-BMe3, 2-picoline-BMe3, Me2S-BF3 and Et3N-BMe3 give about 15-23.
-- **Upper limit too:** above about 26 kJ/mol (77 K) or 32 (94 K), a wrong contact takes over a year to let go.
-- **Not robust:** the solvent-loss term comes from hexane at 298 K; doubling it puts Me2S-BMe3 right at the bar.
-- **Main problem:** the bases in dative backbone links also grab the contact acids. A non-dative backbone avoids this.
-- **Fast joining needs bare acid ends.** A base capping them (water, ammonia, ether) makes joining too slow at 77 K.
+**The whole cold case now rests on C2H6 at 184 K, and possibly CH4 at 111 K.** C0 told the user at handover that
+22 Dec's ammonia failure "makes the cold-solvent end comparatively stronger". ⚠️ **That is too strong.** The warm end got
+worse, but the cold end also got narrower on the same day, and the one cold solvent with the largest thermodynamic
+advantage has nothing that survives solubility.
 
 ---
+
+## 9.3 ⚠️ SUPERSEDED — cold dative links, as revised by C7 at 19:52Z
+
+**The bigger-basis recomputation that this section listed as OPEN is FINISHED.** Current record: `nova/cold/RESULTS.md`
+sections 4, 4c and 5 on `ws7-cold`. Figures below replace the earlier ones from c3eeb276.
+
+### Loose-base test, with barrier-free joining
+
+| link | verdict |
+|---|---|
+| **boron-amine, boron-phosphine** | ⭐ **pass by 30 kJ/mol or more** |
+| Me2O-BF3 | +5 to +10 — **might pass, inside the error** |
+| MeCN-GaMe3 | about +5 — **might pass, inside the error** |
+| Et3N-GaMe3 | fails by 8 — **inside the error** |
+| **Me2S-AlMe3, Me2S-GaMe3, Me2O-GaMe3** | ❗ **fail outright, with no barrier** |
+
+**Me3N-BMe3 now passes the slow-joining test as well.** Note the boron links pass by a margin that exceeds method
+error, while every aluminium and gallium verdict either fails outright or sits inside it — **the family split is the
+robust result here, not any individual number.**
+
+### Which liquid (C7's task 5): ❗ none works for both links and letters
+
+**No cold liquid supports dative links AND dative letters together.** **CH4 at 111 K is the best partial fit, and it is
+marginal** — and ⚠️ **it is marginal because it rests on C5's solubility, which C5 downgraded to "marginal" at 18:40 on
+the same day** (§9.2). **Two independent lines now both hang on the same weakened solvent**, which is worse than either
+section looks alone. **By a rough polarity rule, at best 1 bond in 3 can be dative; more likely 1 in 8-30.**
+
+### ❗ Caution that changes the joint test's order
+
+**A pair of Me3N-BMe3 units sticks about 7 kJ/mol harder than its all-carbon twin (GFN2) — about as much as a folding
+contact needs.** So the groups that hold a fold together also make chains clump. ⭐ **Test clumping FIRST, before
+folding**, or a clumping artefact will read as a successful fold. C7's contact groups are ready to hand over and the
+MeBF2 versions are running.
 
 ## 9.4 Literature search on measured ammonolysis rates (C0, 22 Dec) — the answer is NO DATA, and why that matters
 

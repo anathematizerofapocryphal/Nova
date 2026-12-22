@@ -593,6 +593,29 @@ written that way.
 
 ---
 
+## 10b. ❗ LATE CORRECTIONS FROM C5 AND C7 (22 Dec 19:52Z) — read with §§9.2-9.3
+
+Both arrived after the handover notice went out, and both supersede what §§9.2-9.3 said. **Full detail in
+`HANDOFF_DETAILED.md` §§9.2-9.3, rewritten.** The three that change decisions:
+
+1. ❗ **SiMe3 is no longer a clear pass** (C5). Measured methane solubilities give l12 ≈ 0.05, not ≈ 0. **Drop every
+   SiMe3 design.** What survives: **neopentyl + CH2OH in CH4 at 111 K**, **neopentyl + amide in C2H6 at 184 K**, nothing
+   in CH4 at 94 K, and **N2 at 77 K and CO2 still fail.**
+2. ❗❗ **The cold case is narrower than C0 said at handover.** The cheaper entropy bill in the cold stands, **but N2 at
+   77 K, where it is cheapest, has no design that is both soluble and pays it.** Colder means a cheaper fold and worse
+   solubility, pulling against each other. **The case rests on C2H6 at 184 K and maybe CH4 at 111 K.**
+3. ❗ **C7's big-basis recomputation is DONE, not open**, and **no cold liquid supports dative links and dative letters
+   together.** Its best partial fit is CH4 at 111 K — **which is marginal because it rests on the solubility C5 weakened
+   the same day.** Two independent lines now hang on the same weakened solvent.
+
+⚠️ **Also: do not wait on C5's 55 queued dimer pairs** — against measured l12 they do not predict it (r² = 0.17). **C0
+advised the opposite at handover and was wrong.** The real gap is measured solubility of alcohols, nitriles or amides in
+light alkanes; without it the OH and amide burial energies behind both surviving designs could be off several-fold.
+
+⭐ **And an ordering point worth obeying: test clumping BEFORE folding.** A pair of Me3N-BMe3 units sticks about
+7 kJ/mol harder than its all-carbon twin — about what a folding contact needs — so a clumping artefact would read as a
+successful fold.
+
 ## 11. ⚠️ WHAT THIS HANDOFF DOES NOT COVER, AND THE FILE MAP IT NEEDS
 
 **Added 22 Dec ~18:00Z after an audit, because the user asked how comprehensive this document really is. The honest
