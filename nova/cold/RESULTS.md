@@ -90,11 +90,25 @@ This is the first set I've found with both correct pairs in a strict window (CH4
 - The backbone would have to be covalent. Links made of the same groups would be mistaken for letters.
 
 **What could break it:**
-- **The margin is thin:** 2.2 kJ/mol at 150 K and 0.5 at 170 K, on energies good to about 5. It rests on one number, the wrong pair Me3N-BEt3, which carries a +19 MP2 correction. A bulkier amine should widen the gap, because it clashes more with BEt2 than with BF2. Et3N versions are queued.
+- **With Me3N the margin is thin:** 2.2 kJ/mol at 150 K and 0.5 at 170 K, on energies good to about 5. It rests on one number, the wrong pair Me3N-BEt3, which carries a +19 MP2 correction. Bulkier amines fix the margin at a cost, see below.
 - Values between 94 and 184 K are straight-line interpolations.
 - Half-lives are for single pairs. Several pairs in a row hold much longer, so separating the two strands is unsolved, as it is for every template in this project.
 - R-BF2 and R-BEt2 might swap their F and alkyl groups with each other, and R-BF2 may attack a siloxane backbone. I haven't tested either; an all-carbon or carbosilane backbone looks safer.
 - The joining step for a covalent backbone at 150-170 K isn't known.
+
+**Bulkier amine (23 Dec, 04:15): Et3N makes the set robust, but moves it colder, to about 110-130 K.** Et3N stands for a -NEt2 group on a chain. The wrong pair Et3N-BEt3 all but vanishes, and the right pair Et3N-BMeF2 also loses 23-26 kJ/mol (I had guessed it would lose little; wrong).
+
+| T | N:BF2 | P:BEt2 | wrong N:BEt2 | wrong P:BF2 | worst spread | needed | half-lives: N:BF2 / P:BEt2 |
+|---|---|---|---|---|---|---|---|
+| 111 K | 39.3 | 57.4 | 2.5 | 13.7 | 25.5 | 10.7 | 7 yr / 2e9 yr |
+| **120 K** | 37.4 | 55.8 | 0.5 | 12.4 | 25.0 | 11.6 | 16 d / 4.6e+06 yr |
+| 130 K | 35.5 | 54.1 | -1.7 | 10.9 | 24.5 | 12.6 | 3 h / 1e4 yr |
+| 150 K | 31.4 | 50.6 | -6.1 | 8.0 | 23.5 | 14.5 | 6 s / 11 months |
+
+- The spare margin is now 12-15 kJ/mol at 111-130 K, well outside the ~5 error, and wrong pairs let go in under a millisecond. By this test the sorting itself no longer looks like the weak point.
+- The two right pairs are badly matched, though: about 18 kJ/mol apart. Where N:BF2 lives for hours, P:BEt2 lives for thousands of years. A bulkier phosphine might level them; Et3P is queued.
+- Solubility is worse at 110-130 K than at 184 K, and container 5 hasn't tested ethane there. Bulk therefore trades accuracy against solubility. Me2NEt and MeNEt2 (queued) may land in between, near 130-150 K.
+- Loose amine: exchange at Me3N-BMeF2 has dG_ex ~68 at 184 K (scan estimate) against 50.6 for simply falling apart, so free amine shouldn't shorten that pair's life. Not computed for Et3N.
 
 ## 4. Exchange barriers and link lifetimes with free base (22 Dec; table in cold/summary_lifetimes.txt)
 

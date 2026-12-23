@@ -10,12 +10,14 @@ from rdkit.Chem import AllChem
 
 OUT = os.path.join(HERE, "dative_bulky"); os.makedirs(OUT, exist_ok=True)
 MONO = {"NEt3": "CCN(CC)CC", "quin": "C1CN2CCC1CC2", "py": "c1ccncc1", "2pic": "Cc1ccccn1", "26lut": "Cc1cccc(C)n1",
-        "PEt3": "CCP(CC)CC", "BEt3": "CCB(CC)CC",
+        "PEt3": "CCP(CC)CC", "BEt3": "CCB(CC)CC", "NMe2Et": "CCN(C)C", "NMeEt2": "CCN(C)CC",
         # round 2 (queue.py): more donor types and acids for the 111 K / 184 K windows and AlMe3 dimerisation
         "THF": "C1CCOC1", "THT": "C1CCSC1", "OEt2": "CCOCC", "SEt2": "CCSCC", "dmap": "CN(C)c1ccncc1",
         "BCl3": "ClB(Cl)Cl", "AlEt3": "CC[Al](CC)CC", "GaEt3": "CC[Ga](CC)CC", "Al2Me6": "C[Al](C)C.C[Al](C)C"}
 ADDUCT = {
     "BMeF2": "CB(F)F", "SMe2-BMeF2": "C[S+](C)[B-](C)(F)F", "OMe2-BMeF2": "C[O+](C)[B-](C)(F)F", "MeCN-BMeF2": "CC#[N+][B-](C)(F)F", "NMe3-BMeF2": "C[N+](C)(C)[B-](C)(F)F", "PMe3-BMeF2": "C[P+](C)(C)[B-](C)(F)F",
+    "NMe2Et-BMeF2": "CC[N+](C)(C)[B-](C)(F)F", "NMe2Et-BEt3": "CC[N+](C)(C)[B-](CC)(CC)CC", "NMeEt2-BMeF2": "CC[N+](C)(CC)[B-](C)(F)F", "NMeEt2-BEt3": "CC[N+](C)(CC)[B-](CC)(CC)CC",
+    "PEt3-BMeF2": "CC[P+](CC)(CC)[B-](C)(F)F", "PEt3-BEt3": "CC[P+](CC)(CC)[B-](CC)(CC)CC",
     "NEt3-BMeF2": "CC[N+](CC)(CC)[B-](C)(F)F", "NEt3-BEt3": "CC[N+](CC)(CC)[B-](CC)(CC)CC",
     "NEt3-BMe3": "CC[N+](CC)(CC)[B-](C)(C)C", "quin-BMe3": "C[B-](C)(C)[N+]12CCC(CC1)CC2",
     "py-BMe3": "C[B-](C)(C)[n+]1ccccc1", "2pic-BMe3": "Cc1cccc[n+]1[B-](C)(C)C", "26lut-BMe3": "Cc1cccc(C)[n+]1[B-](C)(C)C",
