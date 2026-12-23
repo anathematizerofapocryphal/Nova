@@ -303,3 +303,4 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
 - 00:37Z: Out of memory at ~00:36Z killed the BN2 anion relaxation at step 4 (paused jobs still hold their memory; my scheduling error). Resumed from its last structure. Stopped to make room: cal_acyloxy_self (its answer, 123.9, is in; final Hessian dropped) and amm_PAC2_SN2's final Hessian (just begun). Queue held at 2 jobs until the side scripts end; SET MAXJ BACK TO 4 then.
   PA FIX, PROTON LOSS (an/pac2base.log): +142.2 calculated, structures intact; ~71 on the phenol line, far beyond the measured acids so very rough. Much dearer than SA1's 62.9 / ~31. The ring-closing step comes on top; running.
   SAchain_anion search CONVERGED; prelim running.
+- 00:40Z: first attempt to hold the queue at 2 failed (sed missed the setting), which caused a second out-of-memory kill (amm_PAC2_SN2 restart, nothing lost). Now held at 2 for real; PAchain_self and amm_PAC2_SN2 wait.
