@@ -46,13 +46,18 @@ if __name__ == "__main__":
         try:
             b, a = k.split("-", 1); el = "B" if a.startswith("B") else a[:2]
             AB = V.rx(k); ia = V.split(AB, el); ib = [i for i in range(len(AB)) if i not in ia]
-            Eab = V.energies(AB, b3=False)["mp2"]
-            Ea_f = V.energies([AB[i] for i in ia], b3=False)["mp2"]; Eb_f = V.energies([AB[i] for i in ib], b3=False)["mp2"]
-            Ea_c = V.energies(AB, ghost=set(ib), b3=False)["mp2"]; Eb_c = V.energies(AB, ghost=set(ia), b3=False)["mp2"]
+            part = os.path.join(OUT, k + ".part"); C = json.load(open(part)) if os.path.exists(part) else {}   # each energy is kept across restarts
+            def en(tag, atoms, **kw):
+                if tag not in C:
+                    C[tag] = V.energies(atoms, b3=False, **kw)["mp2"]; json.dump(C, open(part, "w"))
+                return C[tag]
+            Eab = en("ab", AB)
+            Ea_f = en("a", [AB[i] for i in ia]); Eb_f = en("b", [AB[i] for i in ib])
+            Ea_c = en("a_cp", AB, ghost=set(ib)); Eb_c = en("b_cp", AB, ghost=set(ia))
             bsse = (Ea_f - Ea_c + Eb_f - Eb_c) * V.H2KJ
             mp2 = (mono(a) + mono(b) - Eab) * V.H2KJ - bsse
             b3 = (J(a)["E_tz"] + J(b)["E_tz"] - J(k)["E_tz"]) * V.H2KJ
-            json.dump(dict(pair=k, dE_mp2_cp=mp2, bsse=bsse, dE_b3=b3, corr=mp2 - b3, n_acid_atoms=len(ia)), open(out, "w"), indent=1)
+            json.dump(dict(pair=k, dE_mp2_cp=mp2, bsse=bsse, dE_b3=b3, corr=mp2 - b3, n_acid_atoms=len(ia)), open(out, "w"), indent=1); os.remove(part)
             print("done", k, round(mp2 - b3, 1), flush=True)
         except Exception as e:
             print("FAIL", k, repr(e), flush=True); bad = True

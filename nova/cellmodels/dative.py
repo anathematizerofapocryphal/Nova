@@ -43,6 +43,45 @@ def calc(name, smi):
     if os.path.exists(out):
         return json.load(open(out))
     wd = os.path.join(OUT, "w_" + name); os.makedirs(wd, exist_ok=True)
+    part = os.path.join(wd, "calc.part.json"); P = json.load(open(part)) if os.path.exists(part) else {}   # survives container restarts
+    def save():
+        json.dump(P, open(part + ".tmp", "w")); os.replace(part + ".tmp", part)
+    if "X" not in P:
+        geom_thermo(name, smi, wd, P); save()
+    sy, X, G, H298, nimag = P["sy"], np.array(P["X"]), P["G"], P["H298"], P["nimag"]
+    from pyscf import gto, dft, lib
+    lib.num_threads(1)
+    if "E_tz" not in P:
+        mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(sy, X)], basis="def2-tzvp", verbose=0, spin=0)
+        mf = dft.RKS(mol).density_fit(); mf.xc = "b3lyp"; mf.disp = "d3bj"; mf.conv_tol = 1e-9
+        chk = os.path.join(wd, "tz.chk"); dm = None
+        if os.path.exists(chk):
+            try:
+                dm = mf.from_chk(chk)
+            except Exception:
+                dm = None
+        mf.chkfile = chk; P["E_tz"] = mf.kernel(dm)
+        if not mf.converged:
+            raise RuntimeError("TZ SCF not converged")
+        save()
+    if os.path.exists(os.path.join(wd, "tz.chk")):
+        os.remove(os.path.join(wd, "tz.chk"))
+    dpcm = P.setdefault("dpcm", {})
+    if any(c not in dpcm for c in COND):
+        mols = gto.M(atom=[(s, tuple(x)) for s, x in zip(sy, X)], basis="def2-svp", verbose=0)
+        ms = dft.RKS(mols).density_fit(); ms.xc = "b3lyp"; E_svp = ms.kernel(); dm0 = ms.make_rdm1()
+        for c, (T, eps) in COND.items():
+            if c in dpcm:
+                continue
+            if eps == 1.0:
+                dpcm[c] = 0.0; continue
+            mp = dft.RKS(mols).density_fit().PCM(); mp.xc = "b3lyp"; mp.with_solvent.method = "IEF-PCM"; mp.with_solvent.eps = eps
+            dpcm[c] = mp.kernel(dm0) - E_svp; save()
+    d = dict(name=name, smi=smi, E_tz=P["E_tz"], dpcm=dpcm, G_rrho=G, H_rrho_298=H298, nimag=nimag)
+    json.dump(d, open(out, "w"), indent=1)
+    return d
+
+def geom_thermo(name, smi, wd, P):
     m = Chem.AddHs(Chem.MolFromSmiles(smi)); AllChem.EmbedMolecule(m, randomSeed=7)
     try:
         AllChem.UFFOptimizeMolecule(m)
@@ -70,21 +109,7 @@ def calc(name, smi):
                 if c == "gas298":
                     H298 = float(p[2]) if len(p) > 2 else None
         nimag = len(re.findall(r"significant imaginary", o))
-    from pyscf import gto, dft, lib
-    lib.num_threads(1)
-    mol = gto.M(atom=[(s, tuple(x)) for s, x in zip(sy, X)], basis="def2-tzvp", verbose=0, spin=0)
-    mf = dft.RKS(mol).density_fit(); mf.xc = "b3lyp"; mf.disp = "d3bj"; mf.conv_tol = 1e-9
-    E_tz = mf.kernel()
-    mols = gto.M(atom=[(s, tuple(x)) for s, x in zip(sy, X)], basis="def2-svp", verbose=0)
-    ms = dft.RKS(mols).density_fit(); ms.xc = "b3lyp"; E_svp = ms.kernel(); dpcm = {}
-    for c, (T, eps) in COND.items():
-        if eps == 1.0:
-            dpcm[c] = 0.0; continue
-        mp = dft.RKS(mols).density_fit().PCM(); mp.xc = "b3lyp"; mp.with_solvent.method = "IEF-PCM"; mp.with_solvent.eps = eps
-        dpcm[c] = mp.kernel() - E_svp
-    d = dict(name=name, smi=smi, E_tz=E_tz, dpcm=dpcm, G_rrho=G, H_rrho_298=H298, nimag=nimag)
-    json.dump(d, open(out, "w"), indent=1)
-    return d
+    P.update(sy=list(sy), X=np.asarray(X).tolist(), G=G, H298=H298, nimag=nimag)
 
 def report():
     import copycycle as Cc
