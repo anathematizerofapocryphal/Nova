@@ -101,7 +101,7 @@ This is the first set I've found with both correct pairs in a strict window (CH4
 | T | N:BF2 | P:BEt2 | wrong N:BEt2 | wrong P:BF2 | worst spread | needed | half-lives: N:BF2 / P:BEt2 |
 |---|---|---|---|---|---|---|---|
 | 111 K | 39.3 | 57.4 | 2.5 | 13.7 | 25.5 | 10.7 | 7 yr / 2e9 yr |
-| **120 K** | 37.4 | 55.8 | 0.5 | 12.4 | 25.0 | 11.6 | 16 d / 4.6e+06 yr |
+| **120 K** | 37.5 | 55.9 | 0.5 | 12.4 | 25.0 | 11.6 | 16 d / 4.6e+06 yr |
 | 130 K | 35.5 | 54.1 | -1.7 | 10.9 | 24.5 | 12.6 | 3 h / 1e4 yr |
 | 150 K | 31.4 | 50.6 | -6.1 | 8.0 | 23.5 | 14.5 | 6 s / 11 months |
 
