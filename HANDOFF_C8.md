@@ -254,3 +254,4 @@ principle" for the backbone, not a prediction for a nova solvent.
   reset: rebuild tools (PLAN_MD.md Setup), run gate1/restore.sh SCRATCH (pulls branch ws8-ckpt), rerun run1.sh. No rebuild of the systems needed.
 - 22 Dec 19:55: off-machine restore TESTED: restore.sh pulled ws8-ckpt into an empty folder and acn_1 resumed from its checkpoint (0.74 -> 0.77 ns). A reset costs at most ~25 min of MD plus tool reinstall.
 - 23 Dec 01:40: container restarted (disk intact, both runs checkpointed at 11.2 ns on shutdown); resumed with the same command, nothing lost.
+- 23 Dec 23:50: acetonitrile SPLIT (0% / 62%) -> third run acn_3 (SCREEN_AND_GATE1.md section 9). Same resume command.

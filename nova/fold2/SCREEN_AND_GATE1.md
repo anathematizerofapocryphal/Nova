@@ -99,3 +99,11 @@ at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbo
     bonded to boron, so it has no free lone pair. Probably weaker; same for aminoborane's N-CH2-SH side group. Both need a calculation.
   - thiazyl_phos: still nothing to attack this way. Now the only candidate free of both B-N and backbone carbon; its S-N and P-N barriers are not computed
     by anyone yet, so it is unexamined, not safe. Those barriers should come before any folding work on it.
+
+## 9. Gate 1, acetonitrile result so far (23 Dec 23:50): SPLIT, third run needed
+- Folded in the last 25 ns: acn_1 **0%** (unfolded for good at ~17 ns, d6 32 A), acn_2 **62%** (but only 49% in its last 5 ns, drifting open). Neither HOLDS nor MELTS.
+- Checked: the unfolded chain never comes closer than 13.7 A to its periodic copy (209 frames per run, gate1/pbc.py), cutoff 9 A. Not a box artefact.
+- Fixed before the run, following section 4: acn_3 = same start, box, settings, 50 ns, new seed (3017), last 25 ns. >= 50% folded: HOLDS by 2 of 3. <= 10%: MELTS by 2 of 3 -> STOP.
+  Between: "not resolved" -> STOP. Whatever it says, a HOLDS would be weak (one run lost the helix and did not refold), and must be reported so.
+- Order changed, not rules: acn_3 runs alone first; the chloroform runs (just started, checkpointed) resume only after a HOLDS, because either other outcome stops the gate.
+- Torsion caveat stands (alkyne correction may favour the helix slightly), so it cannot be blamed for the melting.

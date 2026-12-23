@@ -7,17 +7,17 @@ prep(){ d=$S/g1/$1_$2; mkdir -p $d; cd $d; T=$S/g1/$1/sys.top; [ -s md.tpr ] && 
   sed "s/SEED/$((1000*$2+17))/" $H/nvt.mdp > nvt.mdp; (echo define=-DPOSRES; cat nvt.mdp) > a.mdp
   (echo define=-DPOSRES; echo refcoord_scaling=com; sed 's/dt=0.003/dt=0.002/; s/nsteps=.*/nsteps=100000/; s/nstxout-compressed=4000/nstxout-compressed=0/' $H/md.mdp) > b.mdp
   sed "s/nsteps=.*/nsteps=$(python3 -c "print(int($NS*1000/0.003)+1)")/" $H/md.mdp > c.mdp
-  $G grompp -f a.mdp -c ../$1/em.gro -r ../$1/em.gro -p $T -o nvt.tpr -maxwarn 1 > g1 2>&1 && $G mdrun -deffnm nvt -ntmpi 1 -ntomp 2 -pin off > l1 2>&1 &&
-  $G grompp -f b.mdp -c nvt.gro -t nvt.cpt -r ../$1/em.gro -p $T -o npt.tpr -maxwarn 1 > g2 2>&1 && $G mdrun -deffnm npt -ntmpi 1 -ntomp 2 -pin off > l2 2>&1 &&
+  $G grompp -f a.mdp -c ../$1/em.gro -r ../$1/em.gro -p $T -o nvt.tpr -maxwarn 1 > g1 2>&1 && $G mdrun -deffnm nvt -ntmpi 1 -ntomp ${NT:-2} -pin off > l1 2>&1 &&
+  $G grompp -f b.mdp -c nvt.gro -t nvt.cpt -r ../$1/em.gro -p $T -o npt.tpr -maxwarn 1 > g2 2>&1 && $G mdrun -deffnm npt -ntmpi 1 -ntomp ${NT:-2} -pin off > l2 2>&1 &&
   $G grompp -f c.mdp -c npt.gro -t npt.cpt -p $T -o md.tpr -maxwarn 1 > g3 2>&1 || { echo "PREP FAILED $1 $2"; rm -f md.tpr; return 1; }; }
-chunk(){ cd $S/g1/$1_$2; [ -e md.gro ] && return 0; $G mdrun -deffnm md -cpi md.cpt -cpt 5 -maxh $MAXH -ntmpi 1 -ntomp 2 -pin off > l3 2>&1 || { echo "MD FAILED $1 $2: $(grep -m1 -A3 -i 'fatal\|error' l3 | tr '\n' ' ')"; return 1; }; }
+chunk(){ cd $S/g1/$1_$2; [ -e md.gro ] && return 0; $G mdrun -deffnm md -cpi md.cpt -cpt 5 -maxh $MAXH -ntmpi 1 -ntomp ${NT:-2} -pin off > l3 2>&1 || { echo "MD FAILED $1 $2: $(grep -m1 -A3 -i 'fatal\|error' l3 | tr '\n' ' ')"; return 1; }; }
 ana(){ a=(); for r in "$@"; do d=$S/g1/$r; [ -s $d/md.xtc ] || continue; [ -s $S/g1/mpe.gro ] || (head -1 $d/npt.gro; echo 302; sed -n 3,304p $d/npt.gro; tail -1 $d/npt.gro) > $S/g1/mpe.gro; echo 0 | $G trjconv -f $d/md.xtc -s $S/g1/mpe.gro -dt 24 -o $d/t.gro > /dev/null 2>&1; a+=($r=$d/t.gro); done; $PY $H/an1.py "${a[@]}"; }
 ck(){ python3 - $S/g1 $H <<'E'
 import subprocess as sp,os,sys,glob
 g,H=sys.argv[1:]; R="/home/user/nova"; e=dict(os.environ,GIT_INDEX_FILE=g+"/idx"); 
 if os.path.exists(g+"/idx"): os.remove(g+"/idx")
 run=lambda *a,**k:sp.run(["git","-C",R,*a],env=e,capture_output=True,text=True,**k)
-F=[f for f in glob.glob(g+"/*_[12]/md.*") if f.rsplit(".",1)[1] in("cpt","tpr","xtc","edr","gro","log")]+glob.glob(g+"/*/em.gro")+glob.glob(g+"/*/sys.top")+glob.glob(g+"/mpe.gro")
+F=[f for f in glob.glob(g+"/*_[123]/md.*") if f.rsplit(".",1)[1] in("cpt","tpr","xtc","edr","gro","log")]+glob.glob(g+"/*/em.gro")+glob.glob(g+"/*/sys.top")+glob.glob(g+"/mpe.gro")
 for f in sorted(F):
     if os.path.getsize(f)<90e6:
         b=run("hash-object","-w",f).stdout.strip(); run("update-index","--add","--cacheinfo",f"100644,{b},g1/{os.path.relpath(f,g)}")
@@ -27,10 +27,15 @@ E
 }
 for sol in acn chcl3; do
   [ -e $S/g1/STOP_MELTS ] && break
+  if [ $sol = chcl3 ]; then  # acetonitrile was split (acn_1 0%, acn_2 62%): third run alone on 4 threads decides; chloroform only if it is folded >= 50%
+    NT=4; prep acn 3 || exit 1; echo "$(date -u +%d.%H:%M) acn_3 prepared"
+    while [ ! -e $S/g1/acn_3/md.gro ]; do chunk acn 3 || exit 1; echo "$(date -u +%d.%H:%M)"; ana acn_3; ck; done; NT=2
+    python3 -c "import json;v=json.load(open('$H/gate1.json'))['acn_3']['folded_last25'];print('ACN3_DONE folded_last25',v);raise SystemExit(0 if v>=.5 else 1)" || { echo STOP_ACN; break; }
+  fi
   prep $sol 1 & p1=$!; prep $sol 2 & p2=$!; wait $p1 || exit 1; wait $p2 || exit 1; echo "$(date -u +%d.%H:%M) $sol prepared"
   while [ ! -e $S/g1/${sol}_1/md.gro ] || [ ! -e $S/g1/${sol}_2/md.gro ]; do
     chunk $sol 1 & p1=$!; chunk $sol 2 & p2=$!; wait $p1 || exit 1; wait $p2 || exit 1
-    echo "$(date -u +%d.%H:%M)"; ana acn_1 acn_2 chcl3_1 chcl3_2; ck; [ -n "$ONCE" ] && exit 0
+    echo "$(date -u +%d.%H:%M)"; ana acn_1 acn_2 acn_3 chcl3_1 chcl3_2; ck; [ -n "$ONCE" ] && exit 0
     [ $sol = acn ] && python3 - $H/gate1.json <<'E' && { touch $S/g1/STOP_MELTS; echo STOP_MELTS; break; }
 import json,sys; R=json.load(open(sys.argv[1])); r=[R.get(k) for k in("acn_1","acn_2")]; st=.12
 def bad(x):
