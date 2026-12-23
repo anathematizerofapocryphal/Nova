@@ -94,6 +94,8 @@ REACTIONS = {
     # the fix's own weak point: its N curls round and pushes the O off (three-ring), no NH3 needed
     "PAC2_ring3": (None, "CP(C)(=O)OCCNP(C)(C)=O", "cyc:[NH:3][CH2][CH2:1][O:2]", 0),
     "PAC2_ring5": (None, "CP(C)(=O)OCCNP(C)(C)=O", "cyc:[O:3]=P[NH][CH2][CH2:1][O:2]", 0),   # same, but the P=O oxygen attacks (five-ring)
+    # base route of the PA fix: the N that has lost its proton closes the three-ring and pushes the O off
+    "PAC2_anion_ring3": (None, "CP(C)(=O)OCC[N-]P(C)(C)=O", "cyc:[N-:3][CH2][CH2:1][O:2]", 0),
     # base route: NH3 pulls the proton off the middle N while the neighbouring B-N bond opens (N=B forms, amine leaves)
     "amm_BN2_E2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "e2:[NH2+:2](C)[BH2-:1][NH+:3](C)[BH3-]", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
