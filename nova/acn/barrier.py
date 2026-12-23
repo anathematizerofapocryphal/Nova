@@ -99,6 +99,9 @@ REACTIONS = {
     # possible fix for SA1: two carbons between the N atoms; NH3 attack, and the deprotonated N closing a three-ring
     "amm_SAC2_SN2": ("N", "CS(=O)(=O)NCCNS(=O)(=O)C", "sn2:[CH2:1]([CH2])[NH:2]S", 0),
     "SAC2_anion_ring3": (None, "CS(=O)(=O)NCC[N-]S(=O)(=O)C", "cyc:[N-:3][CH2][CH2:1][NH:2]", 0),
+    # elimination, only possible with two carbons in the link: NH3 takes an H from the carbon next to N while the leaving group goes
+    "amm_PAC2_E2": ("N", "CP(C)(=O)OCCNP(C)(C)=O", "e2:[CH2:3][CH2:1][O:2]P", 0),
+    "amm_SAC2_E2": ("N", "CS(=O)(=O)NCCNS(=O)(=O)C", "e2:[CH2:3][CH2:1][NH:2]S", 0),
     # base route: NH3 pulls the proton off the middle N while the neighbouring B-N bond opens (N=B forms, amine leaves)
     "amm_BN2_E2": ("N", "C[NH2+][BH2-][NH+](C)[BH3-]", "e2:[NH2+:2](C)[BH2-:1][NH+:3](C)[BH3-]", 0),
     "split_BN2": (None, "C[NH2+][BH2-][NH+](C)[BH3-]", "elim:[NH2+:3](C)[BH2-:1][NH+:2](C)[BH3-]", 0),
