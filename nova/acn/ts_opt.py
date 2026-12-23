@@ -161,9 +161,9 @@ def path_check(name, syms, X):
     rmol, pmol, (a, b), form, brk = B.build(nu, el, kind, sh)
     heavy, hyd = bond_errors(syms, X, *bond_sets(rmol, pmol, form, brk))
     d = float(np.linalg.norm(X[a] - X[b])); lim = 1.9 * (RCOV[syms[a]] + RCOV[syms[b]])
-    if kind.startswith("sn2:"):
+    if kind.startswith(("sn2:", "cyc:")):      # ring closings too: 22 Dec, three of them were frontside (73-84 deg) and gave 212-302 instead of the real path
         i, j = brk[0]; u, v = X[a] - X[i], X[j] - X[i]; ang = float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
-        if ang < 155: raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
+        if ang < (155 if kind.startswith("sn2:") else 145): raise RuntimeError(f"not a backside SN2: Nu-C-L angle {ang:.0f}")
     if heavy or d > lim:
         raise RuntimeError(f"wrong reaction: attacking atom {d:.2f} A from its target (limit {lim:.2f}); {heavy}")
     return dict(attack_dist=round(d, 2), h_path="as intended" if not hyd else hyd,
