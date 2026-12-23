@@ -304,3 +304,6 @@ Early sign, low confidence: the xTB scan maximum for PN1_NH4 is only about 9 kca
   PA FIX, PROTON LOSS (an/pac2base.log): +142.2 calculated, structures intact; ~71 on the phenol line, far beyond the measured acids so very rough. Much dearer than SA1's 62.9 / ~31. The ring-closing step comes on top; running.
   SAchain_anion search CONVERGED; prelim running.
 - 00:40Z: first attempt to hold the queue at 2 failed (sed missed the setting), which caused a second out-of-memory kill (amm_PAC2_SN2 restart, nothing lost). Now held at 2 for real; PAchain_self and amm_PAC2_SN2 wait.
+- 00:47Z: SAchain_anion CONVERGED: 48.5 kJ/mol from the anion, PRELIMINARY (early reading 49.8). SA1 total stays ~80 at 1 M NH4+ (75-102 over the proton-loss range; 111 uncorrected). Final DFT Hessian running.
+  SA1 FIX set up (CH3SO2-NH-CH2-CH2-NH-SO2CH3): amm_SAC2_SN2 (NH3 attack; scan peak 49 kcal/mol, same as the current SA chain's 49, which gave 154.6 in DFT) and SAC2_anion_ring3 (after proton loss, closing a three-ring; scan peak 69). Clean xTB saddles for both, queued. Scan peaks are not barriers. The fix does not make proton loss harder; it should make what follows harder.
+  bn4min.log: ~14 min per step, so expect hours.
