@@ -115,3 +115,9 @@ at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbo
   (treated as water), so its H stayed at 1.008. Equilibration used 2 fs and was normal (300 K). Temperature was never checked in production.
 - Not affected: gate 0 (densities at 2 fs, 298.3 K / 298.1 K; torsion and dimer checks are static). Chloroform topology is right (residue CL3; 298.3-298.8 K).
 - 150 ps stability tests running (as-is 3 fs / as-is 2 fs / heavy H 3 fs / heavy H 2 fs).
+- 16:35 CORRECTION to the cause. Light solvent hydrogens are NOT the root cause: the rebuilt box with heavy H everywhere also failed (2 fs: density 0.38-0.88;
+  2.5 fs: 820 K). One-change tests, heavy H, 2 fs, 60 ps: barostat every 25 steps (GROMACS default) FAILS (drift 168, P rms 2100); no barostat OK (2.4);
+  barostat + thermostat every step OK (4.3; 298.4 K, 0.763 g/cc). Bigger neighbour buffer, tighter LINCS, straight C-C-N angle: all still fail.
+  So the trigger is infrequent pressure coupling (nstpcouple=25) in acetonitrile; exact mechanism not established. Light H at 2 fs happened to be stable
+  with nstpcouple=25 (gate 0 density, 298.3 K), light H at 3 fs was not. Chloroform was stable.
+- Pass marks for the new settings, fixed before the test: mean T 298.15 +- 1 K, density 0.761 +- 1%, drift < 5 kJ/mol/ps per 1000 dof.
