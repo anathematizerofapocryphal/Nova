@@ -100,10 +100,18 @@ at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbo
   - thiazyl_phos: still nothing to attack this way. Now the only candidate free of both B-N and backbone carbon; its S-N and P-N barriers are not computed
     by anyone yet, so it is unexamined, not safe. Those barriers should come before any folding work on it.
 
-## 9. Gate 1, acetonitrile result so far (23 Dec 23:50): SPLIT, third run needed
+## 9. [VOID, see section 10] Gate 1, acetonitrile, 23 Dec 23:40: split, third run needed
 - Folded in the last 25 ns: acn_1 **0%** (unfolded for good at ~17 ns, d6 32 A), acn_2 **62%** (but only 49% in its last 5 ns, drifting open). Neither HOLDS nor MELTS.
 - Checked: the unfolded chain never comes closer than 13.7 A to its periodic copy (209 frames per run, gate1/pbc.py), cutoff 9 A. Not a box artefact.
 - Fixed before the run, following section 4: acn_3 = same start, box, settings, 50 ns, new seed (3017), last 25 ns. >= 50% folded: HOLDS by 2 of 3. <= 10%: MELTS by 2 of 3 -> STOP.
   Between: "not resolved" -> STOP. Whatever it says, a HOLDS would be weak (one run lost the helix and did not refold), and must be reported so.
 - Order changed, not rules: acn_3 runs alone first; the chloroform runs (just started, checkpointed) resume only after a HOLDS, because either other outcome stops the gate.
 - Torsion caveat stands (alkyne correction may favour the helix slightly), so it cannot be blamed for the melting.
+
+## 10. GATE 1 ACETONITRILE RESULTS ARE VOID (24 Dec 15:45). Section 9 numbers must not be used
+- All three production runs (acn_1 0%, acn_2 62%, acn_3 37%) ran at **~500 K on average (about 300-670 K)**, not 298 K; density 0.87 instead of 0.76 g/cc.
+  By the rule they read "not resolved", but they are not a 298 K simulation and say nothing for or against the model.
+- Cause (container 8's setup error): 3 fs steps need heavy hydrogens (3.024). ParmEd's HMassRepartition skipped the acetonitrile, whose residue was named SOL
+  (treated as water), so its H stayed at 1.008. Equilibration used 2 fs and was normal (300 K). Temperature was never checked in production.
+- Not affected: gate 0 (densities at 2 fs, 298.3 K / 298.1 K; torsion and dimer checks are static). Chloroform topology is right (residue CL3; 298.3-298.8 K).
+- 150 ps stability tests running (as-is 3 fs / as-is 2 fs / heavy H 3 fs / heavy H 2 fs).
