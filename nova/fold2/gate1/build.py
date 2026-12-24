@@ -38,15 +38,15 @@ s=pmd.load_file(S+"/mm/p_mPE/m.mol2",structure=True); assert [a.element_name for
 for a,c,x in zip(s.atoms,q,X): a.charge=float(c); a.xx,a.xy,a.xz=x
 s.residues[0].name="MPE"; s.save("mpe.mol2",overwrite=True); s.save("mpe.pdb",overwrite=True)
 L=60.; vol=L**3-float(m.GetNumAtoms())*8.
-if sol=="acn": src=S+"/g0/acn/a.mol2"; n=int(.7546*vol/41.05*.60221); rn="ACN"; lib=f"loadamberparams {S}/g0/acn/a.frcmod\nACN=loadmol2 acn.mol2\n"
+if sol=="acn": src=S+"/g0/acn/a.mol2"; n=int(.7546*vol/41.05*.60221); rn="SOL"; lib=f"loadamberparams {S}/g0/acn/a.frcmod\nSOL=loadmol2 {src}\n"
 else: src=None; n=int(1.4675*vol/119.38*.60221); rn="CL3"; lib="loadamberparams frcmod.chcl3\nloadamberprep chcl3.in\nset CL3 head null\nset CL3 tail null\n"
-if sol=="acn":  # residue must NOT be called SOL: ParmEd's HMassRepartition skips anything named like water
-    open("acn.mol2","w").write(open(src).read().replace("SOL","ACN")); pmd.load_file("acn.mol2",structure=True).save("sol.pdb",overwrite=True)
+if sol=="acn": pmd.load_file(src,structure=True).save("sol.pdb",overwrite=True)
 else:
     open("t.in","w").write("source leaprc.gaff2\n"+lib+"savepdb CL3 sol.pdb\nquit\n"); sh("tleap -f t.in")
 open("p.inp","w").write(f"tolerance 2.0\nfiletype pdb\noutput box.pdb\nseed 1\nstructure mpe.pdb\n number 1\n center\n fixed {L/2} {L/2} {L/2} 0. 0. 0.\nend structure\nstructure sol.pdb\n number {n}\n inside box 1. 1. 1. {L-1} {L-1} {L-1}\nend structure\n"); sh("packmol < p.inp")
 open("l.in","w").write(f"source leaprc.gaff2\nloadamberparams {S}/mm/p_mPE/m.frcmod\n{lib}MPE=loadmol2 mpe.mol2\nb=loadpdb box.pdb\nset b box {{{L} {L} {L}}}\nsaveamberparm b b.prmtop b.inpcrd\nquit\n"); sh("tleap -f l.in")
-b=pmd.load_file("b.prmtop","b.inpcrd"); HMassRepartition(b,3.024).execute(); assert all(abs(a.mass-3.024)<1e-3 for a in b.atoms if a.atomic_number==1),"light hydrogens left"; b.save("sys.top",overwrite=True); b.save("sys.gro",overwrite=True)
+# acetonitrile is named SOL, so ParmEd treats it as water and leaves its H light: kept on purpose (heavy-H acetonitrile failed, SCREEN_AND_GATE1.md 10)
+b=pmd.load_file("b.prmtop","b.inpcrd"); HMassRepartition(b,3.024).execute(); b.save("sys.top",overwrite=True); b.save("sys.gro",overwrite=True)
 # ring-twist term: k*(1-cos 2phi) = 2k sin^2 on the 4 ortho-ipso-ipso-ortho dihedrals per link -> k = A/8
 A=json.load(open(H+"/../gate0/twist_fix.json"))["A_kJ"]; T=[]; seen=set()
 for i,_,_,j in m.GetSubstructMatches(Chem.MolFromSmarts("cC#Cc")):

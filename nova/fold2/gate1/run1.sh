@@ -1,12 +1,12 @@
 #!/bin/bash
 # Gate 1 driver. usage: run1.sh SCRATCH. Order: 2 acetonitrile runs side by side (2 threads each), then 2 chloroform. Resumable: rerun the same command.
-# ~25-min chunks (-maxh), GROMACS checkpoint every 5 min, after each chunk: analysis + checkpoint copy to branch ws8-ckpt (single commit).
+# ~25-min chunks (-maxh), GROMACS checkpoint every 5 min, after each chunk: temperature+density guard (check1.py; stops the driver), analysis + checkpoint copy to branch ws8-ckpt (single commit).
 # Early stop (pre-set): both acetonitrile runs 0% folded over the last 10 ns with d6 > 12 A -> file STOP_MELTS, chloroform not started.
 S=$1; H=$(cd $(dirname $0); pwd); G=$S/mm/root/envs/gmx/bin.AVX2_256/gmx; PY=/tmp/claude-0/s/494505667444/scratchpad/venv/bin/python; export GMX_MAXBACKUP=-1 OPENBLAS_CORETYPE=Haswell; NS=${NS:-50}; MAXH=${MAXH:-0.42}
 prep(){ d=$S/g1/$1_$2; mkdir -p $d; cd $d; T=$S/g1/$1/sys.top; [ -s md.tpr ] && return 0
   sed "s/SEED/$((1000*$2+17))/" $H/nvt.mdp > nvt.mdp; (echo define=-DPOSRES; cat nvt.mdp) > a.mdp
-  (echo define=-DPOSRES; echo refcoord_scaling=com; sed 's/dt=0.003/dt=0.002/; s/nsteps=.*/nsteps=100000/; s/nstxout-compressed=4000/nstxout-compressed=0/' $H/md.mdp) > b.mdp
-  sed "s/nsteps=.*/nsteps=$(python3 -c "print(int($NS*1000/0.003)+1)")/" $H/md.mdp > c.mdp
+  (echo define=-DPOSRES; echo refcoord_scaling=com; sed 's/nsteps=.*/nsteps=100000/; s/nstxout-compressed=6000/nstxout-compressed=0/' $H/md.mdp) > b.mdp
+  sed "s/nsteps=.*/nsteps=$(python3 -c "print(int($NS*1000/0.002))")/" $H/md.mdp > c.mdp
   $G grompp -f a.mdp -c ../$1/em.gro -r ../$1/em.gro -p $T -o nvt.tpr -maxwarn 1 > g1 2>&1 && $G mdrun -deffnm nvt -ntmpi 1 -ntomp ${NT:-2} -pin off > l1 2>&1 &&
   $G grompp -f b.mdp -c nvt.gro -t nvt.cpt -r ../$1/em.gro -p $T -o npt.tpr -maxwarn 1 > g2 2>&1 && $G mdrun -deffnm npt -ntmpi 1 -ntomp ${NT:-2} -pin off > l2 2>&1 &&
   $G grompp -f c.mdp -c npt.gro -t npt.cpt -p $T -o md.tpr -maxwarn 1 > g3 2>&1 || { echo "PREP FAILED $1 $2"; rm -f md.tpr; return 1; }; }
@@ -25,17 +25,20 @@ t=run("write-tree").stdout.strip(); c=run("commit-tree",t,"-m","container 8: lat
 assert not run("ls-tree","-r","--name-only",c).stdout=="" ; p=run("push","-q","--force","origin",f"{c}:refs/heads/ws8-ckpt"); print("ckpt",c[:7],"push",p.returncode,p.stderr.strip()[-150:] if p.returncode else "")
 E
 }
+verdict(){ python3 $H/check1.py verdict $H/gate1.json "$@"; }
+guard(){ for r in "$@"; do (cd $S/g1/$r; printf 'Temperature\nDensity\n\n' | $G energy -f md.edr -o g.xvg > g.out 2>&1); done; python3 $H/check1.py guard $S/g1 "$@"; }
 for sol in acn chcl3; do
   [ -e $S/g1/STOP_MELTS ] && break
-  if [ $sol = chcl3 ]; then  # acetonitrile was split (acn_1 0%, acn_2 62%): third run alone on 4 threads decides; chloroform only if it is folded >= 50%
-    NT=4; prep acn 3 || exit 1; echo "$(date -u +%d.%H:%M) acn_3 prepared"
-    while [ ! -e $S/g1/acn_3/md.gro ]; do chunk acn 3 || exit 1; echo "$(date -u +%d.%H:%M)"; ana acn_3; ck; done; NT=2
-    python3 -c "import json;v=json.load(open('$H/gate1.json'))['acn_3']['folded_last25'];print('ACN3_DONE folded_last25',v);raise SystemExit(0 if v>=.5 else 1)" || { echo STOP_ACN; break; }
+  if [ $sol = chcl3 ]; then  # section 4: both >= 50% HOLDS; both <= 10% MELTS -> stop; else third run alone on 4 threads, majority of three
+    verdict acn_1 acn_2; v=$?; [ $v = 1 ] && { echo STOP_ACN; break; }
+    if [ $v = 2 ]; then NT=4; prep acn 3 || exit 1; echo "$(date -u +%d.%H:%M) acn_3 prepared"
+      while [ ! -e $S/g1/acn_3/md.gro ]; do chunk acn 3 || exit 1; echo "$(date -u +%d.%H:%M)"; guard acn_3 || exit 1; ana acn_3; ck; done; NT=2
+      verdict acn_1 acn_2 acn_3 || { echo STOP_ACN; break; }; fi
   fi
   prep $sol 1 & p1=$!; prep $sol 2 & p2=$!; wait $p1 || exit 1; wait $p2 || exit 1; echo "$(date -u +%d.%H:%M) $sol prepared"
   while [ ! -e $S/g1/${sol}_1/md.gro ] || [ ! -e $S/g1/${sol}_2/md.gro ]; do
     chunk $sol 1 & p1=$!; chunk $sol 2 & p2=$!; wait $p1 || exit 1; wait $p2 || exit 1
-    echo "$(date -u +%d.%H:%M)"; ana acn_1 acn_2 acn_3 chcl3_1 chcl3_2; ck; [ -n "$ONCE" ] && exit 0
+    echo "$(date -u +%d.%H:%M)"; guard ${sol}_1 ${sol}_2 || exit 1; ana acn_1 acn_2 acn_3 chcl3_1 chcl3_2; ck; [ -n "$ONCE" ] && exit 0
     [ $sol = acn ] && python3 - $H/gate1.json <<'E' && { touch $S/g1/STOP_MELTS; echo STOP_MELTS; break; }
 import json,sys; R=json.load(open(sys.argv[1])); r=[R.get(k) for k in("acn_1","acn_2")]; st=.12
 def bad(x):

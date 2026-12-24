@@ -121,3 +121,11 @@ at 64-84 kJ/mol against a target of 103-118: a fail. The weak feature is a carbo
   So the trigger is infrequent pressure coupling (nstpcouple=25) in acetonitrile; exact mechanism not established. Light H at 2 fs happened to be stable
   with nstpcouple=25 (gate 0 density, 298.3 K), light H at 3 fs was not. Chloroform was stable.
 - Pass marks for the new settings, fixed before the test: mean T 298.15 +- 1 K, density 0.761 +- 1%, drift < 5 kJ/mol/ps per 1000 dof.
+- 16:49, 180 ps tests at 3 fs against the pass marks: heavy H with coupling every step / every 3 steps / no barostat all FAIL (299.1-299.4 K, 0.782 g/cc, drift 12-13);
+  light solvent H, coupling every step: passes narrowly (298.7 K, 0.768, drift 4.6). Chosen instead: **light solvent H, 2 fs, energy/thermostat/barostat every 4 steps**.
+  That exact combination was not tested on its own; the guard on the first 25-min chunk is its test.
+
+## 11. Gate 1 restarted (24 Dec 17:00). Rules of section 4 unchanged, all runs from scratch
+- 2 x 50 ns acetonitrile, then as section 4; chloroform uses the same new settings. Same start helix and seeds (1017, 2017; third run 3017 if split).
+- New guard (gate1/check1.py) after every ~25-min chunk: T 298.15 +- 1 K, density within 1% (acetonitrile 0.761, chloroform 1.469 g/cc), no 100-ps block above 303 K; else the driver stops.
+  Checked: rejects the void run, passes the good ones. Verdict logic checked on six made-up cases.

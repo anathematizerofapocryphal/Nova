@@ -256,3 +256,4 @@ principle" for the backbone, not a prediction for a nova solvent.
 - 23 Dec 01:40: container restarted (disk intact, both runs checkpointed at 11.2 ns on shutdown); resumed with the same command, nothing lost.
 - 23 Dec 23:50: acetonitrile SPLIT (0% / 62%) -> third run acn_3 (SCREEN_AND_GATE1.md section 9). Same resume command.
 - 24 Dec 15:45: **GATE 1 ACETONITRILE RUNS VOID**: solvent H not made heavy, 3 fs steps, ~500 K instead of 298 K (SCREEN_AND_GATE1.md section 10). Do not quote 0/62/37%. Do not restart from ws8-ckpt acn_*.
+- 24 Dec 17:00: GATE 1 RESTARTED from scratch with fixed settings (2 fs, pressure/temperature coupling every 4 steps) and a temperature/density guard (SCREEN_AND_GATE1.md sections 10-11).
